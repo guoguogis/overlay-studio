@@ -2,6 +2,7 @@ import {overlayFile} from './vite-plugins/overlay-file.js'
 import {randomUUID} from 'node:crypto'
 import {projectBundlePlugin} from './scripts/project-bundle.mjs'
 import {projectSavePlugin} from './scripts/project-save.mjs'
+import {projectLibraryPlugin} from './scripts/project-library.mjs'
 import { lineReader, progressConsumer, progressWatchdog } from './scripts/export-progress.mjs'
 import { stopProcessTree } from './scripts/process-tree.mjs'
 import {resolveExportFolder} from './scripts/export-folder.mjs'
@@ -113,8 +114,11 @@ function sfxFallback(): Plugin {
   return {
     name: 'sfx-fallback',
     configureServer(server) {
+      // 子路径部署时请求会带 base 前缀(/juwei/tools/overlay-studio/sfx/x.mp3),先剥掉再匹配
+      const base = server.config.base || '/'
+      const stripBase = (url: string) => (base !== '/' && url.startsWith(base) ? '/' + url.slice(base.length) : url)
       server.middlewares.use((req, res, next) => {
-        const m = /^\/sfx\/([^/?#]+\.mp3)(?:[?#].*)?$/.exec(req.url ?? '')
+        const m = /^\/sfx\/([^/?#]+\.mp3)(?:[?#].*)?$/.exec(stripBase(req.url ?? ''))
         if (!m) return next()
         let name: string
         try { name = path.basename(decodeURIComponent(m[1])) } catch { return next() }
@@ -139,8 +143,9 @@ function localApiGuard(): Plugin {
         let allowed = req.headers['sec-fetch-site'] !== 'cross-site'
         if (origin) {
           try {
-            const protocol = server.config.server.https ? 'https:' : 'http:'
-            allowed = allowed && new URL(origin).origin === `${protocol}//${req.headers.host}`
+            // 只比 host:生产由 nginx 终结 https,preview 自己看到的是 http,
+            // 按协议比会把同源请求误判成跨站(线上新建工程直接 403)
+            allowed = allowed && new URL(origin).host === String(req.headers['x-forwarded-host'] || req.headers.host || '')
           } catch { allowed = false }
         }
         // 没有 Origin 的本机 CLI/启动器请求继续可用。
@@ -212,7 +217,7 @@ function overlayExport(): Plugin {
         // 以前这儿有一条「同名 + 大小一样就当同一个文件,直接复用旧的」的近路。
         // 它把「换了一版、恰好差不多大」的素材挡在门外:界面报成功,用的还是旧文件。
         // 省下的那点时间不值这个误判,老老实实每次都写。
-        saveUpload(req, res, path.join(dir, safe), `/_media/${encodeURIComponent(safe)}`)
+        saveUpload(req, res, path.join(dir, safe), `${server.config.base}_media/${encodeURIComponent(safe)}`)
       })
 
       server.middlewares.use('/api/export-status', (_req, res) => {
@@ -308,7 +313,8 @@ function overlayExport(): Plugin {
           res.end(JSON.stringify({ ok: false }))
           return
         }
-        const file = lastResult?.mov
+        // 只出 WebM 时没有 MOV：回退到 WebM，别让「打开输出文件夹」变成 404
+        const file = lastResult?.mov || lastResult?.webm
         if (typeof file !== 'string' || !fs.existsSync(file)) {
           res.statusCode = 404
           res.end(JSON.stringify({ ok: false, error: '成品文件不存在' }))
@@ -326,6 +332,38 @@ function overlayExport(): Plugin {
         child.once('error', () => {})
         child.unref()
         res.end(JSON.stringify({ ok: true }))
+      })
+      // 导出产物回读:动效工具嵌在 Juwei 里时,导出完成后要把成品 + 封面帧交给资产库,
+      // 而产物在服务器的磁盘目录里(可能还是用户自己选的文件夹),浏览器读不到。
+      // 这里只回读「本次导出的结果」,不接受任意路径参数,避免变成任意文件下载口。
+      server.middlewares.use('/api/export-file', (req, res) => {
+        if (req.method !== 'GET') {
+          res.statusCode = 405
+          res.end('GET only')
+          return
+        }
+        const query = new URL(req.url || '/', 'http://localhost').searchParams
+        const kind = query.get('kind') === 'poster' ? 'poster' : 'video'
+        const format = query.get('format') === 'mov' ? 'mov' : 'webm'
+        const file = kind === 'poster' ? lastResult?.poster : lastResult?.[format]
+        if (typeof file !== 'string' || !fs.existsSync(file)) {
+          res.statusCode = 404
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ ok: false, error: '成品文件不存在' }))
+          return
+        }
+        res.setHeader(
+          'Content-Type',
+          kind === 'poster' ? 'image/webp' : format === 'mov' ? 'video/quicktime' : 'video/webm',
+        )
+        res.setHeader('Content-Length', String(fs.statSync(file).size))
+        res.setHeader('Cache-Control', 'no-store')
+        fs.createReadStream(file)
+          .on('error', (error) => {
+            console.error('[export-file] 读取失败', error)
+            res.destroy()
+          })
+          .pipe(res)
       })
       server.middlewares.use('/api/export', (req, res) => {
         res.setHeader('Content-Type', 'application/json')
@@ -445,7 +483,7 @@ function overlayExport(): Plugin {
                 const stem = (job.mode === 'timeline' ? 'timeline' : job.effectId) + '-' + job.runId
                 const final = job.outputDir || path.join(server.config.root, 'exports', 'output')
                 try {
-                  for (const suffix of ['.mov', '.webm', '-音效清单.txt', '-音效轨.m4a', '-合成说明.txt'])
+                  for (const suffix of ['.mov', '.webm', '_poster.webp', '-音效清单.txt', '-音效轨.m4a', '-合成说明.txt'])
                     fs.rmSync(path.join(final, stem + suffix), { force: true })
                   fs.rmSync(path.join(server.config.root, 'exports', stem), { force: true, recursive: true })
                 } catch (error) {
@@ -515,7 +553,7 @@ function demoUpload(): Plugin {
           fs.mkdirSync(dir, { recursive: true })
           // 先写临时文件再改名:用户在文件选择器里选中 public/demo 里的同名文件时,
           // 直接写 dest 会一边读一边截断源文件(自毁);临时文件+rename 则安全覆盖
-          saveUpload(req, res, path.join(dir, name), `/demo/${name}`)
+          saveUpload(req, res, path.join(dir, name), `${server.config.base}demo/${name}`)
         } catch (e) {
           res.statusCode = 400
           res.end(JSON.stringify({ ok: false, error: String(e) }))
@@ -559,8 +597,38 @@ function reviewLog(): Plugin {
 }
 
 // https://vite.dev/config/
+const basePlugins = [localApiGuard(),projectFolderPlugin(), overlayFile(), projectBundlePlugin(), projectSavePlugin(), projectLibraryPlugin(), react(), sfxFallback(), overlayExport(), demoUpload(), reviewLog()];
+
+/**
+ * 生产部署用 `vite preview` 常驻(它既发静态产物,也能挂中间件)。
+ * preview 默认不跑 configureServer,这里把同一批中间件再挂到 preview server 上;
+ * 单个插件初始化失败只记警告,不让整站起不来。
+ */
+const plugins = (basePlugins as any[]).flat().map((plugin: any) => {
+  const dev = plugin.configureServer;
+  if (!dev || plugin.configurePreviewServer) return plugin;
+  return {
+    ...plugin,
+    configurePreviewServer: (server: any) => {
+      try {
+        return dev(server);
+      } catch (error) {
+        server.config.logger.warn(`[preview] ${plugin.name} 初始化失败: ${String(error)}`);
+      }
+    },
+  };
+});
+
 export default defineConfig({
-  plugins: [localApiGuard(),projectFolderPlugin(), overlayFile(), projectBundlePlugin(), projectSavePlugin(), react(), sfxFallback(), overlayExport(), demoUpload(), reviewLog()],
+  // 子路径部署时用 OVERLAY_BASE 覆盖(例如 /juwei/tools/overlay-studio/);
+  // 接口前缀由前端构建变量 VITE_API_BASE 指定(见 src/apiBase.ts)。
+  // 本地开发与默认构建仍是根路径,不受影响。
+  base: process.env.OVERLAY_BASE || "/",
+  // 生产走 nginx 反代,Host 是站点域名;不放开的话 preview 会直接 403
+  preview: {
+    allowedHosts: ["www.novicestown.com", "novicestown.com", "8.156.94.27"],
+  },
+  plugins,
   server: {
     port: 5177, // Overlay Studio 固定端口,避免和其他项目的 5173/5174 混淆
     // 端口被占时**报错退出**,不许自己顺延到 5178。

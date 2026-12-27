@@ -1,4 +1,5 @@
 import type {SrtLine} from './srt';
+import { isLocalMedia, localMediaPath } from './mediaUrl';
 import { EFFECTS } from "../effects/registry";
 
 /** 时间轴上的一张动效卡 */
@@ -142,9 +143,9 @@ export function parseOverlay(raw: unknown): {
         projectId: typeof o.projectId === 'string' && o.projectId ? o.projectId : undefined,
         projectName: typeof o.projectName === 'string' ? o.projectName : undefined,
         srt: o.srt ?? undefined,
-        previewVideo: typeof o.previewVideo === 'string' && /^\/(?:_media|_projects|demo)\//.test(o.previewVideo) ? o.previewVideo : undefined,
+        previewVideo: isLocalMedia(o.previewVideo) ? o.previewVideo : undefined,
         reviewOrigin: Array.isArray(o.reviewOrigin?.cards) ? {...o.reviewOrigin, reviewOrigin: undefined} : undefined,
-        fontAssets: Array.isArray(o.fontAssets) ? o.fontAssets.filter((f: {url:string;family:string}) => f && typeof f.family === 'string' && typeof f.url === 'string' && /^\/_projects\//.test(f.url)) : undefined,
+        fontAssets: Array.isArray(o.fontAssets) ? o.fontAssets.filter((f: {url:string;family:string}) => f && typeof f.family === 'string' && typeof f.url === 'string' && /^\/_projects\//.test(localMediaPath(f.url))) : undefined,
         ratio: o.ratio === '4:3' || o.ratio === 'v' ? o.ratio : undefined,
         layerOrder: o.layerOrder === 'manual' ? 'manual' : undefined,
         exportFps: [29.97,30,50,60].includes(o.exportFps) ? o.exportFps : undefined,

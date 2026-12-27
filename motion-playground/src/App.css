@@ -2860,3 +2860,132 @@ dialog.tb-export-pop { inset: 58px 12px auto auto; margin: 0; max-height: calc(1
   .fx-item--row .fx-time { grid-column: 2; }
   .fx-filter-selects { grid-template-columns: 1fr; row-gap: 4px; }
 }
+
+/* ---- 暗金工作台覆盖(对齐 novicestown /juwei/tools/image) ----
+   配色在 index.css 的令牌里;这里只补三件:金色渐变主按钮、10px 圆角、保存失败提示。
+   选择器带上 :root[data-form],靠「后写」压过各风格骨架里的主按钮规则。 */
+:root .tb-btn--primary,
+:root[data-form] .tb-btn--primary {
+  background-image: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+:root .tb-btn--primary:hover:not(:disabled),
+:root[data-form] .tb-btn--primary:hover:not(:disabled) {
+  background-image: linear-gradient(135deg, #f0c274 0%, #c99a38 100%);
+  color: var(--on-accent);
+}
+:root .tb-btn,
+:root[data-form] .tb-btn,
+:root .ctrl-input,
+:root[data-form] .ctrl-input,
+:root .export-option,
+:root[data-form] .export-option,
+:root .export-options,
+:root[data-form] .export-options,
+:root .fx-chip,
+:root[data-form] .fx-chip,
+:root dialog.project-dialog,
+:root[data-form] dialog.project-dialog {
+  border-radius: 10px;
+}
+/* 顶栏不再显示品牌与保存时间:只在保存失败时挂一个胶囊 */
+.tb-save-fail {
+  margin-right: 14px;
+  max-width: 320px;
+  padding: 4px 10px;
+  overflow: hidden;
+  border: 1px solid rgba(226, 138, 128, 0.5);
+  border-radius: 999px;
+  background: rgba(226, 138, 128, 0.12);
+  color: #f0b4aa;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- 嵌入模式:被外部站点(Juwei 工具页)以 iframe 打开 ----
+   外层页面只有这一个 iframe,所以:左侧独立成一块面板(模式切换也收进面板顶部),
+   顶栏最左侧换成「返回列表 + 工程名」,与最右侧的「导出」同一行。 */
+.app.is-embed .app-body {
+  grid-template-columns: 240px minmax(0, 1fr) var(--right-panel-width, 340px);
+}
+/* 左侧宽度固定,不需要拖拽把手 */
+.app.is-embed .panel-resize-left { display: none; }
+.app.is-embed .topbar {
+  height: 52px;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+/* 时间读数在时间轴那一行已经有了,顶栏这点宽度让给操作区 */
+.app.is-embed .tb-meter { display: none; }
+.app.is-embed .tb-flex { display: block; }
+.app.is-embed .topbar .tb-group { width: auto; flex-wrap: nowrap; padding-right: 10px; }
+
+.tb-embed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 100%;
+  padding: 0 12px 0 14px;
+  margin-right: 10px;
+  border-right: 1px solid var(--hairline);
+}
+.tb-back {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tb-back:hover { color: var(--ink); }
+.tb-embed-name {
+  max-width: 160px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+.tb-embed-input {
+  width: 160px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--fill-subtle);
+  color: var(--ink);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+/* 左侧面板顶部的「编辑台 / 效果库」 */
+.side-mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+@media (max-width: 1100px) {
+  /* 窄屏也留着左侧面板:它是这个工具的主入口,收进抽屉等于藏起来 */
+  .app.is-embed .app-body { grid-template-columns: 240px minmax(0, 1fr); }
+  /* 窄屏默认把舞台铺满整行(左右栏都变抽屉),嵌入时左栏还在,舞台退回第二列 */
+  .app.is-embed .app-body > .stage-col { grid-column: 2; grid-row: 1; }
+  .app.is-embed .app-body > .panel-left {
+    display: flex;
+    position: relative;
+    inset: auto;
+    width: auto;
+    z-index: auto;
+    border: 0;
+    border-right: 1px solid var(--hairline);
+    box-shadow: none;
+  }
+}
+

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EffectDef, VisualTag } from "../effects/types";
 import { VISUAL_TAGS } from "../effects/types";
 import { EFFECT_GROUPS, EFFECTS } from "../effects/registry";
-import { PROMO_URL } from "../promo";
 import { kindColor } from "../effects/kindColor";
 import type { OverlayDoc } from "../overlay/types";
 import type { SrtLine } from "../overlay/srt";
@@ -28,6 +27,8 @@ interface SidebarProps {
   onSelectCard: (id: string) => void;
   onClearSrt: () => void;
   onClearOverlay: () => void;
+  /** 传了就把「编辑台 / 效果库」切换放在面板顶部(嵌入外部站点时顶栏让给了返回与工程名) */
+  onTab?: (tab: StudioTab) => void;
 }
 
 function fmtT(t: number) {
@@ -62,6 +63,7 @@ export function Sidebar({
   onSelectCard,
   onClearSrt,
   onClearOverlay,
+  onTab,
 }: SidebarProps) {
   const srtRef = useRef<HTMLInputElement>(null);
   // 编辑台左栏视图:卡片列表 / 字幕稿
@@ -196,6 +198,26 @@ export function Sidebar({
   }, [tab, view, selectedId, selCardId]);
   return (
     <aside className="panel panel-left">
+      {onTab && (
+        <div className="side-mode" role="tablist" aria-label="工作模式">
+          <button
+            role="tab"
+            aria-selected={tab === "edit"}
+            className={`side-tab ${tab === "edit" ? "is-on" : ""}`}
+            onClick={() => onTab("edit")}
+          >
+            编辑台
+          </button>
+          <button
+            role="tab"
+            aria-selected={tab === "library"}
+            className={`side-tab ${tab === "library" ? "is-on" : ""}`}
+            onClick={() => onTab("library")}
+          >
+            效果库
+          </button>
+        </div>
+      )}
       {tab === "edit" ? (
         /* 编辑台:卡片列表 / 字幕稿 双视图 */
         <>
@@ -457,18 +479,6 @@ export function Sidebar({
                 </div>
               ));
             })()}
-            {/* 列表末尾的入口:人正在翻卡、正在找"有没有更合适的表达"的时候才遇到。
-                搜索状态下不出现 —— 那时他要的是某一张具体的卡,不是版本对比。
-                地址为空时整块不渲染。 */}
-            {PROMO_URL && !fxQuery ? (
-              <a className="fx-promo" href={PROMO_URL} target="_blank" rel="noreferrer"
-                aria-label="升级 Pro（在新标签页打开官网购买页）">
-                <span className="fx-promo-t">升级 Pro ↗</span>
-                <span className="fx-promo-d">
-                  前往官网购买专业版卡库和编排 Skill
-                </span>
-              </a>
-            ) : null}
           </div>
         </>
       )}

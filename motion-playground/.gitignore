@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# 库产物（嵌到 Juwei 页面里那份，见 vite.lib.config.ts）
+dist-embed
 *.local
 
 # 导出用的视频抽帧缓存
@@ -33,3 +35,5 @@ public/_media
 
 .dist-stage-*/
 .dist-publish-lock/
+dist-stage-*/
+dist-publish-lock/

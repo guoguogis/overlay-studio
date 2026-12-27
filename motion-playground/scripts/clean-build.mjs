@@ -26,28 +26,21 @@ function copyInput(name, expected, destination) {
   fs.writeFileSync(target, bytes);
 }
 
-function installDist(built) {
-  const dist = path.join(root, 'dist');
-  // Stage on the output filesystem, including when the OS temp directory is on another drive.
-  const staging = fs.mkdtempSync(path.join(root, '.dist-stage-'));
-  const next = path.join(staging, 'next'), old = path.join(staging, 'previous');
-  const lock = path.join(root, '.dist-publish-lock');
-  let locked = false;
-  try {
-    fs.cpSync(built, next, { recursive: true });
-    fs.mkdirSync(lock);
-    locked = true;
-    if (fs.existsSync(dist)) {
-      if (!fs.lstatSync(dist).isDirectory()) throw Error('dist 不是普通目录');
-      fs.renameSync(dist, old);
-    }
-    try { fs.renameSync(next, dist); }
-    catch (error) { if (fs.existsSync(old)) fs.renameSync(old, dist); throw error; }
-    fs.rmSync(old, { recursive: true, force: true });
-  } finally {
-    if (locked) fs.rmdirSync(lock);
-    if (!fs.existsSync(old)) fs.rmSync(staging, { recursive: true, force: true });
+/** 整树删除:Windows 上刚写完的文件常被杀毒/索引器/回收站截走,给足重试的余地 */
+function rmTree(target) {
+  fs.rmSync(target, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });
+}
+
+function installDist(built, target = 'dist') {
+  const dist = path.join(root, target);
+  // 整目录 rename 在这台机器上会被系统占用拦下(实测 EPERM),
+  // 所以不走「暂存目录 + rename」发布,改成先清旧 dist、再逐文件复制过去:
+  // 可覆盖、可重试,不会因为一次目录移动失败就把已经构建好的产物丢掉。
+  if (fs.existsSync(dist)) {
+    if (!fs.lstatSync(dist).isDirectory()) throw Error(`${target} 不是普通目录`);
+    try { rmTree(dist); } catch (error) { console.warn(`旧 ${target} 没删干净,继续覆盖:${error.message}`); }
   }
+  fs.cpSync(built, dist, { recursive: true, force: true });
 }
 
 const clean = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-free-build-'));
@@ -59,5 +52,11 @@ try {
   run(['node_modules/typescript/bin/tsc', '-b']);
   run(['node_modules/vite/bin/vite.js', 'build']);
   installDist(path.join(clean, 'dist'));
-  console.log(`已用 ${Object.keys(inputs).length} 个校验过的源码文件构建 dist`);
+  // 库产物（嵌到 Juwei 页面里那份）默认不构建：它依赖 OVERLAY_MEDIA_BASE 决定素材根，
+  // 只有发布 Juwei 时才需要，用 OVERLAY_LIB=1 显式打开，产物同样出自这份校验过的源码。
+  if (process.env.OVERLAY_LIB === '1') {
+    run(['node_modules/vite/bin/vite.js', 'build', '--config', 'vite.lib.config.ts']);
+    installDist(path.join(clean, 'dist-embed'), 'dist-embed');
+  }
+  console.log(`已用 ${Object.keys(inputs).length} 个校验过的源码文件构建 ${process.env.OVERLAY_LIB === '1' ? 'dist 与 dist-embed' : 'dist'}`);
 } finally { fs.rmSync(clean, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }

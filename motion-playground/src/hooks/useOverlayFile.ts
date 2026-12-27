@@ -20,6 +20,7 @@
  * 「同步给 AI / 取回 / 完成本期」三件事。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { apiUrl } from "../apiBase";
 import type { OverlayDoc } from "../overlay/types";
 import { toSrtText, type SrtLine } from "../overlay/srt";
 
@@ -125,7 +126,7 @@ export function useOverlayFile(
 
   const readStatus = async (): Promise<FileStatus | null> => {
     try {
-      const d = await fetch("/api/overlay-status").then((r) => r.json());
+      const d = await fetch(apiUrl("/api/overlay-status")).then((r) => r.json());
       return d?.ok ? (d as FileStatus) : null;
     } catch {
       return null;
@@ -154,7 +155,7 @@ export function useOverlayFile(
             "点「取消」什么都不动。",
         );
         if (!ok) return;
-        const a = await fetch("/api/overlay-archive", {
+        const a = await fetch(apiUrl("/api/overlay-archive"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: "", expectedMtime: st.current?.mtime ?? null }),
@@ -177,7 +178,7 @@ export function useOverlayFile(
         if (!ok) return;
       }
 
-      const r = await fetch("/api/overlay", {
+      const r = await fetch(apiUrl("/api/overlay"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -220,7 +221,7 @@ export function useOverlayFile(
     setBusy(true);
     const before = fingerprint(overlayRef.current, srtRef.current);
     try {
-      const r = await fetch("/api/overlay");
+      const r = await fetch(apiUrl("/api/overlay"));
       const d = await r.json().catch(() => null);
       if (!d?.ok) {
         alert(
@@ -264,7 +265,7 @@ export function useOverlayFile(
     operation.current = true;
     setBusy(true);
     try {
-      const r = await fetch("/api/overlay-archive", {
+      const r = await fetch(apiUrl("/api/overlay-archive"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

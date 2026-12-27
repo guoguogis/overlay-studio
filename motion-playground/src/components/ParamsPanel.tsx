@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiBase";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { uploadErrText } from "../uploadErr";
 import type { Control, EffectDef } from "../effects/types";
@@ -6,6 +7,7 @@ import { kindColor } from "../effects/kindColor";
 import {CardPresets} from "./CardPresets";
 import type { OverlayCard } from "../overlay/types";
 import { BREATH_STILL } from "../effects/breath";
+import { assetUrl } from "../embed/context";
 
 interface ParamsPanelProps {
   /** 查不到时是 undefined:编排里可能混进不认识的卡,
@@ -142,7 +144,7 @@ function MediaRow({
     pending.current = controller;
     setUploading(true);
     try {
-      const res = await fetch(`/api/upload-demo?name=${encodeURIComponent(file.name)}`, {
+      const res = await fetch(apiUrl(`/api/upload-demo?name=${encodeURIComponent(file.name)}`), {
         method: "POST",
         body: file,
         signal: controller.signal,
@@ -298,7 +300,7 @@ function ControlRow({
               const v = e.target.value;
               onChange(v);
               if (control.key === "sfx" && v && v !== "none") {
-                const a = new Audio(`/sfx/${v}.mp3`);
+                const a = new Audio(assetUrl(`sfx/${v}.mp3`));
                 a.volume = 0.6;
                 a.play().catch(() => {});
               }

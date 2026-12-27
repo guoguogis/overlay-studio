@@ -1,9 +1,9 @@
+import { apiUrl } from "../apiBase";
 import type { OverlayFileState } from "../hooks/useOverlayFile";
 import { uploadErrText } from "../uploadErr";
-import { VERSION_LABEL, VERSION_TITLE } from "../version";
-import { PROMO_URL } from "../promo";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { portalRoot } from "../embed/context";
 import { ACCENT_OPTIONS } from "../effects/hud/accent";
 import { CUSTOM_FONTS } from "../fonts";
 
@@ -123,6 +123,12 @@ interface TopBarProps {
   onToggleGuides: () => void;
   showPerson: boolean;
   onTogglePerson: () => void;
+  /* 被外部站点(iframe)嵌入时:顶栏左侧让给「返回列表 + 工程名」,
+     模式切换挪进左侧面板,外层页面不再自带一条标题行 */
+  embed?: boolean;
+  projectName?: string;
+  onBack?: () => void;
+  onRenameName?: (name: string) => void;
 }
 
 function usePopover(width: number) {
@@ -269,6 +275,10 @@ export function TopBar({
   onToggleGuides,
   showPerson,
   onTogglePerson,
+  embed,
+  projectName,
+  onBack,
+  onRenameName,
 }: TopBarProps) {
   const { open: prefsOpen, root: prefsRef, panel: popRef, button: btnRef, toggle: openPrefs, pos } = usePopover(340);
   const { open: importOpen, setOpen: setImportOpen, root: importRef, panel: importPopRef,
@@ -279,12 +289,28 @@ export function TopBar({
   const srtRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
   const [camUploading, setCamUploading] = useState(false);
+  // 嵌入模式的工程名:双击就地改,回车/失焦提交,Esc 放弃。
+  // 用 ref 而不是看 state 判断「正在改名」—— 回车提交后输入框会卸载,
+  // 紧跟着的 blur 还会再跑一次,不挡住就会发两遍改名请求。
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const nameEditing = useRef(false);
+  const startRename = () => {
+    nameEditing.current = true;
+    setNameDraft(projectName || "");
+  };
+  const commitRename = () => {
+    if (!nameEditing.current) return;
+    nameEditing.current = false;
+    const next = String(nameDraft ?? "").trim().slice(0, 60);
+    setNameDraft(null);
+    if (next && next !== (projectName || "")) onRenameName?.(next);
+  };
   // 全局口播上传:存进项目 public/demo,导出的无头浏览器才读得到
   const pickCam = async (file: File | null) => {
     if (!file || camUploading) return;
     setCamUploading(true);
     try {
-      const res = await fetch(`/api/upload-demo?name=${encodeURIComponent(file.name)}`, {
+      const res = await fetch(apiUrl(`/api/upload-demo?name=${encodeURIComponent(file.name)}`), {
         method: "POST",
         body: file,
       });
@@ -309,36 +335,60 @@ export function TopBar({
   };
   return (
     <div className="topbar">
-      <div className="tb-brand">
-        <div className="tb-brand-row">
-          OVERLAY<em>/</em>STUDIO
-          <span className="tb-ver" title={VERSION_TITLE}>{VERSION_LABEL} 免费版<span className="tb-source"> · 源码公开</span></span>
+      {/* 嵌入模式:外层页面只有这一条 iframe,「返回列表 + 工程名」就放在顶栏最左侧,
+          与最右侧的「导出」同一行 —— 外层站点不必再自己排一条标题栏 */}
+      {embed && (
+        <div className="tb-embed">
+          <button className="tb-back" onClick={onBack} title="返回动效列表">
+            ← 返回列表
+          </button>
+          {nameDraft !== null ? (
+            <input
+              className="tb-embed-input"
+              autoFocus
+              value={nameDraft}
+              maxLength={60}
+              aria-label="工程名"
+              onChange={(e) => setNameDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitRename();
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  nameEditing.current = false;
+                  setNameDraft(null);
+                }
+              }}
+              onBlur={commitRename}
+            />
+          ) : (
+            <span className="tb-embed-name" title="双击改名" onDoubleClick={startRename}>
+              {projectName || "未命名动效"}
+            </span>
+          )}
         </div>
-        <span className={`tb-save ${saveStatus.includes("失败") ? "is-error" : ""}`} role="status" title={saveStatus}>{saveStatus}</span>
-      </div>
+      )}
 
-      {/* 模式切换:一眼看清自己在哪 */}
-      <button className={`tb-tab ${tab === "edit" ? "is-on" : ""}`} onClick={() => onTab("edit")}>
-        编辑台
-      </button>
-      <button
-        className={`tb-tab ${tab === "library" ? "is-on" : ""}`}
-        onClick={() => onTab("library")}
-      >
-        效果库
-      </button>
-      {PROMO_URL ? (
-        <a
-          className="tb-pro"
-          href={PROMO_URL}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="升级 Pro（在新标签页打开官网购买页）"
-          title="在新标签页打开 Overlay Studio Pro 官网购买页"
-        >
-          升级 Pro ↗
-        </a>
-      ) : null}
+      {/* 标题/版本/保存时间不再占位:只在保存失败时说一句 */}
+      {saveStatus.includes("失败") && (
+        <span className="tb-save-fail" role="status" title={saveStatus}>{saveStatus}</span>
+      )}
+
+      {/* 模式切换:一眼看清自己在哪。嵌入时这两颗挪进左侧面板顶部 */}
+      {!embed && (
+        <>
+          <button className={`tb-tab ${tab === "edit" ? "is-on" : ""}`} onClick={() => onTab("edit")}>
+            编辑台
+          </button>
+          <button
+            className={`tb-tab ${tab === "library" ? "is-on" : ""}`}
+            onClick={() => onTab("library")}
+          >
+            效果库
+          </button>
+        </>
+      )}
 
       {/* 读数模块 */}
       <div className="tb-meter" ref={meterRef}>
@@ -598,7 +648,7 @@ export function TopBar({
               </div>
               </>}
               </div>,
-              document.body,
+              portalRoot(),
             )}
         </div>
         {tab === "edit" ? (
@@ -646,7 +696,7 @@ export function TopBar({
                 <button role="menuitem" onClick={() => runImport(onLoadDemo)}>载入示例编排</button>
               </div>
             </div>,
-            document.body,
+            portalRoot(),
           )}
         </div>
 

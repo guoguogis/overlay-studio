@@ -1,25 +1,26 @@
 :root {
-  /* ---- 设计令牌:A1 瑞士编辑部(Vignelli/IBM 信息建筑) ----
-     信息层级靠网格和 hairline;唯一信号色 #ff4d2e 只给「正在发生的事」:
-     播放头/选中/主按钮/实时数值。直角,无阴影,无渐变。 */
-  --bg-app: #0f0f11;
-  --bg-panel: #131316;
-  --bg-canvas: #0b0b0d;
-  --bg-elev: #1a1a1e;
+  /* ---- 设计令牌:暗金工作台(对齐 novicestown /juwei/tools/image) ----
+     近黑底 + 暖白字 + 金色信号:金色只给正在发生的事(播放头/选中/主按钮)。
+     形态由 App.css 的「风格骨架」决定,这里只管颜色。 */
+  --bg-app: #07080c;
+  --bg-panel: #10131a;
+  --bg-canvas: #0b0d12;
+  --bg-elev: #171a22;
 
-  --ink: #f2f2ee;          /* 主文字 */
-  --ink-muted: rgba(242, 242, 238, 0.62);
-  --ink-faint: rgba(242, 242, 238, 0.38);
-  --hairline: #26262a;
-  --hairline-strong: #3a3a40;
-  --fill-subtle: rgba(242, 242, 238, 0.05);
-  --fill-hover: rgba(242, 242, 238, 0.09);
+  --ink: #f4f1ea;          /* 主文字 */
+  --ink-muted: rgba(244, 241, 234, 0.62);
+  --ink-faint: rgba(244, 241, 234, 0.38);
+  --hairline: #20242e;
+  --hairline-strong: #2e3340;
+  --fill-subtle: rgba(244, 241, 234, 0.05);
+  --fill-hover: rgba(244, 241, 234, 0.09);
 
-  --accent: #ff4d2e;       /* 信号橙红:只给正在发生的事 */
-  --on-accent: #0f0f11;
-  --danger: #e88686;       /* 危险操作:删卡按钮/错误计数 */
+  --accent: #e4b15a;       /* 金色:只给正在发生的事 */
+  --accent-deep: #b8892e;  /* 金色渐变的暗端 */
+  --on-accent: #0a0c12;
+  --danger: #e28a80;       /* 危险操作:删卡按钮/错误计数 */
   /* 墙纸:只有「玻璃」风格会把它垫在最底层透上来,其他风格用不到 */
-  --wallpaper: linear-gradient(135deg, #1a1a20 0%, #262632 45%, #16161c 100%);
+  --wallpaper: linear-gradient(135deg, #0b0d12 0%, #1a1510 45%, #0a0b10 100%);
 
   --font-sans: "IBM Plex Sans SC", -apple-system, BlinkMacSystemFont,
     "SF Pro Display", "Helvetica Neue", "PingFang SC", "Microsoft YaHei",

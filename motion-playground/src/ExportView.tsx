@@ -12,7 +12,14 @@ import {ProjectFonts} from "./components/ProjectFonts";
 import "./project-editor.css";
 import "./effects/hud/hud.css";
 import "./effects/hud/narrative/index.css";
+import "./effects/hud/moves/index.css";
 import "./App.css";
+
+/**
+ * 抽帧缓存目录（清单里的 dir 形如 /_fxframes/<key>）在子路径部署时要带部署前缀，
+ * 否则导出页会把图片请求打到站点根，图片永远 complete=false，导出卡在「本帧视频图片未就绪」。
+ */
+const FX_BASE = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
 
 /**
  * 导出专用视图(?export=1)
@@ -204,7 +211,7 @@ export function ExportView() {
         // 循环短素材(证据小窗):按素材时长取模,播完从头再来
         if (im.dataset.fxLoop && m.dur > 0) target = target % m.dur;
         const idx = Math.min(m.count - 1, Math.floor(target * m.fps));
-        const want = `${m.dir}/f_${String(storedVideoFrame(idx, m.ranges) + 1).padStart(5, "0")}.jpg`;
+        const want = `${FX_BASE}${m.dir}/f_${String(storedVideoFrame(idx, m.ranges) + 1).padStart(5, "0")}.jpg`;
         if (im.getAttribute("src") !== want) im.setAttribute("src", want);
       });
     };

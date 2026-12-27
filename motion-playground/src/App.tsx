@@ -1,10 +1,12 @@
 import { usePanelLayout } from "./components/usePanelLayout";
+import { apiUrl } from "./apiBase";
+import { assetUrl, launchOptions, rootElement } from "./embed/context";
 import {useOverlayFile} from "./hooks/useOverlayFile";
 import {switchRatioLayout} from './overlay/ratioLayout';
 import {swapCardParams} from "./overlay/cardKind";
 import {ProjectFonts} from './components/ProjectFonts';
 import {newProject, projectDocument} from './overlay/project';
-import {saveProjectFile} from './overlay/projectFiles';
+import {loadProject, renameProject, saveProjectFile} from './overlay/projectFiles';
 import {AUTOSAVE_KEY, BACKUP_KEY, useProjectAutosave} from './overlay/useProjectAutosave';
 import {useDiskAutosave} from './overlay/useDiskAutosave';
 import {useEditHistory} from './overlay/useEditHistory';
@@ -24,6 +26,7 @@ import {
   type StudioTab,
 } from "./components/TopBar";
 import { parseOverlay, type OverlayCard, type OverlayDoc } from "./overlay/types";
+import { isLocalMedia } from "./overlay/mediaUrl";
 import { parseSrt, type SrtLine } from "./overlay/srt";
 import { lintOverlay, mergeLintConfig, type LintConfig, type LintIssue } from "./overlay/lint";
 import { uploadErrText } from "./uploadErr";
@@ -40,6 +43,7 @@ const LINT_CFG = mergeLintConfig(
 );
 import "./effects/hud/hud.css";
 import "./effects/hud/narrative/index.css";
+import "./effects/hud/moves/index.css";
 import "./App.css";
 
 /** 新卡默认多长:整段演示类的卡要 15 秒才够看完一轮,其余 5 秒。
@@ -56,6 +60,12 @@ const ImportProjectDialog = lazy(() => import('./components/ProjectDialog').then
 export default function App() {
   // 明牌双模式:编辑台(视频+时间轴,像剪映)/ 效果库(挑卡调样式)
   const [tab, setTab] = useState<StudioTab>("edit");
+  // 被外部站点(Juwei 工具页)打开:库模式由宿主传 mode='embed' + project;独立站读 ?embed=1&project=<工程文件名>。
+  // 两种入口都在 embed/context.ts 里归一,这里只取结果。
+  const { embed, embedFile } = useMemo(() => {
+    const launch = launchOptions();
+    return { embed: launch.mode === "embed", embedFile: launch.mode === "embed" ? launch.project : null };
+  }, []);
 
   const [drawer, setDrawer] = useState<"left" | "right" | null>(null);
   const layout = usePanelLayout();
@@ -110,6 +120,10 @@ export default function App() {
   const [ready,setReady] = useState(false);
   const [restoreWarning,setRestoreWarning] = useState('');
   const [saveOpen,setSaveOpen] = useState(false);
+  /** ?project=<工程编号>:从工程库打开的稿,自动保存要原地写回这份工程 */
+  const [libraryId,setLibraryId] = useState('');
+  /** 库工程的乐观锁版本号:保存时带上,服务端发现对不上会回 409 而不是静默覆盖 */
+  const [libraryVersion,setLibraryVersion] = useState(0);
   const [projectDir,setProjectDir] = useState(() => {
     try { return localStorage.getItem('overlayStudioProjectDirectory') || ''; } catch {return '';}
   });
@@ -191,7 +205,8 @@ export default function App() {
   };
 
   useEffect(() => {
-    const el = document.documentElement;
+    // 独立站写在 <html> 上;库模式写在 Shadow 宿主上(构建期把 :root 改写成 :host)
+    const el = rootElement();
     if (form) el.dataset.form = form;
     else delete el.dataset.form;
     if (palette) el.dataset.palette = palette;
@@ -240,7 +255,7 @@ export default function App() {
     const ping = async () => {
       if (document.visibilityState !== "visible") return;
       try {
-        const r = await fetch("/api/export-status", { cache: "no-store" });
+        const r = await fetch(apiUrl("/api/export-status"), { cache: "no-store" });
         if (!r.ok) throw new Error(String(r.status));
         miss = 0;
         setOnline(true);
@@ -267,11 +282,31 @@ export default function App() {
     originRef.current = doc.reviewOrigin ?? saved.origin ?? null;
     setSrt(doc.srt ?? null);
     const preview = doc.previewVideo ?? saved.videoUrl;
-    setVideoUrl(typeof preview === 'string' && /^\/(?:_media|_projects|demo)\//.test(preview) ? preview : null);
+    setVideoUrl(isLocalMedia(preview) ? preview : null);
     setVideoScale(doc.videoScale ?? 1); setFxScale(doc.fxScale ?? 1); setAnimSpeed(doc.animSpeed ?? 1);
     setSelCardId(doc.cards[0]?.id ?? null);
   };
   useEffect(() => {
+    // 被外部站点(Juwei 工具页)打开时,要直接载入指定工程(库模式由宿主传,iframe 模式取 ?project=);
+    // 带参数就只认参数,不再读本机最近存档,避免"点 A 卡片打开的是上次的稿"
+    const projectFile = launchOptions().project || new URLSearchParams(location.search).get("project");
+    if (projectFile) {
+      loadProject(projectFile)
+        .then((data) => {
+          restoreStored(JSON.stringify(data.doc));
+          setLibraryId(data.id);
+          setLibraryVersion(data.version);
+        })
+        .catch(() => {
+          setRestoreWarning("指定的工程打不开，已停在本机最近一次自动存档。");
+          try {
+            const raw = localStorage.getItem(AUTOSAVE_KEY);
+            if (raw) restoreStored(raw);
+          } catch { /* 存档也读不了就空着 */ }
+        })
+        .finally(() => setReady(true));
+      return;
+    }
     try {
       const raw = localStorage.getItem(AUTOSAVE_KEY);
       if (raw) restoreStored(raw);
@@ -289,7 +324,7 @@ export default function App() {
   // 换视频 / 导入新编排 / 载入示例时把记号清掉:那是一次新的开始,该挂还得挂。
   const camClearedRef = useRef(false);
   useEffect(() => {
-    if (!overlay || overlay.cam || !videoUrl || !/^\/(?:_media|_projects)\//.test(videoUrl)) return;
+    if (!overlay || overlay.cam || !videoUrl || !isLocalMedia(videoUrl, { demo: false })) return;
     if (camClearedRef.current) return;
     setOverlay((o) => (o && !o.cam ? { ...o, cam: videoUrl } : o));
   }, [overlay, videoUrl]);
@@ -300,7 +335,7 @@ export default function App() {
   const snapshot = useMemo(() => documentToSave ? {overlay:documentToSave} : null,[documentToSave]);
   const canAutosave = ready && autosaveOwner && !restoreWarning;
   const {status:browserSaveStatus} = useProjectAutosave(snapshot, canAutosave);
-  const diskStatus = useDiskAutosave(documentToSave, projectDir, canAutosave);
+  const diskStatus = useDiskAutosave(documentToSave, projectDir, canAutosave, libraryId, libraryVersion);
   const handoff = useOverlayFile(documentToSave,srt,raw=>{
     const result=parseOverlay(raw);
     if (!result.doc || result.dropped?.length) {alert(result.error || '交接文件含免费版无法识别的卡片，请保留原文件。');return false;}
@@ -379,7 +414,7 @@ export default function App() {
    * 拖完拉一把,两边就一致了。
    */
   const alignCardVideos = (t: number) => {
-    document.querySelectorAll<HTMLVideoElement>("video[data-fx-video]").forEach((v) => {
+    rootElement().querySelectorAll<HTMLVideoElement>("video[data-fx-video]").forEach((v) => {
       const d = v.duration;
       if (!Number.isFinite(d) || d <= 0) return;
       const ts = Number(v.dataset.tStart) || 0;
@@ -578,8 +613,8 @@ export default function App() {
     const request = ++projectEpoch.current;
     try {
       const [jsonText, srtText] = await Promise.all([
-        fetch("/demo/demo-overlay.json").then((r) => r.text()),
-        fetch("/demo/demo.srt").then((r) => r.text()),
+        fetch(assetUrl("demo/demo-overlay.json")).then((r) => r.text()),
+        fetch(assetUrl("demo/demo.srt")).then((r) => r.text()),
       ]);
       if (request !== projectEpoch.current) return;
       const { doc, error, dropped } = parseOverlay(jsonText);
@@ -666,7 +701,7 @@ export default function App() {
     a.click();
     URL.revokeObjectURL(a.href);
     // 学习闭环:AI 初选 + 用户终选 一起落盘(失败不打扰导出)
-    fetch("/api/review-log", {
+    fetch(apiUrl("/api/review-log"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -915,7 +950,7 @@ export default function App() {
     setExportDialog(true);
   };
   const recordTimelineExport = () => {
-    void fetch("/api/review-log",{method:"POST",headers:{"Content-Type":"application/json"},
+    void fetch(apiUrl("/api/review-log"),{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({savedAt:new Date().toISOString(),origin:originRef.current,final:overlay})}).catch(()=>{});
     maybeShowLearnTip();
   };
@@ -943,7 +978,7 @@ export default function App() {
     // 先落盘换一个真实路径:刷新后能自动恢复,无头 Chrome 导出时也读得到。
     // 线上试玩版没有这个后端,退回 blob 地址 —— 那种情况下刷新仍需重新导入。
     try {
-      const r = await fetch("/api/media", {
+      const r = await fetch(apiUrl("/api/media"), {
         method: "POST",
         headers: { "x-filename": encodeURIComponent(file.name) },
         body: file,
@@ -994,6 +1029,34 @@ export default function App() {
     setPlayToken((t) => t + 1);
   };
 
+  // 嵌入模式:改名只改工程 JSON 里的 projectName —— 文件名是工程编号(外层站点用它拼
+  // ?project=),改了文件名等于换工程,正在编辑的这个 iframe 会立刻 404。
+  // 改完通知宿主(库模式走回调,iframe 模式退回 postMessage),外层列表不用重新拉一遍接口。
+  const renameEmbedProject = async (name: string) => {
+    const id = embedFile;
+    if (!id) return;
+    const prev = overlay?.projectName || "";
+    const apply = (next: string) => setOverlay((o) => (o ? { ...o, projectName: next } : o));
+    apply(name); // 先在本地生效,失败再退回去
+    try {
+      const saved = await renameProject(id, name);
+      apply(saved);
+      const notify = launchOptions().onRenamed;
+      if (notify) notify({ id, name: saved });
+      else if (window.parent !== window) window.parent.postMessage({ type: "overlay:renamed", id, name: saved }, "*");
+    } catch (e) {
+      apply(prev);
+      alert(`❌ 工程改名失败:${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+  // 返回列表:库模式交给宿主换页,iframe 模式喊一声父页,独立站回退历史
+  const backToOverlayList = () => {
+    const onBack = launchOptions().onBack;
+    if (onBack) onBack();
+    else if (window.parent !== window) window.parent.postMessage({ type: "overlay:back" }, "*");
+    else history.back();
+  };
+
   // 参数面板:编辑台改选中的卡,效果库改当前效果
   const inEdit = tab === "edit";
   const panelEffect =
@@ -1006,7 +1069,7 @@ export default function App() {
 
   return (
     <div
-      className="app"
+      className={`app${embed ? " is-embed" : ""}`}
       /* 拖文件进窗口即导入:视频 → 垫底预览,JSON → 时间轴 */
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
@@ -1032,14 +1095,27 @@ export default function App() {
       {saveOpen && documentToSave && <ProjectDialog directory={projectDir} name={overlay?.projectName || '未命名工程'}
         onClose={()=>setSaveOpen(false)} onSave={async(kind,name,dir)=>{
           const id = documentToSave.projectId;
-          await saveProjectFile(kind,dir,{...documentToSave,projectName:name});
-          if (currentProjectId.current !== id) return;
-          setProjectDir(dir);
-          if (autosaveOwner) {
-            try {
-              localStorage.setItem('overlayStudioProjectDirectory:' + id, dir);
-              localStorage.setItem('overlayStudioProjectDirectory', dir);
-            } catch { /* The explicit file is already on disk. */ }
+          const nextDoc = {...documentToSave, projectName:name};
+          if (embed) {
+            // 库模式（挂在 Juwei 页面里）写不了用户本机目录：改为浏览器下载同名 JSON。
+            // 工程包 .overlaypack 也按 JSON 下载 —— 打包要读服务端视频与字体，Web 端没有这个前提。
+            const blob = new Blob([JSON.stringify(nextDoc, null, 2)], {type:'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${name || '未命名工程'}.json`;
+            a.click();
+            setTimeout(()=>URL.revokeObjectURL(url), 1000);
+          } else {
+            await saveProjectFile(kind,dir,nextDoc);
+            if (currentProjectId.current !== id) return;
+            setProjectDir(dir);
+            if (autosaveOwner) {
+              try {
+                localStorage.setItem('overlayStudioProjectDirectory:' + id, dir);
+                localStorage.setItem('overlayStudioProjectDirectory', dir);
+              } catch { /* The explicit file is already on disk. */ }
+            }
           }
           setOverlay(o=>o ? {...o,projectName:name} : o);
         }}/>}
@@ -1155,12 +1231,18 @@ export default function App() {
         onToggleGuides={() => setShowGuides((v) => !v)}
         showPerson={showPerson}
         onTogglePerson={() => setShowPerson((v) => !v)}
+        embed={embed}
+        projectName={overlay?.projectName}
+        onBack={backToOverlayList}
+        onRenameName={renameEmbedProject}
       />
 
       <div className="mobile-panels">
-        <button aria-expanded={drawer === "left"} onClick={() => setDrawer(drawer === "left" ? null : "left")}>
-          {inEdit ? "卡片与字幕" : "浏览效果库"}
-        </button>
+        {!embed && (
+          <button aria-expanded={drawer === "left"} onClick={() => setDrawer(drawer === "left" ? null : "left")}>
+            {inEdit ? "卡片与字幕" : "浏览效果库"}
+          </button>
+        )}
         <button aria-expanded={drawer === "right"} onClick={() => setDrawer(drawer === "right" ? null : "right")}>参数设置</button>
       </div>
       <div className={`app-body ${drawer ? drawer + "-open" : ""}`}
@@ -1190,6 +1272,7 @@ export default function App() {
           setSrt(null);
         }}
         onClearOverlay={handleClearOverlay}
+        onTab={embed ? (next) => { setTab(next); setDrawer(null); } : undefined}
       />
 
       {layout.separator("left")}
@@ -1272,6 +1355,8 @@ export default function App() {
           onBusy={setExporting}
           onTimelineExport={recordTimelineExport}
           onConfigure={handleExport}
+          embed={embed}
+          projectId={libraryId}
           onFps={(rate) => setOverlay((o) => o && (o.exportFps ?? 29.97) !== rate ? { ...o, exportFps: rate } : o)}
         />
       </Suspense>
