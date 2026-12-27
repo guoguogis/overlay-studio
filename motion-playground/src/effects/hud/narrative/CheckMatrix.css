@@ -1,0 +1,20 @@
+/* ── check-matrix 对比矩阵 ── */
+.nv-cm-plate { width: 620px; padding: 26px 30px 22px; }
+.nv-cm-head { margin-bottom: 14px; }
+.nv-cm-title { font-size: 30px; font-weight: 800; white-space: nowrap; }
+.nv-cm-note { margin-top: 6px; font-size: 17px; color: var(--nv-muted); white-space: nowrap; }
+.nv-cm-grid { display: grid; align-items: stretch; }
+.nv-cm-cell {
+  min-width: 0; padding: 12px 14px; font-size: 19px;
+  border-bottom: 1px solid color-mix(in srgb, var(--nv-ink) 8%, transparent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nv-cm-th { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; color: var(--nv-muted); padding-bottom: 10px; }
+.nv-cm-key { font-weight: 700; }
+.nv-cm-val { text-align: center; font-variant-numeric: tabular-nums; }
+.nv-cm-val.is-yes { color: var(--hud-acc); font-weight: 800; }
+.nv-cm-val.is-no { color: var(--nv-faint); }
+/* 勾要能单独缩放,不能带着整格一起放大 */
+.nv-cm-tick { display: inline-block; transform-origin: 50% 50%; line-height: 1; }
+.nv-cm-th.is-hot { color: var(--hud-acc); }
+.nv-cm-grid > .nv-cm-cell:nth-last-child(-n + 1) { border-bottom: 0; }

@@ -1,0 +1,10 @@
+/* ── funnel-steps 漏斗图 ── */
+.nv-fs-plate { width: 520px; padding: 24px 30px 18px; }
+.nv-fs-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-fs-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-fs-head { margin-bottom: 16px; }
+.nv-fs-svg { display: block; overflow: visible; }
+.nv-fs-stage { stroke: color-mix(in srgb, var(--hud-acc) 60%, transparent); stroke-width: 1.2; stroke-linejoin: round; }
+.nv-fs-name { fill: var(--nv-ink); font-size: 17px; font-weight: 700; }
+.nv-fs-val { fill: var(--nv-ink); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.nv-fs-pct { font-size: 13px; font-weight: 600; opacity: 0.66; }

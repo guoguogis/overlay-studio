@@ -1,0 +1,27 @@
+/* ── liquid-motion 液态流动 ── */
+.nv-lm .mw-plate { width: 460px; }
+.nv-lm-stage { height: 196px; }
+.nv-lm-blob {
+  position: absolute;
+  width: 168px;
+  height: 168px;
+  background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--hud-acc) 88%, #fff), color-mix(in srgb, var(--hud-acc) 52%, transparent) 72%);
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--hud-acc) 26%, transparent);
+}
+.nv-lm-drop {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  background: color-mix(in srgb, var(--hud-acc) 40%, transparent);
+}
+.nv-lm-drop--b { width: 22px; height: 22px; opacity: 0.7; }
+.nv-lm-word {
+  position: relative;
+  z-index: 1;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #fff;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 24%);
+  white-space: nowrap;
+}

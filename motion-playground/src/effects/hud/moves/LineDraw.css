@@ -1,0 +1,17 @@
+/* ── line-draw 描线 ── */
+.nv-ld .mw-plate { width: 480px; }
+.nv-ld-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.nv-ld-frame {
+  fill: color-mix(in srgb, var(--hud-acc) 6%, transparent);
+  stroke: color-mix(in srgb, var(--hud-acc) 62%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nv-ld-under {
+  fill: none;
+  stroke: var(--hud-acc);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.nv-ld-word { fill: var(--nv-ink); font-size: 40px; font-weight: 900; letter-spacing: 0.02em; }
+.nv-ld-dot { fill: var(--hud-acc); }

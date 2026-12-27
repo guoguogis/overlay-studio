@@ -1,0 +1,14 @@
+/* ── pyramid-stack 金字塔 ── */
+.nv-py-plate { width: 520px; padding: 24px 30px 20px; }
+.nv-py-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-py-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-py-head { margin-bottom: 16px; }
+.nv-py-svg { display: block; overflow: visible; }
+.nv-py-poly {
+  stroke: color-mix(in srgb, var(--hud-acc) 55%, transparent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.nv-py-poly.is-tip { stroke-width: 1.8; }
+.nv-py-name { fill: var(--nv-ink); font-size: 19px; font-weight: 800; letter-spacing: 0.02em; }
+.nv-py-sub { fill: var(--nv-muted); font-size: 14px; }

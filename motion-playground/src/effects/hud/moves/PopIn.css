@@ -1,0 +1,23 @@
+/* ── pop-in 弹出 ── */
+.nv-pi .mw-plate { width: 470px; }
+.nv-pi-ring {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 2px solid var(--hud-acc);
+  left: 50%;
+  top: 42%;
+  margin: -75px 0 0 -75px;
+}
+.nv-pi-word { display: block; margin-top: -10px; color: var(--nv-ink); }
+.nv-pi-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--nv-muted);
+  white-space: nowrap;
+}

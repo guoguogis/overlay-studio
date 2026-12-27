@@ -1,0 +1,15 @@
+/* ── quadrant-map 象限定位 ── */
+.nv-qm-plate { width: 460px; padding: 24px 24px 10px; }
+.nv-qm-head { margin-bottom: 6px; }
+.nv-qm-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-qm-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-qm-svg { display: block; overflow: visible; }
+.nv-qm-frame { fill: color-mix(in srgb, var(--nv-ink) 4%, transparent); stroke: color-mix(in srgb, var(--nv-ink) 16%, transparent); stroke-width: 1.5; }
+.nv-qm-axis { stroke: color-mix(in srgb, var(--nv-ink) 14%, transparent); stroke-width: 1.2; stroke-dasharray: 5 5; }
+.nv-qm-corner { fill: var(--nv-faint); font-size: 14px; letter-spacing: 0.02em; }
+.nv-qm-axlbl { fill: var(--nv-muted); font-size: 15px; font-weight: 600; }
+.nv-qm-mine { fill: var(--hud-acc); }
+.nv-qm-halo { fill: none; stroke: var(--hud-acc); stroke-width: 2; opacity: 0.5; }
+.nv-qm-other { fill: color-mix(in srgb, var(--nv-ink) 40%, transparent); }
+.nv-qm-lbl { fill: var(--nv-muted); font-size: 17px; font-weight: 600; }
+.nv-qm-lbl.is-mine { fill: var(--hud-acc); font-weight: 800; }

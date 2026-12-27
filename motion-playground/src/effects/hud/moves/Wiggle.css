@@ -1,0 +1,44 @@
+/* ── wiggle 摇摆 ── */
+.nv-wg .mw-plate { width: 450px; }
+.nv-wg-stage { height: 196px; }
+.nv-wg-pin {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--hud-acc);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--hud-acc) 60%, transparent);
+}
+.nv-wg-string {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 1px;
+  height: 34px;
+  background: color-mix(in srgb, var(--nv-ink) 40%, transparent);
+  transform-origin: top center;
+}
+.nv-wg-pivot {
+  position: absolute;
+  left: 50%;
+  top: 48px;
+  transform-origin: top center;
+}
+.nv-wg-card {
+  display: block;
+  margin-left: -104px;
+  width: 208px;
+  padding: 16px 10px;
+  text-align: center;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--nv-ink);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nv-ink) 7%, transparent);
+  border: 1px solid var(--nv-line);
+  white-space: nowrap;
+}

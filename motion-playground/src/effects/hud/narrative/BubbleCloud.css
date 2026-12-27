@@ -1,0 +1,12 @@
+/* ── bubble-cloud 气泡图 ── */
+.nv-bc-plate { width: 500px; padding: 24px 30px 10px; }
+.nv-bc-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-bc-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-bc-head { margin-bottom: 4px; }
+.nv-bc-svg { display: block; overflow: visible; }
+.nv-bc-bubble {
+  stroke: color-mix(in srgb, var(--hud-acc) 68%, transparent);
+  stroke-width: 1.6;
+}
+.nv-bc-name { fill: var(--nv-ink); font-size: 15px; font-weight: 700; }
+.nv-bc-val { fill: var(--nv-ink); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: 0.72; }

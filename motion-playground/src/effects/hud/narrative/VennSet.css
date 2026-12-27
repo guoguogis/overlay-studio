@@ -1,0 +1,15 @@
+/* ── venn-set 韦恩图 ── */
+.nv-vn-plate { width: 500px; padding: 24px 30px 14px; }
+.nv-vn-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-vn-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-vn-head { margin-bottom: 4px; }
+.nv-vn-svg { display: block; overflow: visible; }
+.nv-vn-circle {
+  fill: color-mix(in srgb, var(--hud-acc) 20%, transparent);
+  stroke: color-mix(in srgb, var(--nv-ink) 42%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nv-vn-set { fill: var(--nv-ink); font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+.nv-vn-core-bg { fill: color-mix(in srgb, var(--hud-acc) 26%, transparent); stroke: var(--hud-acc); stroke-width: 1.5; }
+.nv-vn-core { fill: var(--hud-acc); font-size: 16px; font-weight: 800; }

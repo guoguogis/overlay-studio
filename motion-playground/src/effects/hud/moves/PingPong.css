@@ -1,0 +1,36 @@
+/* ── ping-pong 来回 ── */
+.nv-pg .mw-plate { width: 470px; }
+.nv-pg-stage { height: 168px; }
+.nv-pg-track {
+  position: absolute;
+  left: 46px;
+  right: 46px;
+  top: 50%;
+  height: 1px;
+  background: var(--nv-line);
+}
+.nv-pg-end {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 34px;
+  margin-top: -17px;
+  background: color-mix(in srgb, var(--nv-ink) 34%, transparent);
+}
+.nv-pg-end--l { left: 46px; }
+.nv-pg-end--r { right: 46px; }
+.nv-pg-chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--nv-ink);
+  background: color-mix(in srgb, var(--hud-acc) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud-acc) 55%, transparent);
+  white-space: nowrap;
+}

@@ -1,0 +1,44 @@
+/* ── split-screen 分屏 ── */
+.nv-sp .mw-plate { width: 480px; }
+.nv-sp-stage { height: 168px; gap: 0; }
+.nv-sp-half {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 186px;
+  height: 108px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nv-ink) 6%, transparent);
+  border: 1px solid var(--nv-line);
+}
+.nv-sp-half--r {
+  background: color-mix(in srgb, var(--hud-acc) 14%, transparent);
+  border-color: color-mix(in srgb, var(--hud-acc) 42%, transparent);
+}
+.nv-sp-text {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}
+.nv-sp-mark {
+  position: absolute;
+  left: 10px;
+  top: 7px;
+  font-family: var(--nv-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--nv-faint);
+}
+.nv-sp-seam {
+  position: absolute;
+  top: 14%;
+  bottom: 14%;
+  left: 50%;
+  margin-left: -1px;
+  background: var(--hud-acc);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--hud-acc) 60%, transparent);
+  pointer-events: none;
+}

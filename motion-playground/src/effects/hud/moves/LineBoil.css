@@ -1,0 +1,20 @@
+/* ── line-boil 线条沸腾 ── */
+.nv-lb .mw-plate { width: 440px; }
+.nv-lb-stage { height: 186px; }
+.nv-lb-svg { position: absolute; left: 50%; top: 50%; margin: -78px 0 0 -130px; }
+.nv-lb-frame {
+  fill: none;
+  stroke: var(--hud-acc);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.nv-lb-word {
+  position: relative;
+  z-index: 1;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}

@@ -1,0 +1,19 @@
+/* ── shatter 碎裂 ── */
+.nv-sh .mw-plate { width: 470px; }
+.nv-sh-stage { height: 186px; }
+.nv-sh-piece {
+  position: absolute;
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: var(--nv-ink);
+  white-space: nowrap;
+  will-change: transform;
+}
+.nv-sh-crack {
+  position: absolute;
+  inset: 12% 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hud-acc) 50%, transparent), transparent);
+  pointer-events: none;
+}

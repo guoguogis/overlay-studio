@@ -1,0 +1,18 @@
+/* ── cycle-loop 循环图 ── */
+.nv-cy-plate { width: 500px; padding: 24px 30px 12px; }
+.nv-cy-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-cy-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-cy-head { margin-bottom: 4px; }
+.nv-cy-svg { display: block; overflow: visible; }
+.nv-cy-track { fill: none; stroke: var(--nv-ink); stroke-width: 1.6; stroke-dasharray: 3 8; }
+.nv-cy-arc { fill: none; stroke: var(--hud-acc); stroke-width: 2.4; stroke-linecap: round; }
+.nv-cy-tip { fill: var(--hud-acc); }
+.nv-cy-node {
+  fill: color-mix(in srgb, var(--hud-acc) 24%, var(--nv-plate-solid));
+  stroke: color-mix(in srgb, var(--hud-acc) 72%, transparent);
+  stroke-width: 1.8;
+}
+.nv-cy-node-t { fill: var(--nv-ink); font-size: 15px; font-weight: 800; letter-spacing: 0.04em; }
+.nv-cy-idx { fill: var(--nv-ink); font-size: 11px; opacity: 0.5; font-family: var(--nv-mono); }
+.nv-cy-core { fill: color-mix(in srgb, var(--hud-acc) 12%, transparent); stroke: color-mix(in srgb, var(--hud-acc) 40%, transparent); stroke-width: 1.4; }
+.nv-cy-core-t { fill: var(--nv-ink); font-size: 19px; font-weight: 800; letter-spacing: 0.06em; }

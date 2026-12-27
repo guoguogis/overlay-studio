@@ -1,0 +1,12 @@
+/* ── treemap-tiles 矩形树图 ── */
+.nv-tm-plate { width: 520px; padding: 24px 30px 14px; }
+.nv-tm-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-tm-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-tm-head { margin-bottom: 14px; }
+.nv-tm-svg { display: block; overflow: visible; }
+.nv-tm-tile {
+  stroke: color-mix(in srgb, var(--hud-acc) 45%, transparent);
+  stroke-width: 1.2;
+}
+.nv-tm-name { fill: var(--nv-ink); font-size: 16px; font-weight: 800; }
+.nv-tm-val { fill: var(--nv-ink); font-size: 13px; opacity: 0.66; font-variant-numeric: tabular-nums; }

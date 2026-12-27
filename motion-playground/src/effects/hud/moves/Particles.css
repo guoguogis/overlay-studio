@@ -1,0 +1,27 @@
+/* ── particles 粒子场 ── */
+.nv-pa .mw-plate { width: 460px; }
+.nv-pa-stage { height: 186px; }
+.nv-pa-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230px;
+  height: 160px;
+  margin: -80px 0 0 -115px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hud-acc) 55%, transparent), transparent 70%);
+}
+.nv-pa-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--hud-acc);
+}
+.nv-pa-word {
+  position: relative;
+  z-index: 1;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}

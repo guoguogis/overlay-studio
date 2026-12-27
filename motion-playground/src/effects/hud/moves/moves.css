@@ -1,0 +1,67 @@
+/* ═════════ 动效技法卡(mw-)公共外壳 ═════════
+   和叙事卡同一套语言:深色玻璃底板、白色粗体中文、mono 英文小字。
+   各卡自己的样式写在各自前缀下(nv-xx-),这里只放所有技法卡共用的部分。 */
+
+.mw .mw-plate {
+  width: 480px;
+  padding: 24px 30px 26px;
+  overflow: hidden;
+}
+.mw-head { margin-bottom: 16px; }
+.mw-title { font-size: 20px; font-weight: 800; white-space: nowrap; }
+.mw-note { margin-top: 6px; font-size: 15px; line-height: 1.35; color: var(--nv-muted); }
+
+/* 动作舞台:一张卡里所有会动的东西都摆在这块里 */
+.mw-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 168px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--nv-ink) 3.5%, transparent);
+  border: 1px solid var(--nv-line);
+}
+.mw-stage.is-flat { background: none; border-color: transparent; overflow: visible; }
+
+/* 舞台里的大字:技法卡的主角 */
+.mw-big {
+  position: relative;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.mw-big.is-sm { font-size: 36px; }
+.mw-big.is-mono { font-family: var(--nv-mono); font-size: 30px; font-weight: 700; letter-spacing: 0; }
+
+/* 舞台下方那行解说 */
+.mw-cap {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  color: var(--nv-muted);
+  white-space: nowrap;
+}
+.mw-cap i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hud-acc);
+  flex: none;
+}
+
+/* 舞台角落的相位标(0 / 1 这类小字) */
+.mw-tick {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font-family: var(--nv-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--nv-faint);
+}

@@ -1,0 +1,37 @@
+/* ── shape-morph 形状变形 ── */
+.nv-sm .mw-plate { width: 460px; }
+.nv-sm-stage { height: 190px; }
+.nv-sm-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -80px 0 0 -80px;
+}
+.nv-sm-shape {
+  fill: color-mix(in srgb, var(--hud-acc) 22%, transparent);
+}
+.nv-sm-edge {
+  fill: none;
+  stroke: var(--hud-acc);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.nv-sm-word {
+  position: relative;
+  z-index: 1;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}
+.nv-sm-name {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  font-family: var(--nv-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--nv-faint);
+}

@@ -1,0 +1,36 @@
+/* ── pulse 脉动 ── */
+.nv-pu .mw-plate { width: 450px; }
+.nv-pu-stage { height: 196px; }
+.nv-pu-ring {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 160px;
+  height: 160px;
+  margin: -80px 0 0 -80px;
+  border-radius: 50%;
+  border: 2px solid var(--hud-acc);
+  pointer-events: none;
+}
+.nv-pu-dot {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: var(--hud-acc);
+  box-shadow: 0 0 22px 6px color-mix(in srgb, var(--hud-acc) 45%, transparent);
+}
+.nv-pu-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}

@@ -1,0 +1,56 @@
+/* ── logic-tree 逻辑树 ── */
+.nv-lt-plate { width: 560px; padding: 24px 26px 22px; }
+.nv-lt-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-lt-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-lt-head { margin-bottom: 16px; }
+
+.nv-lt-tree { display: flex; flex-direction: column; align-items: center; }
+.nv-lt-root {
+  padding: 9px 20px;
+  border-radius: 12px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--nv-ink);
+  background: color-mix(in srgb, var(--hud-acc) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud-acc) 55%, transparent);
+  white-space: nowrap;
+}
+.nv-lt-rail {
+  height: 1.5px;
+  width: 100%;
+  margin-top: 12px;
+  background: color-mix(in srgb, var(--nv-ink) 22%, transparent);
+  transform-origin: center center;
+}
+.nv-lt-cols { display: flex; gap: 14px; width: 100%; align-items: flex-start; }
+.nv-lt-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.nv-lt-stem {
+  width: 1.5px;
+  height: 16px;
+  background: color-mix(in srgb, var(--nv-ink) 22%, transparent);
+  transform-origin: top center;
+}
+.nv-lt-branch {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 6px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--nv-ink) 8%, transparent);
+  border: 1px solid var(--nv-line);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nv-lt-leaves { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 8px; }
+.nv-lt-leaf {
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--nv-muted);
+  text-align: center;
+  background: color-mix(in srgb, var(--nv-ink) 4%, transparent);
+}

@@ -1,0 +1,33 @@
+/* ── glitch-text 故障字 ── */
+.nv-gl .mw-plate { width: 470px; }
+.nv-gl-stage { height: 172px; }
+.nv-gl-wrap {
+  position: relative;
+  display: inline-block;
+  padding: 0 4px;
+}
+.nv-gl-base,
+.nv-gl-rgb,
+.nv-gl-slice {
+  display: block;
+  font-family: var(--nv-mono);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--nv-ink);
+}
+.nv-gl-base { position: relative; }
+.nv-gl-rgb,
+.nv-gl-slice {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nv-gl-r { color: #ff4d5e; }
+.nv-gl-b { color: #43b7ff; }
+.nv-gl-slice {
+  overflow: hidden;
+  background: var(--nv-plate-solid);
+}

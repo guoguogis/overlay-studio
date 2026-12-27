@@ -1,0 +1,30 @@
+/* ── repeater 阵列复制 ── */
+.nv-rp .mw-plate { width: 470px; }
+.nv-rp-word {
+  margin-bottom: 12px;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}
+.nv-rp-stage {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px;
+  height: 132px;
+  padding: 8px 4px;
+  align-items: center;
+  justify-items: center;
+}
+.nv-rp-cell {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--nv-ink) 14%, transparent);
+  border: 1px solid var(--nv-line);
+}
+.nv-rp-cell.is-hot {
+  background: color-mix(in srgb, var(--hud-acc) 60%, transparent);
+  border-color: var(--hud-acc);
+}

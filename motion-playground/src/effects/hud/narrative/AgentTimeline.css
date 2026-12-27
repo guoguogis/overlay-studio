@@ -1,0 +1,43 @@
+/* ── agent-timeline 执行进度 ── */
+.nv-at-plate { width: 600px; padding: 26px 30px 24px; }
+.nv-at-head { margin-bottom: 18px; }
+.nv-at-title { font-size: 30px; font-weight: 800; white-space: nowrap; }
+.nv-at-note { margin-top: 6px; font-size: 17px; color: var(--nv-muted); white-space: nowrap; }
+.nv-at-list { position: relative; padding-left: 44px; }
+.nv-at-step { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; }
+/* 段线只连在两个圆点之间:上端从圆点底部起,下端到下一个圆点顶部止,不穿过圆点,勾就不会被压住 */
+.nv-at-seg {
+  /* 圆点圆心在列表 x=18(step 左边缘 -44 + 36/2),线宽 2 → 相对 step 左边缘 -27 */
+  position: absolute; left: -27px; top: 44px; bottom: -8px; width: 2px;
+  background: color-mix(in srgb, var(--nv-ink) 12%, transparent);
+  border-radius: 2px; overflow: hidden;
+}
+.nv-at-seg-lit {
+  position: absolute; inset: 0; background: var(--hud-acc);
+  transform-origin: 50% 0; transform: scaleY(0);
+}
+.nv-at-dot {
+  position: absolute; left: -44px; top: 8px; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 800; font-style: normal;
+  transform-origin: 50% 50%;
+  color: var(--nv-muted); background: color-mix(in srgb, var(--nv-ink) 7%, transparent);
+  border: 2px solid color-mix(in srgb, var(--nv-ink) 14%, transparent);
+}
+.nv-at-mark { display: inline-flex; align-items: center; justify-content: center; transform-origin: 50% 50%; }
+.nv-at-step.is-done .nv-at-dot { color: var(--hud-acc); border-color: var(--hud-acc); background: color-mix(in srgb, var(--hud-acc) 14%, transparent); }
+.nv-at-step.is-run .nv-at-dot { border-color: var(--hud-acc); background: color-mix(in srgb, var(--hud-acc) 22%, transparent); }
+/* 打勾时向外扩的一圈光 */
+.nv-at-halo {
+  position: absolute; inset: -3px; border-radius: 50%; font-style: normal;
+  border: 2px solid var(--hud-acc); transform-origin: 50% 50%;
+}
+.nv-at-pulse {
+  position: absolute; inset: -3px; border-radius: 50%; font-style: normal;
+  border: 2px solid var(--hud-acc); transform-origin: 50% 50%;
+}
+.nv-at-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.nv-at-body b { font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv-at-step.is-todo .nv-at-body b { color: var(--nv-muted); font-weight: 600; }
+.nv-at-body small { font-size: 17px; color: var(--nv-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv-at-foot { margin-top: 16px; padding-left: 44px; font-size: 17px; color: var(--nv-muted); white-space: nowrap; }

@@ -1,102 +1,326 @@
 {
+  "agent-timeline": {
+    "hash": "408cfae1dbd1",
+    "file": "src\\effects\\hud\\narrative\\AgentTimeline.tsx"
+  },
+  "bar-line-combo": {
+    "hash": "69dace56162d",
+    "file": "src\\effects\\hud\\narrative\\BarLineCombo.tsx"
+  },
   "blur-text": {
     "hash": "8f38a94332a3",
-    "file": "src/effects/hud/BlurText.tsx"
+    "file": "src\\effects\\hud\\BlurText.tsx"
+  },
+  "bounce": {
+    "hash": "51c2f57a5af5",
+    "file": "src\\effects\\hud\\moves\\Bounce.tsx"
+  },
+  "bubble-cloud": {
+    "hash": "f9fe5fa4adc5",
+    "file": "src\\effects\\hud\\narrative\\BubbleCloud.tsx"
+  },
+  "burst": {
+    "hash": "3eefdff1befc",
+    "file": "src\\effects\\hud\\moves\\Burst.tsx"
+  },
+  "callout-stream": {
+    "hash": "b08a3edc5d6b",
+    "file": "src\\effects\\hud\\narrative\\CalloutStream.tsx"
   },
   "caption-track": {
     "hash": "3d718126ae6e",
-    "file": "src/effects/hud/CaptionTrack.tsx"
+    "file": "src\\effects\\hud\\CaptionTrack.tsx"
+  },
+  "causal-chain": {
+    "hash": "73dfdd686a99",
+    "file": "src\\effects\\hud\\narrative\\CausalChain.tsx"
   },
   "chapter-bar": {
     "hash": "90f87b7ecbe9",
-    "file": "src/effects/hud/ChapterBar.tsx"
+    "file": "src\\effects\\hud\\ChapterBar.tsx"
+  },
+  "check-matrix": {
+    "hash": "7da882acc4a8",
+    "file": "src\\effects\\hud\\narrative\\CheckMatrix.tsx"
   },
   "checklist": {
     "hash": "6092ee834bf2",
-    "file": "src/effects/hud/Checklist.tsx"
+    "file": "src\\effects\\hud\\Checklist.tsx"
+  },
+  "concentric-rings": {
+    "hash": "168d6e5ebd6e",
+    "file": "src\\effects\\hud\\narrative\\ConcentricRings.tsx"
+  },
+  "cycle-loop": {
+    "hash": "69dc146b0b7c",
+    "file": "src\\effects\\hud\\narrative\\CycleLoop.tsx"
   },
   "donut-split": {
     "hash": "79cf8b85f79e",
-    "file": "src/effects/hud/narrative/DonutSplit.tsx"
+    "file": "src\\effects\\hud\\narrative\\DonutSplit.tsx"
   },
   "entity-chips": {
     "hash": "2bce8c76cd90",
-    "file": "src/effects/hud/EntityChips.tsx"
+    "file": "src\\effects\\hud\\EntityChips.tsx"
+  },
+  "exploded-view": {
+    "hash": "f7b71a8190ce",
+    "file": "src\\effects\\hud\\moves\\ExplodedView.tsx"
+  },
+  "fishbone": {
+    "hash": "27e53bc9e569",
+    "file": "src\\effects\\hud\\narrative\\Fishbone.tsx"
+  },
+  "flip-card": {
+    "hash": "fd3ca6394869",
+    "file": "src\\effects\\hud\\moves\\FlipCard.tsx"
   },
   "focus-card": {
     "hash": "e1f7f4ddf78b",
-    "file": "src/effects/hud/FocusCard.tsx"
+    "file": "src\\effects\\hud\\FocusCard.tsx"
+  },
+  "funnel-steps": {
+    "hash": "d7eb10c5a7f3",
+    "file": "src\\effects\\hud\\narrative\\FunnelSteps.tsx"
+  },
+  "gantt-track": {
+    "hash": "f6aa87e00165",
+    "file": "src\\effects\\hud\\narrative\\GanttTrack.tsx"
+  },
+  "glitch-text": {
+    "hash": "554e0d5c8e2c",
+    "file": "src\\effects\\hud\\moves\\GlitchText.tsx"
   },
   "growth-bars": {
     "hash": "a2536060ede9",
-    "file": "src/effects/hud/narrative/GrowthBars.tsx"
+    "file": "src\\effects\\hud\\narrative\\GrowthBars.tsx"
   },
   "growth-curve": {
     "hash": "8b4948ec3561",
-    "file": "src/effects/hud/GrowthCurve.tsx"
+    "file": "src\\effects\\hud\\GrowthCurve.tsx"
+  },
+  "heat-grid": {
+    "hash": "a2d98be24a11",
+    "file": "src\\effects\\hud\\narrative\\HeatGrid.tsx"
+  },
+  "impact-shake": {
+    "hash": "e0bfdafa0f07",
+    "file": "src\\effects\\hud\\moves\\ImpactShake.tsx"
+  },
+  "journey-map": {
+    "hash": "ee9f98ca4320",
+    "file": "src\\effects\\hud\\narrative\\JourneyMap.tsx"
+  },
+  "kaleidoscope": {
+    "hash": "f6e4d8ec70b6",
+    "file": "src\\effects\\hud\\moves\\Kaleidoscope.tsx"
+  },
+  "kinetic-type": {
+    "hash": "14a07dee25d9",
+    "file": "src\\effects\\hud\\moves\\KineticType.tsx"
+  },
+  "light-sweep": {
+    "hash": "52d2a4f78c32",
+    "file": "src\\effects\\hud\\moves\\LightSweep.tsx"
+  },
+  "line-boil": {
+    "hash": "95f3eadb0a6c",
+    "file": "src\\effects\\hud\\moves\\LineBoil.tsx"
+  },
+  "line-draw": {
+    "hash": "f40bd5b99602",
+    "file": "src\\effects\\hud\\moves\\LineDraw.tsx"
+  },
+  "liquid-motion": {
+    "hash": "4d5e2bbc9d66",
+    "file": "src\\effects\\hud\\moves\\LiquidMotion.tsx"
+  },
+  "logic-tree": {
+    "hash": "b89876539412",
+    "file": "src\\effects\\hud\\narrative\\LogicTree.tsx"
+  },
+  "mask-reveal": {
+    "hash": "0cbab9cfbd90",
+    "file": "src\\effects\\hud\\moves\\MaskReveal.tsx"
+  },
+  "mind-map": {
+    "hash": "7445d510d857",
+    "file": "src\\effects\\hud\\narrative\\MindMap.tsx"
+  },
+  "motion-path": {
+    "hash": "5100e25d9938",
+    "file": "src\\effects\\hud\\moves\\MotionPath.tsx"
+  },
+  "motion-trail": {
+    "hash": "e9c6590b7112",
+    "file": "src\\effects\\hud\\moves\\MotionTrail.tsx"
   },
   "odometer": {
     "hash": "c32549c9352b",
-    "file": "src/effects/hud/Odometer.tsx"
+    "file": "src\\effects\\hud\\Odometer.tsx"
+  },
+  "parallax": {
+    "hash": "10e363957711",
+    "file": "src\\effects\\hud\\moves\\Parallax.tsx"
+  },
+  "particles": {
+    "hash": "c2e2c6e279cf",
+    "file": "src\\effects\\hud\\moves\\Particles.tsx"
   },
   "pin-board": {
     "hash": "a0a83bc8caaf",
-    "file": "src/effects/hud/PinBoard.tsx"
+    "file": "src\\effects\\hud\\PinBoard.tsx"
+  },
+  "ping-pong": {
+    "hash": "aebcd5f777a4",
+    "file": "src\\effects\\hud\\moves\\PingPong.tsx"
+  },
+  "pixelate": {
+    "hash": "04366167b7d3",
+    "file": "src\\effects\\hud\\moves\\Pixelate.tsx"
+  },
+  "pop-in": {
+    "hash": "1f3c35e90d9b",
+    "file": "src\\effects\\hud\\moves\\PopIn.tsx"
+  },
+  "pulse": {
+    "hash": "1dc9d6d4da45",
+    "file": "src\\effects\\hud\\moves\\Pulse.tsx"
   },
   "punch-pill": {
     "hash": "9c54343fc4ea",
-    "file": "src/effects/hud/PunchPill.tsx"
+    "file": "src\\effects\\hud\\PunchPill.tsx"
+  },
+  "pyramid-stack": {
+    "hash": "a03e518ffaee",
+    "file": "src\\effects\\hud\\narrative\\PyramidStack.tsx"
+  },
+  "quadrant-map": {
+    "hash": "23afeccd9d6b",
+    "file": "src\\effects\\hud\\narrative\\QuadrantMap.tsx"
   },
   "quote-lockup": {
     "hash": "f052c9f61b03",
-    "file": "src/effects/QuoteLockup.tsx"
+    "file": "src\\effects\\QuoteLockup.tsx"
   },
   "radar-profile": {
     "hash": "c80594b67134",
-    "file": "src/effects/hud/narrative/RadarProfile.tsx"
+    "file": "src\\effects\\hud\\narrative\\RadarProfile.tsx"
   },
   "rank-bars": {
     "hash": "1e986f5e195e",
-    "file": "src/effects/hud/RankBars.tsx"
+    "file": "src\\effects\\hud\\RankBars.tsx"
+  },
+  "repeater": {
+    "hash": "67a5ba4b9f97",
+    "file": "src\\effects\\hud\\moves\\Repeater.tsx"
   },
   "ring-metric": {
     "hash": "6f3638292a4f",
-    "file": "src/effects/hud/RingMetric.tsx"
+    "file": "src\\effects\\hud\\RingMetric.tsx"
+  },
+  "shape-morph": {
+    "hash": "16e0dc8a31eb",
+    "file": "src\\effects\\hud\\moves\\ShapeMorph.tsx"
+  },
+  "shatter": {
+    "hash": "86344b94d276",
+    "file": "src\\effects\\hud\\moves\\Shatter.tsx"
+  },
+  "split-screen": {
+    "hash": "212f2af5a11b",
+    "file": "src\\effects\\hud\\moves\\SplitScreen.tsx"
+  },
+  "squash-stretch": {
+    "hash": "9e94e097690c",
+    "file": "src\\effects\\hud\\moves\\SquashStretch.tsx"
+  },
+  "stat-duo": {
+    "hash": "b33c4dd5c7a2",
+    "file": "src\\effects\\hud\\narrative\\StatDuo.tsx"
   },
   "stat-proof": {
     "hash": "0578b9ebba86",
-    "file": "src/effects/hud/StatProof.tsx"
+    "file": "src\\effects\\hud\\StatProof.tsx"
   },
   "step-timeline": {
     "hash": "ebf8839e51c0",
-    "file": "src/effects/hud/StepTimeline.tsx"
+    "file": "src\\effects\\hud\\StepTimeline.tsx"
+  },
+  "stop-motion": {
+    "hash": "2b36744201b5",
+    "file": "src\\effects\\hud\\moves\\StopMotion.tsx"
+  },
+  "swim-lanes": {
+    "hash": "350b2c0d9df6",
+    "file": "src\\effects\\hud\\narrative\\SwimLanes.tsx"
   },
   "term-card": {
     "hash": "a058f7ed8735",
-    "file": "src/effects/hud/TermCard.tsx"
+    "file": "src\\effects\\hud\\TermCard.tsx"
   },
   "terminal-3d": {
     "hash": "1138894a38db",
-    "file": "src/effects/hud/Terminal3D.tsx"
+    "file": "src\\effects\\hud\\Terminal3D.tsx"
+  },
+  "text-mask": {
+    "hash": "bed9b846fdb2",
+    "file": "src\\effects\\hud\\moves\\TextMask.tsx"
+  },
+  "text-on-path": {
+    "hash": "19ba408541b3",
+    "file": "src\\effects\\hud\\moves\\TextOnPath.tsx"
+  },
+  "text-scramble": {
+    "hash": "6044eada4fd9",
+    "file": "src\\effects\\hud\\moves\\TextScramble.tsx"
+  },
+  "timeline-rail": {
+    "hash": "799f0d877b35",
+    "file": "src\\effects\\hud\\narrative\\TimelineRail.tsx"
+  },
+  "treemap-tiles": {
+    "hash": "6eb63226abd4",
+    "file": "src\\effects\\hud\\narrative\\TreemapTiles.tsx"
   },
   "type-shift": {
     "hash": "69da4c5b596a",
-    "file": "src/effects/hud/TypeShift.tsx"
+    "file": "src\\effects\\hud\\TypeShift.tsx"
+  },
+  "typewriter": {
+    "hash": "147c5593edf3",
+    "file": "src\\effects\\hud\\moves\\Typewriter.tsx"
   },
   "ui-callout": {
     "hash": "4a4ad66b6c84",
-    "file": "src/effects/hud/UICallout.tsx"
+    "file": "src\\effects\\hud\\UICallout.tsx"
+  },
+  "variable-font": {
+    "hash": "4d1f60814981",
+    "file": "src\\effects\\hud\\moves\\VariableFont.tsx"
+  },
+  "venn-set": {
+    "hash": "d262c0ab988d",
+    "file": "src\\effects\\hud\\narrative\\VennSet.tsx"
   },
   "versus-card": {
     "hash": "312ac4854fa6",
-    "file": "src/effects/hud/VersusCard.tsx"
+    "file": "src\\effects\\hud\\VersusCard.tsx"
   },
   "waffle-fill": {
     "hash": "6e1890be842f",
-    "file": "src/effects/hud/narrative/WaffleFill.tsx"
+    "file": "src\\effects\\hud\\narrative\\WaffleFill.tsx"
   },
   "waterfall-bridge": {
     "hash": "2d3913abfa0f",
-    "file": "src/effects/hud/narrative/WaterfallBridge.tsx"
+    "file": "src\\effects\\hud\\narrative\\WaterfallBridge.tsx"
+  },
+  "wave-text": {
+    "hash": "406d85e04264",
+    "file": "src\\effects\\hud\\moves\\WaveText.tsx"
+  },
+  "wiggle": {
+    "hash": "94d8925f12ee",
+    "file": "src\\effects\\hud\\moves\\Wiggle.tsx"
   }
 }

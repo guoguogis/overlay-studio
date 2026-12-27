@@ -1,0 +1,15 @@
+/* ── text-scramble 乱码定格 ── */
+.nv-sc .mw-plate { width: 470px; }
+.nv-sc-stage { height: 164px; }
+.nv-sc-line {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--nv-mono);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}
+.nv-sc-char { display: inline-block; }
+.nv-sc-space { display: inline-block; width: 0.5em; }

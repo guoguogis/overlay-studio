@@ -1,0 +1,11 @@
+/* ── concentric-rings 同心圆 ── */
+.nv-cr-plate { width: 608px; padding: 24px 30px 14px; }
+.nv-cr-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-cr-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-cr-head { margin-bottom: 6px; }
+.nv-cr-svg { display: block; overflow: visible; }
+.nv-cr-glow { fill: color-mix(in srgb, var(--hud-acc) 16%, transparent); stroke: none; }
+.nv-cr-ring { fill: none; stroke-linecap: round; }
+.nv-cr-chip { stroke: color-mix(in srgb, var(--nv-ink) 12%, transparent); stroke-width: 1; }
+.nv-cr-name { fill: var(--nv-ink); font-size: 17px; font-weight: 700; }
+.nv-cr-sub { fill: var(--nv-muted); font-size: 13px; }

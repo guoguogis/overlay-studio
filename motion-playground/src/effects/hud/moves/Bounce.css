@@ -1,0 +1,55 @@
+/* ── bounce 弹跳 ── */
+.nv-bo .mw-plate { width: 460px; }
+.nv-bo-stage { height: 200px; }
+.nv-bo-floor {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 56px;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--nv-ink) 34%, transparent);
+}
+.nv-bo-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 58px;
+  width: 84px;
+  height: 12px;
+  margin-left: -42px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hud-acc) 55%, transparent);
+  filter: blur(3px);
+}
+.nv-bo-ball {
+  position: absolute;
+  left: 50%;
+  bottom: 57px;
+  width: 62px;
+  height: 62px;
+  margin-bottom: -31px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--hud-acc) 92%, #fff), var(--hud-acc));
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--hud-acc) 34%, transparent);
+}
+.nv-bo-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}
+.nv-bo-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--nv-muted);
+  white-space: nowrap;
+}

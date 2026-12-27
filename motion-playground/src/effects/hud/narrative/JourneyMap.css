@@ -1,0 +1,13 @@
+/* ── journey-map 旅程图 ── */
+.nv-jm-plate { width: 520px; padding: 24px 30px 10px; }
+.nv-jm-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-jm-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-jm-head { margin-bottom: 6px; }
+.nv-jm-svg { display: block; overflow: visible; }
+.nv-jm-axis { stroke: color-mix(in srgb, var(--nv-ink) 26%, transparent); stroke-width: 1.4; }
+.nv-jm-band { stroke: color-mix(in srgb, var(--nv-ink) 8%, transparent); stroke-width: 1; stroke-dasharray: 4 6; }
+.nv-jm-tick { stroke: color-mix(in srgb, var(--nv-ink) 22%, transparent); stroke-width: 1.4; }
+.nv-jm-curve { fill: none; stroke: var(--hud-acc); stroke-width: 2.6; stroke-linecap: round; }
+.nv-jm-dot { fill: var(--nv-plate-solid); stroke: var(--hud-acc); stroke-width: 2.6; }
+.nv-jm-mood { fill: var(--hud-acc); font-size: 13px; font-weight: 800; }
+.nv-jm-stage { fill: var(--nv-muted); font-size: 13.5px; }

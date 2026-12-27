@@ -1,0 +1,31 @@
+/* ── typewriter 打字机 ── */
+.nv-tw .mw-plate { width: 470px; }
+.nv-tw-stage { align-items: center; justify-content: flex-start; padding: 0 6px; }
+.nv-tw-box {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nv-ink) 5%, transparent);
+  border: 1px solid var(--nv-line);
+}
+.nv-tw-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 34px;
+  font-family: var(--nv-mono);
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--nv-ink);
+}
+.nv-tw-caret { color: var(--hud-acc); font-weight: 800; flex: none; }
+.nv-tw-text { white-space: pre-wrap; word-break: break-all; }
+.nv-tw-cursor {
+  display: inline-block;
+  width: 9px;
+  height: 20px;
+  transform: translateY(3px);
+  background: var(--hud-acc);
+  border-radius: 1px;
+  flex: none;
+}

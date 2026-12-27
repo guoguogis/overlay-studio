@@ -1,0 +1,16 @@
+/* ── gantt-track 甘特图 ── */
+.nv-gt-plate { width: 528px; padding: 24px 30px 16px; }
+.nv-gt-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-gt-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-gt-head { margin-bottom: 12px; }
+.nv-gt-svg { display: block; overflow: visible; }
+.nv-gt-grid { stroke: color-mix(in srgb, var(--nv-ink) 8%, transparent); stroke-width: 1; stroke-dasharray: 4 6; }
+.nv-gt-tick { fill: var(--nv-faint); font-size: 12px; font-family: var(--nv-mono); }
+.nv-gt-unit { fill: var(--nv-faint); font-size: 12px; font-family: var(--nv-mono); }
+.nv-gt-name { fill: var(--nv-muted); font-size: 15px; }
+.nv-gt-bar {
+  fill: color-mix(in srgb, var(--hud-acc) 68%, transparent);
+  stroke: color-mix(in srgb, var(--hud-acc) 90%, transparent);
+  stroke-width: 1;
+}
+.nv-gt-dur { fill: #16141a; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }

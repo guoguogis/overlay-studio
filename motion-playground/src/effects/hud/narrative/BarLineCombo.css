@@ -1,0 +1,40 @@
+/* ── bar-line-combo 柱线复合图 ── */
+.nv-bl-plate { width: 508px; padding: 24px 24px 8px; }
+.nv-bl-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-bl-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-bl-head { margin-bottom: 10px; }
+
+.nv-bl-legend { display: flex; gap: 14px; margin-bottom: 2px; }
+.nv-bl-chip { font-size: 14px; color: var(--nv-muted); position: relative; padding-left: 16px; }
+.nv-bl-chip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--hud-acc) 70%, transparent);
+}
+.nv-bl-chip.is-line::before {
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--nv-ink);
+}
+
+.nv-bl-svg { display: block; overflow: visible; }
+.nv-bl-grid { stroke: color-mix(in srgb, var(--nv-ink) 8%, transparent); stroke-width: 1; stroke-dasharray: 4 5; }
+.nv-bl-axis { stroke: color-mix(in srgb, var(--nv-ink) 22%, transparent); stroke-width: 1.2; }
+.nv-bl-bar { fill: color-mix(in srgb, var(--hud-acc) 72%, transparent); }
+.nv-bl-val { fill: var(--nv-ink); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.nv-bl-lbl { fill: var(--nv-muted); font-size: 14px; }
+.nv-bl-line {
+  fill: none;
+  stroke: var(--nv-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nv-bl-dot { fill: var(--nv-plate-solid); stroke: var(--nv-ink); stroke-width: 2.4; }

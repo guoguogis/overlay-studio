@@ -1,0 +1,31 @@
+/* ── motion-path 运动路径 ── */
+.nv-mp .mw-plate { width: 480px; }
+.nv-mp-svg { display: block; margin: 0 auto; }
+.nv-mp-guide {
+  fill: none;
+  stroke: color-mix(in srgb, var(--nv-ink) 26%, transparent);
+  stroke-width: 1.4;
+}
+.nv-mp-path {
+  fill: none;
+  stroke: var(--hud-acc);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.nv-mp-tail {
+  stroke: var(--hud-acc);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nv-mp-dot { fill: var(--nv-ink); }
+.nv-mp-halo { fill: color-mix(in srgb, var(--hud-acc) 60%, transparent); }
+.nv-mp-end { fill: var(--hud-acc); }
+.nv-mp-word {
+  margin-top: 2px;
+  text-align: center;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}

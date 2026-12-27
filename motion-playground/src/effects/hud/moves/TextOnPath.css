@@ -1,0 +1,15 @@
+/* ── text-on-path 路径文字 ── */
+.nv-tp .mw-plate { width: 480px; }
+.nv-tp-svg { display: block; margin: 0 auto; }
+.nv-tp-guide {
+  fill: none;
+  stroke: color-mix(in srgb, var(--nv-ink) 30%, transparent);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+}
+.nv-tp-text {
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  fill: var(--nv-ink);
+}
+.nv-tp-dot { fill: var(--hud-acc); }

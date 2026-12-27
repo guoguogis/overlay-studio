@@ -1,0 +1,28 @@
+/* ── variable-font 可变字重 ── */
+.nv-vf .mw-plate { width: 460px; }
+.nv-vf-stage { height: 186px; flex-direction: column; gap: 16px; }
+.nv-vf-word {
+  font-size: 44px;
+  line-height: 1.1;
+  color: var(--nv-ink);
+  white-space: nowrap;
+  will-change: transform, font-weight;
+}
+.nv-vf-meter {
+  width: 210px;
+  height: 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--nv-ink) 16%, transparent);
+  overflow: hidden;
+}
+.nv-vf-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--hud-acc);
+}
+.nv-vf-read {
+  font-family: var(--nv-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--nv-faint);
+}

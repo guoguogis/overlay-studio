@@ -1,0 +1,33 @@
+/* ── motion-trail 运动拖尾 ── */
+.nv-mt .mw-plate { width: 470px; }
+.nv-mt-stage { height: 176px; }
+.nv-mt-word,
+.nv-mt-ghost {
+  position: absolute;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--nv-ink);
+}
+.nv-mt-ghost {
+  color: var(--hud-acc);
+  filter: blur(0.6px);
+}
+.nv-mt-rail {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 34px;
+  height: 1px;
+  background: var(--nv-line);
+}
+.nv-mt-end {
+  position: absolute;
+  bottom: 30px;
+  width: 1px;
+  height: 9px;
+  background: color-mix(in srgb, var(--nv-ink) 32%, transparent);
+}
+.nv-mt-end--l { left: 20px; }
+.nv-mt-end--r { right: 20px; }

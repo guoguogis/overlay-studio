@@ -1,0 +1,28 @@
+/* ── callout-stream 流式输出 ── */
+.nv-cs-plate { width: 620px; padding: 0; overflow: hidden; border-radius: 14px; }
+.nv-cs-bar {
+  display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+  background: color-mix(in srgb, var(--nv-ink) 6%, transparent);
+}
+.nv-cs-bar i { width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--nv-ink) 20%, transparent); }
+.nv-cs-bar span {
+  margin-left: 6px; font-size: 15px; color: var(--nv-muted); letter-spacing: 0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nv-cs-body {
+  padding: 18px 20px 20px;
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, monospace;
+  font-size: 19px; line-height: 1.72;
+}
+.nv-cs-line {
+  display: flex; align-items: baseline; gap: 8px;
+  color: var(--nv-muted); white-space: pre; overflow: hidden;
+}
+.nv-cs-line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nv-cs-line.is-live { color: var(--nv-ink); }
+.nv-cs-ps { color: var(--hud-acc); font-weight: 700; flex: none; }
+.nv-cs-caret {
+  flex: none; width: 9px; height: 19px; border-radius: 2px;
+  background: var(--hud-acc); transform: translateY(2px);
+}
+.nv-cs-note { margin-top: 12px; font-size: 17px; color: var(--nv-muted); white-space: nowrap; }

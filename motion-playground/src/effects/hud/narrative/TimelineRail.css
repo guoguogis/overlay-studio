@@ -1,0 +1,14 @@
+/* ── timeline-rail 横向时间轴 ── */
+.nv-tr-plate { width: 700px; padding: 24px 30px 10px; }
+.nv-tr-head { margin-bottom: 4px; }
+.nv-tr-title { font-size: 30px; font-weight: 800; white-space: nowrap; }
+.nv-tr-note { margin-top: 6px; font-size: 17px; color: var(--nv-muted); white-space: nowrap; }
+.nv-tr-svg { display: block; overflow: visible; }
+.nv-tr-track { stroke: color-mix(in srgb, var(--nv-ink) 14%, transparent); stroke-width: 2; stroke-linecap: round; }
+.nv-tr-lit { stroke: var(--hud-acc); stroke-width: 3; stroke-linecap: round; }
+.nv-tr-dot { fill: color-mix(in srgb, var(--nv-ink) 18%, transparent); }
+.nv-tr-dot.is-on { fill: var(--hud-acc); }
+/* 节点钉下去时向外扩的一圈光 */
+.nv-tr-halo { fill: none; stroke: var(--hud-acc); stroke-width: 2; }
+.nv-tr-when { fill: var(--nv-muted); font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+.nv-tr-name { fill: var(--nv-ink); font-size: 19px; font-weight: 700; }

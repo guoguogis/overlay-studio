@@ -1,0 +1,14 @@
+/* ── wave-text 波浪字 ── */
+.nv-wt .mw-plate { width: 470px; }
+.nv-wt-stage { height: 176px; }
+.nv-wt-line {
+  display: flex;
+  align-items: center;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}
+.nv-wt-char { display: inline-block; will-change: transform; }
+.nv-wt-space { display: inline-block; width: 0.4em; }

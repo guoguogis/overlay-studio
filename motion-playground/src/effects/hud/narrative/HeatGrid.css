@@ -1,0 +1,28 @@
+/* ── heat-grid 热力图 ── */
+.nv-hg-plate { width: 500px; padding: 24px 28px 18px; }
+.nv-hg-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-hg-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-hg-head { margin-bottom: 16px; }
+
+.nv-hg-grid { display: grid; gap: 7px; align-items: center; }
+.nv-hg-cell { display: flex; align-items: center; justify-content: center; }
+.nv-hg-th {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: var(--nv-muted);
+  height: 22px;
+}
+.nv-hg-key {
+  justify-content: flex-start;
+  font-size: 15px;
+  color: var(--nv-muted);
+  white-space: nowrap;
+}
+.nv-hg-heat {
+  height: 40px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid color-mix(in srgb, var(--nv-ink) 8%, transparent);
+}

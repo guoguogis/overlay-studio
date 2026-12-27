@@ -1,0 +1,25 @@
+/* ── mind-map 思维导图 ── */
+.nv-mm-plate { width: 600px; padding: 24px 20px 12px; }
+.nv-mm-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-mm-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-mm-head { margin-bottom: 6px; padding: 0 10px; }
+.nv-mm-svg { display: block; overflow: visible; }
+.nv-mm-link {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hud-acc) 62%, transparent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.nv-mm-core {
+  fill: color-mix(in srgb, var(--hud-acc) 30%, transparent);
+  stroke: var(--hud-acc);
+  stroke-width: 1.8;
+}
+.nv-mm-core-t { fill: var(--nv-ink); font-size: 18px; font-weight: 800; }
+.nv-mm-node {
+  fill: color-mix(in srgb, var(--nv-ink) 9%, transparent);
+  stroke: color-mix(in srgb, var(--nv-ink) 26%, transparent);
+  stroke-width: 1.2;
+}
+.nv-mm-node-t { fill: var(--nv-ink); font-size: 16px; font-weight: 700; }
+.nv-mm-sub { fill: var(--nv-muted); font-size: 13px; }

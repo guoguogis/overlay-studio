@@ -1,0 +1,33 @@
+/* ── mask-reveal 遮罩揭示 ── */
+.nv-mr .mw-plate { width: 470px; }
+.nv-mr .mw-stage { height: 190px; overflow: hidden; }
+.nv-mr-wrap { position: relative; display: inline-block; padding: 0 2px; }
+.nv-mr-word { display: block; color: var(--nv-ink); will-change: clip-path; }
+.nv-mr-bar {
+  position: absolute;
+  top: -18%;
+  bottom: -18%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--hud-acc);
+  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--hud-acc) 55%, transparent);
+}
+.nv-mr-wash {
+  position: absolute;
+  top: -18%;
+  bottom: -18%;
+  left: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hud-acc) 26%, transparent));
+  pointer-events: none;
+}
+.nv-mr-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--nv-muted);
+  white-space: nowrap;
+}

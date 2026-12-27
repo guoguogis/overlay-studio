@@ -1,0 +1,39 @@
+/* ── parallax 视差 ── */
+.nv-pl .mw-plate { width: 470px; }
+.nv-pl-stage { height: 184px; justify-content: center; }
+.nv-pl-far,
+.nv-pl-mid {
+  position: absolute;
+  inset: 0;
+}
+.nv-pl-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nv-ink) 34%, transparent);
+}
+.nv-pl-bar {
+  position: absolute;
+  bottom: 26px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--nv-ink) 12%, transparent);
+  border: 1px solid var(--nv-line);
+}
+.nv-pl-word {
+  position: relative;
+  z-index: 1;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--nv-ink);
+  text-shadow: 0 6px 20px rgb(0 0 0 / 40%);
+  white-space: nowrap;
+}
+.nv-pl-tag {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  font-family: var(--nv-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--nv-faint);
+}

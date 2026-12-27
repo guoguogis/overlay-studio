@@ -1,0 +1,67 @@
+/* ── squash-stretch 挤压拉伸 ── */
+.nv-ss .mw-plate { width: 460px; }
+.nv-ss-stage { height: 210px; overflow: hidden; }
+.nv-ss-word {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--nv-ink);
+  white-space: nowrap;
+}
+.nv-ss-floor {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 62px;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--nv-ink) 40%, transparent);
+}
+.nv-ss-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  width: 84px;
+  height: 9px;
+  margin-left: -42px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hud-acc) 40%, transparent);
+  filter: blur(3px);
+}
+.nv-ss-ball {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  margin-bottom: -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--hud-acc) 95%, #fff), var(--hud-acc));
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--hud-acc) 40%, transparent);
+}
+.nv-ss-dust {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  width: 124px;
+  height: 26px;
+  margin-left: -62px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--hud-acc) 60%, transparent);
+}
+.nv-ss-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--nv-muted);
+  white-space: nowrap;
+}

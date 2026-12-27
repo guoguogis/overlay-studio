@@ -1,0 +1,54 @@
+/* ── exploded-view 爆炸图 ── */
+.nv-ev .mw-plate { width: 460px; }
+.nv-ev-stage { height: 210px; }
+.nv-ev-layer-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 0;
+  margin-left: -150px;
+}
+.nv-ev-layer {
+  position: absolute;
+  left: 60px;
+  top: -13px;
+  width: 180px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--nv-line);
+}
+.nv-ev-layer.is-acc { background: color-mix(in srgb, var(--hud-acc) 62%, transparent); border-color: var(--hud-acc); }
+.nv-ev-layer.is-mid { background: color-mix(in srgb, var(--hud-acc) 26%, transparent); }
+.nv-ev-layer.is-ink { background: color-mix(in srgb, var(--nv-ink) 16%, transparent); }
+.nv-ev-tag {
+  position: absolute;
+  right: 2px;
+  top: -9px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--nv-muted);
+  white-space: nowrap;
+}
+.nv-ev-line {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  width: 54px;
+  height: 1px;
+  background: var(--nv-faint);
+}
+.nv-ev-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  z-index: 1;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--nv-ink);
+  text-shadow: 0 2px 14px rgb(0 0 0 / 60%);
+  white-space: nowrap;
+}

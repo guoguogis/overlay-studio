@@ -1,0 +1,39 @@
+/* ── swim-lanes 泳道图 ── */
+.nv-sl-plate { width: 560px; padding: 24px 28px 20px; }
+.nv-sl-title { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.nv-sl-note { margin-top: 6px; font-size: 16px; color: var(--nv-muted); white-space: nowrap; }
+.nv-sl-head { margin-bottom: 16px; }
+
+.nv-sl-body { display: flex; flex-direction: column; gap: 8px; }
+.nv-sl-lane {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nv-ink) 4%, transparent);
+  border: 1px solid var(--nv-line);
+}
+.nv-sl-tag {
+  flex: none;
+  width: 66px;
+  text-align: center;
+  padding: 5px 0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--hud-acc);
+  background: color-mix(in srgb, var(--hud-acc) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud-acc) 42%, transparent);
+}
+.nv-sl-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nv-sl-step {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--nv-ink);
+  background: color-mix(in srgb, var(--nv-ink) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nv-ink) 16%, transparent);
+  white-space: nowrap;
+}
+.nv-sl-arrow { color: var(--hud-acc); font-size: 15px; opacity: 0.9; }
