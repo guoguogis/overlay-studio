@@ -1,8 +1,12 @@
 import { useId } from "react";
 
 interface ExportOptionsProps {
+  includeMov: boolean;
+  onIncludeMov: (include: boolean) => void;
   includeWebm: boolean;
   onIncludeWebm: (include: boolean) => void;
+  includeSfxTrack: boolean;
+  onIncludeSfxTrack: (include: boolean) => void;
   compatibilityMode: boolean;
   onCompatibilityMode: (enabled: boolean) => void;
   fastPng: boolean;
@@ -14,9 +18,15 @@ interface ExportOptionsProps {
   disabled: boolean;
 }
 
-/** Shared by timeline and single-card exports; MOV is always included. */
-export function ExportOptions({ includeWebm, onIncludeWebm, compatibilityMode, onCompatibilityMode, fastPng, onFastPng, streaming, onStreaming, parallelFrames, onParallelFrames, disabled }: ExportOptionsProps) {
+/**
+ * Shared by timeline and single-card exports.
+ * MOV is on by default, but can be turned off to export WebM only — that skips the
+ * heaviest encode (ProRes 4444 is ~29MB/s) at the cost of 剪映 compatibility and audio.
+ */
+export function ExportOptions({ includeMov, onIncludeMov, includeWebm, onIncludeWebm, includeSfxTrack, onIncludeSfxTrack, compatibilityMode, onCompatibilityMode, fastPng, onFastPng, streaming, onStreaming, parallelFrames, onParallelFrames, disabled }: ExportOptionsProps) {
+  const movDescription = useId();
   const webmDescription = useId();
+  const sfxDescription = useId();
   const compatibilityDescription = useId();
   const fastDescription = useId();
   const streamDescription = useId();
@@ -24,26 +34,63 @@ export function ExportOptions({ includeWebm, onIncludeWebm, compatibilityMode, o
   return (
     <fieldset className="export-options" disabled={disabled}>
       <legend>导出设置</legend>
-      <div className="export-options-base">
-        <strong>透明 MOV</strong>
-        <span>默认输出 · 用于剪映</span>
-      </div>
+      <label className="export-option">
+        <input
+          type="checkbox"
+          aria-label="导出透明 MOV"
+          aria-describedby={movDescription}
+          checked={includeMov}
+          onChange={(event) => onIncludeMov(event.target.checked)}
+        />
+        <span className="export-option-content">
+          <span className="export-option-heading">
+            <strong>透明 MOV</strong>
+            <span className="export-option-state">{includeMov ? "已开启" : "已关闭"}</span>
+          </span>
+          <span className="export-option-description" id={movDescription}>
+            ProRes 4444 带透明，剪映 / PR 可直接用，音效也混在这条里。
+            <span className="export-option-cost">体积最大（约 2.5GB/200 秒），编码也最耗时；关闭后只出 WebM。</span>
+          </span>
+        </span>
+      </label>
       <label className="export-option">
         <input
           type="checkbox"
           aria-label="附加 WebM"
           aria-describedby={webmDescription}
           checked={includeWebm}
+          disabled={disabled || !includeMov}
           onChange={(event) => onIncludeWebm(event.target.checked)}
         />
         <span className="export-option-content">
           <span className="export-option-heading">
             <strong>附加 WebM</strong>
-            <span className="export-option-state">{includeWebm ? "已开启" : "已关闭"}</span>
+            <span className="export-option-state">
+              {!includeMov ? "关闭 MOV 后必选" : includeWebm ? "已开启" : "已关闭"}
+            </span>
           </span>
           <span className="export-option-description" id={webmDescription}>
-            小体积版本，用于预览或网页展示。
+            小体积版本，用于预览、网页展示与资产库入库。
             <span className="export-option-cost">需要额外编码，会增加等待时间。</span>
+          </span>
+        </span>
+      </label>
+      <label className="export-option">
+        <input
+          type="checkbox"
+          aria-label="单独输出音效轨"
+          aria-describedby={sfxDescription}
+          checked={includeSfxTrack}
+          onChange={(event) => onIncludeSfxTrack(event.target.checked)}
+        />
+        <span className="export-option-content">
+          <span className="export-option-heading">
+            <strong>单独音效轨</strong>
+            <span className="export-option-state">{includeSfxTrack ? "已开启" : "默认关闭"}</span>
+          </span>
+          <span className="export-option-description" id={sfxDescription}>
+            另外落一份「-音效轨.m4a」+「音效清单.txt」，方便在剪映里单独调音量。
+            <span className="export-option-cost">音效本身已经混进成片，不需要单独调音时不用开。</span>
           </span>
         </span>
       </label>

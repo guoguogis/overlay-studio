@@ -100,7 +100,8 @@ function freeBytes(dir) {
   }
 }
 // 14/29 是 30fps 的经验值,50/60 帧的 PNG 和 ProRes 都按帧数等比放大
-const needBytes = duration * (14 + 29) * (FPS / 30) * 1024 * 1024 + 2 * 1024 ** 3;
+// (只出 WebM 时不预占 MOV 那 29MB/s,否则磁盘够也会被预检挡下)
+const needBytes = duration * (14 + (outputs.includes("mov") ? 29 : 0)) * (FPS / 30) * 1024 * 1024 + 2 * 1024 ** 3;
 const gb = (n) => (n / 1024 ** 3).toFixed(1);
 // An occupied file on Windows must not replace the original export failure.
 function cleanupPartial(target, recursive = false) {
@@ -134,6 +135,20 @@ const { collectVideoUses, collectCameraIntervals } = await tsImport("./collect-v
 
 const cacheRoot = path.join(ROOT, "public", "_fxframes");
 
+/**
+ * `-fps_mode` 是 ffmpeg 5.1 才有的选项，Ubuntu 22.04 仓库里的 4.4 会直接报
+ * "Unrecognized option 'fps_mode'" 退出 1，表现为运镜卡（只抽区间）的工程整条导出失败。
+ * 探一次版本，老版本就不传这个参数：区间帧数对不上时下面的覆盖度校验会自动退回全量抽取。
+ */
+let fpsModeSupported = null;
+function supportsFpsMode() {
+  if (fpsModeSupported !== null) return fpsModeSupported;
+  const r = spawnSync("ffmpeg", ["-version"], { encoding: "utf8", timeout: 10_000, windowsHide: true });
+  const m = /ffmpeg version (\d+)\.(\d+)/.exec(r.stdout || "");
+  fpsModeSupported = m ? Number(m[1]) > 5 || (Number(m[1]) === 5 && Number(m[2]) >= 1) : false;
+  return fpsModeSupported;
+}
+
 async function extractVideoFrames(need, allowRanges = true, allowSeek = true) {
   const manifest = {};
   if (!need.size) return manifest;
@@ -159,7 +174,11 @@ async function extractVideoFrames(need, allowRanges = true, allowSeek = true) {
   // 保留可复用缓存，只清理过期或不完整的抽帧结果。
   cleanupVideoFrameCache(cacheRoot);
   for (const [src, needSec] of need) {
-    const rel = "/" + decodeURIComponent(src.split("?")[0]).replace(/^\/+/, "");
+    const raw = "/" + decodeURIComponent(src.split("?")[0]).replace(/^\/+/, "");
+    // 子路径部署（挂进 Juwei 时是 /juwei/tools/overlay-studio/_media/x.mp4）素材地址带部署前缀，
+    // 抽帧只认 public 下的四个素材目录，所以先剥掉前缀再校验，否则会误报「不属于当前工程」。
+    const rooted = raw.match(/\/(?:demo|_media|_projects|logos)\/.*$/);
+    const rel = rooted ? rooted[0] : raw;
     const publicDir = path.resolve(ROOT, "public");
     const file = path.resolve(publicDir, "." + rel);
     if (!/^\/(?:demo|_media|_projects|logos)\//.test(rel) || !file.startsWith(publicDir + path.sep)
@@ -204,7 +223,7 @@ async function extractVideoFrames(need, allowRanges = true, allowSeek = true) {
       const r = await runFfmpeg(
         ["-y", ...(seekSec ? ["-copyts", "-start_at_zero", "-ss", String(seekSec)] : []),
           ...(ranges ? ["-t", String(extractSec - seekSec)] : []), "-i", file, "-t", String(extractSec), "-vf", ranges ? rangeFilter(FPS_ARG, ranges, seekSec > 0) : `fps=${FPS_ARG}`, "-q:v", "4",
-          ...(ranges ? ["-fps_mode", "passthrough"] : []),
+          ...(ranges && supportsFpsMode() ? ["-fps_mode", "passthrough"] : []),
           path.join(dir, "f_%05d.jpg")],
         { stage: "extract", durationSec: extractSec, total: Math.ceil(extractSec * FPS) },
       );
@@ -504,20 +523,23 @@ try {
   } else if (hasFfmpeg) {
     const seq = path.join(outDir, "frame_%06d.png");
     // 1) 剪映友好:ProRes 4444 透明 MOV(编码快,文件较大)→ 成品放 exports/output/
-    console.log("composing MOV (ProRes 4444 alpha)...");
-    const mov = path.join(finalDir, `${name}-${stamp}.mov`);
-    const r1 = await runFfmpeg(
-      ["-y", "-framerate", FPS_ARG, "-i", seq,
-        ...videoAudioInputArgs("mov", preparedSfx?.mixFile),
-        ...videoOutputArgs("mov", mov, preparedSfx?.mixFile)],
-      { stage: "mov", durationSec: duration, total: totalFrames },
-    );
-    if (r1.status === 0 && fs.existsSync(mov)) {
-      result.mov = mov;
-    } else {
-      // 编码/设备/写盘错误都保留真实 stderr,不再把所有失败归因于空间不足。
-      cleanupPartial(mov);
-      throw ffmpegFailure(r1, `MOV 合成失败(磁盘还剩 ${gb(freeBytes(ROOT))}GB)`);
+    // 关掉 MOV 时这一步整段跳过:它是耗时与体积的大头,只要 WebM 就没必要编一遍。
+    if (outputs.includes("mov")) {
+      console.log("composing MOV (ProRes 4444 alpha)...");
+      const mov = path.join(finalDir, `${name}-${stamp}.mov`);
+      const r1 = await runFfmpeg(
+        ["-y", "-framerate", FPS_ARG, "-i", seq,
+          ...videoAudioInputArgs("mov", preparedSfx?.mixFile),
+          ...videoOutputArgs("mov", mov, preparedSfx?.mixFile)],
+        { stage: "mov", durationSec: duration, total: totalFrames },
+      );
+      if (r1.status === 0 && fs.existsSync(mov)) {
+        result.mov = mov;
+      } else {
+        // 编码/设备/写盘错误都保留真实 stderr,不再把所有失败归因于空间不足。
+        cleanupPartial(mov);
+        throw ffmpegFailure(r1, `MOV 合成失败(磁盘还剩 ${gb(freeBytes(ROOT))}GB)`);
+      }
     }
     // WebM 是可选的第二种成品，仅在显式请求或旧 CLI 默认下编码。
     if (outputs.includes("webm")) {
@@ -525,20 +547,51 @@ try {
       const webm = path.join(finalDir, `${name}-${stamp}.webm`);
       const r2 = await runFfmpeg(
         ["-y", "-framerate", FPS_ARG, "-i", seq,
-          ...videoOutputArgs("webm", webm)],
+          ...videoAudioInputArgs("webm", preparedSfx?.mixFile),
+          ...videoOutputArgs("webm", webm, preparedSfx?.mixFile)],
         { stage: "webm", durationSec: duration, total: totalFrames },
       );
       if (r2.status === 0 && fs.existsSync(webm)) result.webm = webm;
       else {
         cleanupPartial(webm);
-        throw ffmpegFailure(r2, `WebM 合成失败；MOV 和 PNG 序列已保留在 ${finalDir} 和 ${outDir}`);
+        throw ffmpegFailure(
+          r2,
+          outputs.includes("mov")
+            ? `WebM 合成失败；MOV 和 PNG 序列已保留在 ${finalDir} 和 ${outDir}`
+            : `WebM 合成失败；PNG 序列已保留在 ${outDir}`,
+        );
       }
     }
   } else {
     console.log("ffmpeg not found — skip video composing, PNG sequence only");
   }
 
-  recordBakedSfx(result, preparedSfx, finalDir, name, stamp);
+  // 独立音效轨（-音效轨.m4a + 音效清单.txt）默认不落：音效已经混进成片，
+  // 只有要在剪映里单独调音量时才勾「单独音效轨」。
+  if (job.sfxTrack === true) recordBakedSfx(result, preparedSfx, finalDir, name, stamp);
+
+  // ---- 资产库封面:从成品里抽一帧(带透明通道) ----
+  // 导出的是透明动效层,资产库卡片没有封面就只能显示一张空卡;而固定抽 0.5s
+  // 很可能正好落在动效空档(卡还没进场),封面等于空白。调用方用 posterAt 指定
+  // 「画面最满」的时刻,这里按它抽一帧 640 宽 webp(保留 alpha)。
+  if (hasFfmpeg && Number.isFinite(job.posterAt) && job.posterAt >= 0) {
+    const source = result.webm || result.mov;
+    if (source) {
+      const at = Math.min(Math.max(0, job.posterAt), Math.max(0, duration - 0.05));
+      const poster = path.join(finalDir, `${name}-${stamp}_poster.webp`);
+      const r = spawnSync(
+        "ffmpeg",
+        [
+          "-y", "-ss", at.toFixed(3), "-i", source,
+          "-frames:v", "1", "-vf", "scale=640:-2",
+          "-c:v", "libwebp", "-quality", "80", "-loop", "0", poster,
+        ],
+        { stdio: "ignore", timeout: 60_000, windowsHide: true },
+      );
+      if (r.status === 0 && fs.existsSync(poster)) result.poster = poster;
+      else console.error(`封面帧抽取失败(不影响成片):${source} @ ${at}s`);
+    }
+  }
 
   // ---- 合成说明:只在真的烤了人物时才生成 ----
   // 这几段的透明层里已经有一份人物画面,剪映里必须把原始口播轨盖住,
@@ -563,9 +616,9 @@ try {
     result.camNote = notePath;
   }
 
-  // ---- 清理 PNG 中间目录:成片(MOV)到手后这几 GB 就没用了,默认删掉 ----
+  // ---- 清理 PNG 中间目录:成片(MOV / WebM)到手后这几 GB 就没用了,默认删掉 ----
   // 合成失败或没装 ffmpeg 时保留:PNG 是几分钟渲染的成果,留着可手动重合成。
-  if (result.ok && result.mov && !keepFrames) {
+  if (result.ok && (result.mov || result.webm) && !keepFrames) {
     fs.rmSync(outDir, { recursive: true, force: true });
     result.dir = null;
     console.log(streaming ? "cleaned streaming workspace" : "cleaned PNG frames dir");
@@ -587,7 +640,7 @@ try {
     Object.assign(result, pngStream.outputs);
   }
   // A failed optional encoder can still leave a fully encoded, audible MOV.
-  try { recordBakedSfx(result, preparedSfx, finalDir, name, stamp); }
+  try { if (job.sfxTrack === true) recordBakedSfx(result, preparedSfx, finalDir, name, stamp); }
   catch (metadataError) { console.error(`音效清单写入失败: ${metadataError.message}`); }
   if (streaming) {
     e = new Error(`流式导出失败，未保留完整 PNG 序列；请关闭「边渲染边编码」后重试。${String(caught?.message ?? caught).split("\n")[0]}`);

@@ -17,9 +17,13 @@ test("omitted CLI outputs retain MOV + WebM; explicit MOV avoids the optional fo
   assert.deepEqual(input, ["webm", "mov"]);
 });
 
-test("invalid and WebM-only requests cannot silently fall back to other outputs", () => {
-  for (const value of [null, false, "mov", [], ["webm"], ["mp4"], ["mov", "mp4"], ["mov", "mov"], ["MOV"], ["mov", null]]) {
-    assert.throws(() => resolveExportOutputs(value), /outputs.*MOV/);
+test("WebM-only is a supported choice (MOV can be turned off)", () => {
+  assert.deepEqual(resolveExportOutputs(["webm"]), ["webm"]);
+});
+
+test("invalid outputs cannot silently fall back to another format", () => {
+  for (const value of [null, false, "mov", [], ["mp4"], ["mov", "mp4"], ["mov", "mov"], ["webm", "webm"], ["MOV"], ["mov", null]]) {
+    assert.throws(() => resolveExportOutputs(value), /outputs/);
   }
 });
 
@@ -63,7 +67,7 @@ test("CLI rejects invalid outputs before launching Chrome or creating exports", 
   try {
     const job = path.join(temp, "job.json");
     for (const [invalid, error] of [
-      [{ outputs: ["webm"] }, /【导出失败原因】outputs/],
+      [{ outputs: ["mp4"] }, /【导出失败原因】outputs/],
       [{ outputs: ["mov"], fastPng: "true" }, /【导出失败原因】fastPng/],
       [{ compatibilityMode: "false" }, /【导出失败原因】compatibilityMode/],
       [{ mode: "timeline", timelineStart: "12" }, /【导出失败原因】timelineStart/],

@@ -24,12 +24,18 @@ export function videoOutputArgs(format, file, audioFile) {
     // 猜错就整条偏色(实测:导进剪映后整条颜色不对)。原片是 bt709,对齐它。
     "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", file];
   if (format === "webm") return [
+    // WebM 也能带音轨:Opus 是 WebM 的标准音频编码,浏览器与资产库预览都能直接出声。
+    ...(audioFile ? ["-map", "0:v:0", "-map", "1:a:0", "-c:a", "libopus", "-b:a", "160k"] : []),
     "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-b:v", "0", "-crf", "32",
     "-deadline", "good", "-cpu-used", "4", "-row-mt", "1", "-auto-alt-ref", "0", file];
   throw new Error(`Unknown video format: ${format}`);
 }
 
-/** Audio belongs only to MOV; WebM keeps its existing video-only contract. */
+/**
+ * 音频输入：MOV 与 WebM 都混同一条音效轨（MOV 用 PCM、WebM 用 Opus）。
+ * format 仍留在签名里，调用点不用为两种成片分叉。
+ */
 export function videoAudioInputArgs(format, audioFile) {
-  return format === "mov" && audioFile ? ["-i", audioFile] : [];
+  void format;
+  return audioFile ? ["-i", audioFile] : [];
 }

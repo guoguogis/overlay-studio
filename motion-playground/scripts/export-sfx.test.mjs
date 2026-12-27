@@ -18,10 +18,11 @@ test('sound choices retain default/custom/none/missing behavior and timeline ord
 test('no sound needs no encoder or empty audio track',async()=>{
  assert.equal(await prepareSfxMix([],3,'/not-created','/not-created'),null);
  assert.deepEqual(videoAudioInputArgs('mov'),[]);
- assert.deepEqual(videoAudioInputArgs('webm','mix.m4a'),[]);
+ assert.deepEqual(videoAudioInputArgs('webm','mix.m4a'),['-i','mix.m4a']);
  assert.ok(!videoOutputArgs('mov','out.mov').includes('pcm_s16le'));
  assert.ok(videoOutputArgs('mov','out.mov','mix.m4a').includes('pcm_s16le'));
- assert.deepEqual(videoOutputArgs('webm','out.webm','mix.m4a'),videoOutputArgs('webm','out.webm'));
+ assert.ok(videoOutputArgs('webm','out.webm','mix.m4a').includes('libopus'));
+ assert.ok(!videoOutputArgs('webm','out.webm').includes('libopus'));
 });
 test('sound sheet describes only a retained MOV and is idempotent',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sfx-sheet-'));

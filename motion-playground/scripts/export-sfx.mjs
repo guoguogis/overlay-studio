@@ -78,8 +78,10 @@ export async function prepareSfxMix(cards, duration, outDir, sfxDir, opts = {}) 
 
 /** May also publish metadata for a completed MOV retained after WebM failure. */
 export function recordBakedSfx(result, prepared, finalDir, name, stamp) {
-  if (!result?.mov || !prepared || result.sfxSheet) return;
+  if (!(result?.mov || result?.webm) || !prepared || result.sfxSheet) return;
   const { points, mixFile } = prepared;
+  // 只出 WebM 时清单里不能写「MOV 里已经混好了」——按实际成品说话
+  const formatLabel = result.mov ? "MOV" : "WebM";
   result.sfxBaked = points.length;
   // 音轨再单独交付一份:MOV 自带的那条剪映常常调不动
   // (ProRes 4444 带 alpha 会被放进画中画/特效轨,里面的 pcm_s16le「sowt」
@@ -96,7 +98,7 @@ export function recordBakedSfx(result, prepared, finalDir, name, stamp) {
   } catch (error) {
     console.error(
       `\n【提示】单独的音效轨没能生成(${error?.message ?? error})。\n` +
-        `MOV 里的音效是好的,可以直接用;只是没法在剪映里单独调音效音量。\n` +
+        `${formatLabel} 里的音效是好的,可以直接用;只是没法在剪映里单独调音效音量。\n` +
         `多半是磁盘满了或没有写入权限 —— 清点空间后重导一次即可。\n`,
     );
   }
@@ -107,13 +109,13 @@ export function recordBakedSfx(result, prepared, finalDir, name, stamp) {
     ...(result.sfxAudio
       ? [
           "音效有两份,任选一份用:",
-          "  ① MOV 里已经混好了 —— 直接用,不用管音频,但剪映里调不了它的音量。",
+          `  ① ${formatLabel} 里已经混好了 —— 直接用,不用管音频,但剪映里调不了它的音量。`,
           "  ② 同目录的「-音效轨.m4a」—— 想调音量就用这个:",
-          "     先把 MOV 轨道静音,再把 .m4a 拖到一条独立音频轨(从 0 秒对齐),",
+          `     先把 ${formatLabel} 轨道静音,再把 .m4a 拖到一条独立音频轨(从 0 秒对齐),`,
           "     这样音量/淡入淡出/单独静音全都能调(建议比人声低,约 -12~-18dB)。",
         ]
       : [
-          "音效已经混进 MOV 里了 —— 直接用,不用管音频。",
+          `音效已经混进 ${formatLabel} 里了 —— 直接用,不用管音频。`,
           "(这次单独的「-音效轨.m4a」没能生成,所以剪映里调不了音效音量。",
           " 想要那份的话,清一下磁盘空间重导一次。)",
         ]),

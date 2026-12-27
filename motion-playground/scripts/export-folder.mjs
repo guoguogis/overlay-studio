@@ -13,7 +13,9 @@ export function resolveExportFolder(root, requested) {
   try {
     stat = fs.statSync(folder);
   } catch {
-    throw new Error(`导出文件夹不存在：${folder}`);
+    // 新机器 / 服务器上第一次导出:目录还没建就顺手建掉,不让用户先手动 mkdir
+    fs.mkdirSync(folder, { recursive: true });
+    stat = fs.statSync(folder);
   }
   if (!stat.isDirectory()) throw new Error(`导出位置不是文件夹：${folder}`);
   try {
