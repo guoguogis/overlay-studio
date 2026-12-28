@@ -20,8 +20,7 @@ interface ExportOptionsProps {
 
 /**
  * Shared by timeline and single-card exports.
- * MOV is on by default, but can be turned off to export WebM only — that skips the
- * heaviest encode (ProRes 4444 is ~29MB/s) at the cost of 剪映 compatibility and audio.
+ * WebM 是主格式（默认必出，体积小、带透明与音效）；透明 MOV 只在需要剪映 / PR 时按需勾选。
  */
 export function ExportOptions({ includeMov, onIncludeMov, includeWebm, onIncludeWebm, includeSfxTrack, onIncludeSfxTrack, compatibilityMode, onCompatibilityMode, fastPng, onFastPng, streaming, onStreaming, parallelFrames, onParallelFrames, disabled }: ExportOptionsProps) {
   const movDescription = useId();
@@ -37,41 +36,41 @@ export function ExportOptions({ includeMov, onIncludeMov, includeWebm, onInclude
       <label className="export-option">
         <input
           type="checkbox"
-          aria-label="导出透明 MOV"
-          aria-describedby={movDescription}
-          checked={includeMov}
-          onChange={(event) => onIncludeMov(event.target.checked)}
+          aria-label="导出透明 WebM"
+          aria-describedby={webmDescription}
+          checked={!includeMov || includeWebm}
+          disabled={disabled || !includeMov}
+          onChange={(event) => onIncludeWebm(event.target.checked)}
         />
         <span className="export-option-content">
           <span className="export-option-heading">
-            <strong>透明 MOV</strong>
-            <span className="export-option-state">{includeMov ? "已开启" : "已关闭"}</span>
+            <strong>透明 WebM</strong>
+            <span className="export-option-state">
+              {!includeMov ? "默认必出" : includeWebm ? "已开启" : "已关闭"}
+            </span>
           </span>
-          <span className="export-option-description" id={movDescription}>
-            ProRes 4444 带透明，剪映 / PR 可直接用，音效也混在这条里。
-            <span className="export-option-cost">体积最大（约 2.5GB/200 秒），编码也最耗时；关闭后只出 WebM。</span>
+          <span className="export-option-description" id={webmDescription}>
+            小体积透明视频，音效已混进成片；网页预览、资产库入库与本地下载都用它。
+            <span className="export-option-cost">关闭 MOV 时它必出；编码时间与体积都远小于 MOV。</span>
           </span>
         </span>
       </label>
       <label className="export-option">
         <input
           type="checkbox"
-          aria-label="附加 WebM"
-          aria-describedby={webmDescription}
-          checked={includeWebm}
-          disabled={disabled || !includeMov}
-          onChange={(event) => onIncludeWebm(event.target.checked)}
+          aria-label="同时导出透明 MOV"
+          aria-describedby={movDescription}
+          checked={includeMov}
+          onChange={(event) => onIncludeMov(event.target.checked)}
         />
         <span className="export-option-content">
           <span className="export-option-heading">
-            <strong>附加 WebM</strong>
-            <span className="export-option-state">
-              {!includeMov ? "关闭 MOV 后必选" : includeWebm ? "已开启" : "已关闭"}
-            </span>
+            <strong>透明 MOV（可选）</strong>
+            <span className="export-option-state">{includeMov ? "已开启" : "默认关闭"}</span>
           </span>
-          <span className="export-option-description" id={webmDescription}>
-            小体积版本，用于预览、网页展示与资产库入库。
-            <span className="export-option-cost">需要额外编码，会增加等待时间。</span>
+          <span className="export-option-description" id={movDescription}>
+            ProRes 4444 带透明，剪映 / PR 可直接用，音效也混在这条里。
+            <span className="export-option-cost">体积最大（约 2.5GB/200 秒），编码也最耗时；只在需要导入剪辑软件时再开。</span>
           </span>
         </span>
       </label>

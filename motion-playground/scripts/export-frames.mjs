@@ -579,12 +579,16 @@ try {
     if (source) {
       const at = Math.min(Math.max(0, job.posterAt), Math.max(0, duration - 0.05));
       const poster = path.join(finalDir, `${name}-${stamp}_poster.webp`);
+      // VP9 的透明通道存在 WebM 的块附加数据里，ffmpeg 默认的 vp9 解码器会把它丢掉：
+      // 抽出来的封面是一张不透明的纯黑图（透明区域 RGB 为 0），资产库里卡片看着就是空的。
+      // 必须用 libvpx-vp9 解码才带得出 alpha。MOV（ProRes 4444）自带 alpha，保持默认解码器。
+      const alphaDecoder = /\.webm$/i.test(source) ? ["-c:v", "libvpx-vp9"] : [];
       const r = spawnSync(
         "ffmpeg",
         [
-          "-y", "-ss", at.toFixed(3), "-i", source,
+          "-y", "-ss", at.toFixed(3), ...alphaDecoder, "-i", source,
           "-frames:v", "1", "-vf", "scale=640:-2",
-          "-c:v", "libwebp", "-quality", "80", "-loop", "0", poster,
+          "-c:v", "libwebp", "-quality", "80", "-pix_fmt", "yuva420p", "-loop", "0", poster,
         ],
         { stdio: "ignore", timeout: 60_000, windowsHide: true },
       );

@@ -118,6 +118,29 @@ async function request<T>(route: string, body?: unknown): Promise<T> {
     throw Error("请在本机启动 Overlay Studio 后导出视频。");
   return (await r.json()) as T;
 }
+/**
+ * 服务端导出（库模式）没有本机输出目录：成品在 Juwei 站内，用户要拿到文件只能走浏览器下载。
+ * 用一枚隐藏的 <a download> 触发，同源地址直接落进浏览器的「下载」文件夹。
+ */
+function downloadToLocal(url: string, filename?: string) {
+  if (!url) return;
+  const a = document.createElement("a");
+  a.href = url;
+  a.rel = "noopener";
+  a.download = filename || "";
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+/** 下载文件名：工程名 + 导出时刻，和桌面导出落盘的文件名习惯对齐 */
+function downloadNameOf(projectName: string | undefined, url: string) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const now = new Date();
+  const base = String(projectName || "动效编排").trim().slice(0, 40) || "动效编排";
+  const ext = /\.mov(\?|$)/i.test(url) ? "mov" : "webm";
+  return `${base} · ${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}.${ext}`;
+}
 
 export function VideoExport(props: Props) {
   const { onBusy } = props;
@@ -262,8 +285,11 @@ export function VideoExport(props: Props) {
         }
         setRunning(false);
         if (job.status === "completed") {
-          setResult({ ok: true, webm: String(job.url || "") || undefined });
+          const link = String(job.url || "");
+          setResult({ ok: true, webm: link || undefined });
           setAssetState("已保存到资产库");
+          // 服务端导出没有本机目录：出片后直接触发一次浏览器下载，文件落到用户的下载文件夹
+          if (link) downloadToLocal(link, downloadNameOf(props.document?.projectName, link));
         } else if (job.status === "cancelled") {
           setResult({ ok: false, cancelled: true, error: "已取消导出" });
         } else {
@@ -517,9 +543,9 @@ export function VideoExport(props: Props) {
               <button type="button" className="tb-export-json" disabled={!props.document || folderBusy}
                 onClick={() => { props.close(); props.onSaveProject(); }}>保存工程</button>
             </div>
-            <div className="tb-export-title">透明 MOV 动效层</div>
+            <div className="tb-export-title">导出透明动效层</div>
             {running && <p className="tb-export-note">正在导出视频，仍可保存工程或下载编排。</p>}
-            <p className="tb-export-note">导出透明动效层。运镜卡会带上对应的口播画面。</p>
+            <p className="tb-export-note">默认导出透明 WebM（体积小、可直接下载与入库资产库）。运镜卡会带上对应的口播画面。</p>
             <label className="tb-export-fps">
               <span>导出帧率</span>
               <select value={fps} onChange={(e) => setFps(Number(e.target.value))}>
@@ -539,41 +565,53 @@ export function VideoExport(props: Props) {
                 <b>{seconds} 秒</b>
               </label>
             )}
-            <div className="tb-export-folder">
-              <label htmlFor="export-path">输出文件夹</label>
-              <input id="export-path" required title={directory} value={directory} onChange={e => setDirectory(e.target.value)} />
-              <div className="tb-export-folder-actions">
-                <button
-                  type="button"
-                  disabled={folderBusy}
-                  onClick={async () => {
-                    setFolderBusy(true);
-                    try {
-                      const d = await request<{ dir?: string; cancelled?: boolean; error?: string }>(
-                        "export-folder",
-                        { initialDir: directory },
-                      );
-                      if (d.dir) setDirectory(d.dir);
-                      else if (!d.cancelled) throw Error(d.error);
-                    } catch (e) {
-                      setError(String(e));
-                    } finally {
-                      setFolderBusy(false);
-                    }
-                  }}
-                >
-                  浏览文件夹…
-                </button>
+            {!serverExport && (
+              <div className="tb-export-folder">
+                <label htmlFor="export-path">输出文件夹</label>
+                <input id="export-path" required title={directory} value={directory} onChange={e => setDirectory(e.target.value)} />
+                <div className="tb-export-folder-actions">
+                  <button
+                    type="button"
+                    disabled={folderBusy}
+                    onClick={async () => {
+                      setFolderBusy(true);
+                      try {
+                        const d = await request<{ dir?: string; cancelled?: boolean; error?: string }>(
+                          "export-folder",
+                          { initialDir: directory },
+                        );
+                        if (d.dir) setDirectory(d.dir);
+                        else if (!d.cancelled) throw Error(d.error);
+                      } catch (e) {
+                        setError(String(e));
+                      } finally {
+                        setFolderBusy(false);
+                      }
+                    }}
+                  >
+                    浏览文件夹…
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
             {error && <p role="alert">{error}</p>}
             <button type="submit" className="tb-export-confirm" disabled={folderBusy || running || (!props.library && !props.document?.cards.length)}>
-              导出透明 MOV
+              {`导出透明 ${!includeMov ? "WebM" : webm ? "WebM + MOV" : "MOV"}`}
             </button>
             {props.selection && (
-              <button className="tb-export-json" type="button" disabled={folderBusy || running || !directory.trim()}
-                onClick={() => void submit(true)}>
-                只导出选中的卡（{(props.selection.end - props.selection.start).toFixed(1)} 秒）
+              <p className="tb-export-note">
+                已选中 1 张卡（{props.selection.kind}）：上面的导出按钮导出整个工程（{props.document?.cards.length ?? 0} 张卡）。
+              </p>
+            )}
+            {props.selection && (
+              <button
+                className="tb-export-json"
+                type="button"
+                disabled={folderBusy || running || (!serverExport && !directory.trim())}
+                title="只渲染当前选中的这一张卡；工程里其它卡片不会出现在成片里。要导出全部卡片请点上面的导出按钮。"
+                onClick={() => void submit(true)}
+              >
+                仅导出选中的这一张卡（{props.selection.kind} · {(props.selection.end - props.selection.start).toFixed(1)} 秒）
               </button>
             )}
             <details className="tb-export-submenu">
@@ -646,10 +684,21 @@ export function VideoExport(props: Props) {
           )}
           {result.ok && !result.mov && !result.webm && <span>安装 FFmpeg 后可生成透明 MOV。</span>}
           {result.ok && result.webm && !result.mov && (
-            <span>仅 WebM：音效已混进成片，但剪映不认这个格式（要进剪映请勾回 MOV）。</span>
+            <span>已导出透明 WebM（音效已混进成片）。需要剪映 / PR 直接导入时，可在「高级导出选项」开启透明 MOV。</span>
           )}
           {result.ok && props.embed && assetState && <span>{assetState}</span>}
-          {(result.mov || result.webm) && (
+          {(result.mov || result.webm) && serverExport && (
+            <button
+              type="button"
+              onClick={() => {
+                const link = String(result.webm || result.mov || "");
+                downloadToLocal(link, downloadNameOf(props.document?.projectName, link));
+              }}
+            >
+              下载到本地
+            </button>
+          )}
+          {(result.mov || result.webm) && !serverExport && (
             <button
               onClick={async () => {
                 try {

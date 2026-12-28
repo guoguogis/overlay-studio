@@ -42,6 +42,13 @@
 10. Ubuntu 22.04 仓库里的 ffmpeg 是 4.4，没有 5.1 才有的 `-fps_mode`：运镜卡（只抽区间）的工程会整条导出失败（`Unrecognized option 'fps_mode'`）。已按版本探测降级，区间帧数对不上时自动退回全量抽取。
 11. Juwei 后端用 Node 内置 `fetch` 等 studio 的 `POST /api/export` 会被 undici 默认 5 分钟响应头超时掐断（28 s 的片子要跑 8 分钟），表现为 `fetch failed`。已改用 `node:http` 自己发请求，超时按 40 分钟算。
 12. studio 的 `/api/export` 是 busy 单例，第二个并发请求回 429；后端遇到 429 要「等 15 秒重试」而不是判失败，否则用户关掉页面再点一次导出就会看到一条假失败。
+13. 导出渲染跑在服务器上的 headless Chrome：Ubuntu 默认只装了 DejaVu / Liberation，**没有中文字体**，卡片与字幕的中文全是方块（浏览器端预览正常，因为本机有字体）。服务器上必须装一次：
+    ```sh
+    apt-get install -y fonts-noto-cjk
+    ```
+    并加 `/etc/fonts/conf.d/69-cjk-alias.conf`，把 CSS 字体栈里的 `PingFang SC` / `Hiragino Sans GB` / `Microsoft YaHei` / `IBM Plex Sans SC` / `思源黑体` 等别名指到 `Noto Sans CJK SC`（宋体类指到 `Noto Serif CJK SC`），再 `fc-cache -f`。用 `fc-list :lang=zh` 与 `fc-match "PingFang SC"` 校验。
+14. 导出封面的抽帧用的是 ffmpeg 默认 vp9 解码器，它会把 WebM 里的 VP9 alpha 丢掉，抽出来的 `_poster.webp` 是一张不透明的纯黑图（资产库里卡片看着是空的）。抽封面必须 `-c:v libvpx-vp9` 解码 + `-pix_fmt yuva420p`。
+15. 后端等渲染的默认超时只有 40 分钟，而 2 核机器上 203 s / 31 张卡的整片要跑约 41 分钟（逐帧 16 分钟 + WebM 编码 25 分钟）：任务被判「渲染超时」失败时，studio 其实还在跑、70 秒后出片成功但没人收。已放宽到 2 小时（可用 `OVERLAY_RENDER_TIMEOUT_MS` 覆盖），超时时顺带调 studio 的 `/api/export-cancel` 释放 busy 单例。
 
 ---
 
