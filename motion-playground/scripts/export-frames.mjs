@@ -347,7 +347,7 @@ try {
   console.log(JSON.stringify({ event: "export-browser", ...renderer }));
   const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore", timeout: 10_000, windowsHide: true }).status === 0;
   if (streaming && !hasFfmpeg) throw new Error("流式导出需要 FFmpeg，请安装后重试，或关闭流式导出以保留 PNG 序列");
-  result = { ok: true, dir: streaming ? null : outDir, frames: totalFrames, fps, outputs, fastPng, renderer, exportMode, renderConcurrency, mov: null, webm: null };
+  result = { ok: true, dir: streaming ? null : outDir, frames: totalFrames, fps, outputs, fastPng, renderer, exportMode, renderConcurrency, mov: null, webm: null, mp4: null };
   const soundCards = mode === 'timeline'
     ? (doc?.cards??[]).filter(c=>doc.captionsVisible!==false || c.kind!=='caption-track')
     : [{kind:effectId,start:0,end:duration,params}];
@@ -564,6 +564,86 @@ try {
     }
   } else {
     console.log("ffmpeg not found — skip video composing, PNG sequence only");
+    if (job.withRefVideo === true) throw new Error("将参考视频一起导出需要本机安装 FFmpeg");
+  }
+
+  // ---- 带参考视频的 MP4 成片（勾选「将参考视频一起导出」时额外产出） ----
+  // 默认导出的是透明动效层（WebM/MOV，保留 alpha）；勾上后把工程里导入的参考视频
+  // 垫在动效下面，输出一份不透明的 MP4（H.264 + 参考视频原声），即过滤掉 alpha。
+  if (hasFfmpeg && job.withRefVideo === true) {
+    const refSrc = doc?.previewVideo ? String(doc.previewVideo) : "";
+    if (!refSrc) throw new Error("勾选了将参考视频一起导出，但工程里没有导入参考视频");
+    const raw = "/" + decodeURIComponent(refSrc.split("?")[0]).replace(/^\/+/, "");
+    // 子路径部署时素材地址带部署前缀，先剥掉再按 public 下的四个素材目录校验（同抽帧逻辑）
+    const rooted = raw.match(/\/(?:demo|_media|_projects|logos)\/.*$/);
+    const rel = rooted ? rooted[0] : raw;
+    const publicDir = path.resolve(ROOT, "public");
+    const refFile = path.resolve(publicDir, "." + rel);
+    if (!/^\/(?:demo|_media|_projects|logos)\//.test(rel) || !refFile.startsWith(publicDir + path.sep)
+        || (fs.existsSync(refFile) && !fs.realpathSync(refFile).startsWith(fs.realpathSync(publicDir) + path.sep)))
+      throw new Error("参考视频路径不属于当前工程，无法一起导出");
+    if (!fs.existsSync(refFile)) throw new Error(`参考视频文件不存在，无法一起导出（${rel}）`);
+    const layer = result.webm || result.mov;
+    if (!layer) throw new Error("没有可用的透明动效层，无法合成带参考视频的 MP4");
+    const probeStreams = (file) => {
+      const p = spawnSync(
+        "ffprobe",
+        ["-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "json", file],
+        { encoding: "utf8", timeout: 30_000, windowsHide: true },
+      );
+      assertProbeCompleted(p, path.basename(file), 30_000);
+      return JSON.parse(p.stdout).streams || [];
+    };
+    const layerStreams = probeStreams(layer);
+    const refStreams = probeStreams(refFile);
+    const videoStream = layerStreams.find((s) => s.codec_type === "video");
+    const W = Math.max(2, Math.round(Number(videoStream?.width) || STAGE.w * scale || 1920));
+    const H = Math.max(2, Math.round(Number(videoStream?.height) || STAGE.h * scale || 1080));
+    const refHasAudio = refStreams.some((s) => s.codec_type === "audio");
+    const layerHasAudio = layerStreams.some((s) => s.codec_type === "audio");
+    // 预览里参考视频是 object-fit: cover 铺满舞台，再按 videoScale 居中放大
+    const zoom = Number.isFinite(doc?.videoScale) && doc.videoScale > 1 ? Number(doc.videoScale) : 1;
+    const ZW = Math.max(W, Math.round((W * zoom) / 2) * 2);
+    const ZH = Math.max(H, Math.round((H * zoom) / 2) * 2);
+    const dur = Math.max(0.05, duration).toFixed(3);
+    const filter = [
+      `[0:v]scale=${ZW}:${ZH}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS_ARG},setsar=1,format=yuv420p[bg]`,
+      // VP9 透明 WebM 必须显式用 libvpx-vp9 解码，默认 vp9 解码器会丢掉 alpha 通道
+      `[1:v]scale=${W}:${H},fps=${FPS_ARG},format=rgba[fg]`,
+      `[bg][fg]overlay=shortest=1:format=auto,format=yuv420p[v]`,
+    ];
+    const args = [
+      "-y",
+      // 参考视频循环播放：比导出时长短时（预览里也是循环的）后半段不会没画面
+      "-stream_loop", "-1", "-i", refFile,
+      ...(/\.webm$/i.test(layer) ? ["-c:v", "libvpx-vp9"] : []), "-i", layer,
+    ];
+    if (refHasAudio && layerHasAudio) {
+      filter.push(
+        `[0:a]aresample=48000,atrim=0:${dur},asetpts=PTS-STARTPTS[a0]`,
+        `[1:a]aresample=48000,atrim=0:${dur},asetpts=PTS-STARTPTS[a1]`,
+        `[a0][a1]amix=inputs=2:normalize=0:duration=longest,atrim=0:${dur}[aout]`,
+      );
+    }
+    args.push("-filter_complex", filter.join(";"), "-map", "[v]");
+    if (refHasAudio && layerHasAudio) args.push("-map", "[aout]");
+    else if (refHasAudio) args.push("-map", "0:a:0");
+    else if (layerHasAudio) args.push("-map", "1:a:0");
+    else args.push("-an");
+    const mp4 = path.join(finalDir, `${name}-${stamp}.mp4`);
+    args.push(
+      "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+      "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+      ...(refHasAudio || layerHasAudio ? ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"] : []),
+      "-t", dur, "-movflags", "+faststart", mp4,
+    );
+    console.log("composing MP4 with reference video (H.264)...");
+    const r = await runFfmpeg(args, { stage: "mp4", durationSec: duration, total: totalFrames });
+    if (r.status === 0 && fs.existsSync(mp4)) result.mp4 = mp4;
+    else {
+      cleanupPartial(mp4);
+      throw ffmpegFailure(r, `带参考视频的 MP4 合成失败（透明动效层已保留在 ${finalDir}）`);
+    }
   }
 
   // 独立音效轨（-音效轨.m4a + 音效清单.txt）默认不落：音效已经混进成片，

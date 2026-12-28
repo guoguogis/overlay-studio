@@ -26,6 +26,8 @@ type Job = {
   posterAt?: number;
   /** 是否额外落一份独立音效轨（.m4a + 清单）；默认 false，音效已混进成片 */
   sfxTrack?: boolean;
+  /** 是否把参考视频垫在动效下面一起导出成 MP4（H.264 + 原声）；默认 false，只出透明动效层 */
+  withRefVideo?: boolean;
 };
 type Result = {
   ok: boolean;
@@ -34,6 +36,8 @@ type Result = {
   details?: string;
   mov?: string;
   webm?: string;
+  /** 带参考视频的 MP4 成片（勾了「将参考视频一起导出」时才有） */
+  mp4?: string;
   dir?: string;
   sfxAudio?: string;
   poster?: string;
@@ -138,7 +142,7 @@ function downloadNameOf(projectName: string | undefined, url: string) {
   const pad = (n: number) => String(n).padStart(2, "0");
   const now = new Date();
   const base = String(projectName || "动效编排").trim().slice(0, 40) || "动效编排";
-  const ext = /\.mov(\?|$)/i.test(url) ? "mov" : "webm";
+  const ext = /\.mov(\?|$)/i.test(url) ? "mov" : /\.mp4(\?|$)/i.test(url) ? "mp4" : "webm";
   return `${base} · ${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}.${ext}`;
 }
 
@@ -151,6 +155,13 @@ export function VideoExport(props: Props) {
     [fastPng, setFastPng] = useState(false);
   /** 默认只出 WebM 最终稿：MOV 留成可选，要进剪映时再勾回来 */
   const [includeMov, setIncludeMov] = useState(() => stored("overlayStudioIncludeMov") === "1");
+  /**
+   * 是否把参考视频（工程里导入的口播视频）垫在动效下面一起导出成 MP4。
+   * 默认不勾：只出透明动效层（保留 alpha，便于叠到剪辑软件里）；勾上才额外合成不透明成片。
+   */
+  const [withRefVideo, setWithRefVideo] = useState(false);
+  /** 当前工程有没有导入参考视频：没有的话这个勾选项置灰 */
+  const hasRefVideo = Boolean(props.document?.previewVideo);
   /** 单独输出音效轨（-音效轨.m4a + 音效清单.txt）：默认关闭，因为音效已经混进成片 */
   const [sfxTrack, setSfxTrack] = useState(() => stored("overlayStudioSfxTrack") === "1");
   const [compat, setCompat] = useState(() => stored("overlayStudioExportCompatibilityMode") === "1");
@@ -286,10 +297,13 @@ export function VideoExport(props: Props) {
         setRunning(false);
         if (job.status === "completed") {
           const link = String(job.url || "");
-          setResult({ ok: true, webm: link || undefined });
+          const refUrl = String(job.refVideoUrl || "");
+          setResult({ ok: true, webm: link || undefined, mp4: refUrl || undefined });
           setAssetState("已保存到资产库");
-          // 服务端导出没有本机目录：出片后直接触发一次浏览器下载，文件落到用户的下载文件夹
-          if (link) downloadToLocal(link, downloadNameOf(props.document?.projectName, link));
+          // 服务端导出没有本机目录：出片后直接触发一次浏览器下载，文件落到用户的下载文件夹。
+          // 勾了「将参考视频一起导出」时优先下带参考视频的 MP4 成片。
+          const primary = refUrl || link;
+          if (primary) downloadToLocal(primary, downloadNameOf(props.document?.projectName, primary));
         } else if (job.status === "cancelled") {
           setResult({ ok: false, cancelled: true, error: "已取消导出" });
         } else {
@@ -397,6 +411,7 @@ export function VideoExport(props: Props) {
             videoScale: props.videoScale,
             posterAt: job.posterAt,
             sfxTrack: job.sfxTrack,
+            withRefVideo: job.withRefVideo === true,
             format: job.outputs.includes("webm") ? "webm" : "mov",
           }),
         });
@@ -473,6 +488,8 @@ export function VideoExport(props: Props) {
         // 成片从第 0 帧开始，卡片时间要减掉导出起点
         posterAt: posterTimeOf(doc, duration, selected?.start ?? 0),
         sfxTrack,
+        // 只有整工程导出才谈得上参考视频：单卡 / 效果库单特效导出不带
+        withRefVideo: withRefVideo && !selected && !props.library && hasRefVideo,
       };
       remember("overlayStudioExportDir", folder.dir);
       setDirectory(folder.dir);
@@ -556,6 +573,24 @@ export function VideoExport(props: Props) {
                 ))}
               </select>
             </label>
+            {!props.library && (
+              <label
+                className={`tb-export-ref${hasRefVideo ? "" : " is-disabled"}`}
+                title={
+                  hasRefVideo
+                    ? "把工程里导入的参考视频垫在动效下面，一起导出成不透明的 MP4（H.264 + 参考视频原声）；不勾选则只导出透明动效层"
+                    : "当前工程还没有导入参考视频（口播视频），无法一起导出"
+                }
+              >
+                <input
+                  type="checkbox"
+                  checked={withRefVideo && hasRefVideo}
+                  disabled={!hasRefVideo || folderBusy}
+                  onChange={(e) => setWithRefVideo(e.target.checked)}
+                />
+                <span>将参考视频一起导出（MP4，H.264 + 原声）</span>
+              </label>
+            )}
 
             {props.library && (
               <label className="tb-export-duration" title={props.title}>
@@ -596,7 +631,9 @@ export function VideoExport(props: Props) {
             )}
             {error && <p role="alert">{error}</p>}
             <button type="submit" className="tb-export-confirm" disabled={folderBusy || running || (!props.library && !props.document?.cards.length)}>
-              {`导出透明 ${!includeMov ? "WebM" : webm ? "WebM + MOV" : "MOV"}`}
+              {`导出透明 ${!includeMov ? "WebM" : webm ? "WebM + MOV" : "MOV"}${
+                withRefVideo && hasRefVideo && !props.library ? " + 参考视频 MP4" : ""
+              }`}
             </button>
             {props.selection && (
               <p className="tb-export-note">
@@ -678,16 +715,28 @@ export function VideoExport(props: Props) {
                 : "导出失败"}
           </b>
           {result.ok ? (
-            <span>{[result.mov, result.webm, result.sfxAudio, result.dir].filter(Boolean).join("\n")}</span>
+            <span>{[result.mp4, result.mov, result.webm, result.sfxAudio, result.dir].filter(Boolean).join("\n")}</span>
           ) : (
             !result.cancelled && <span>{exportFailureMessage(result)}</span>
           )}
-          {result.ok && !result.mov && !result.webm && <span>安装 FFmpeg 后可生成透明 MOV。</span>}
+          {result.ok && result.mp4 && <span>已导出带参考视频的 MP4 成片（H.264 + 原声）。</span>}
+          {result.ok && !result.mov && !result.webm && !result.mp4 && <span>安装 FFmpeg 后可生成透明 MOV。</span>}
           {result.ok && result.webm && !result.mov && (
             <span>已导出透明 WebM（音效已混进成片）。需要剪映 / PR 直接导入时，可在「高级导出选项」开启透明 MOV。</span>
           )}
           {result.ok && props.embed && assetState && <span>{assetState}</span>}
-          {(result.mov || result.webm) && serverExport && (
+          {serverExport && result.mp4 && (
+            <button
+              type="button"
+              onClick={() => {
+                const link = String(result.mp4 || "");
+                downloadToLocal(link, downloadNameOf(props.document?.projectName, link));
+              }}
+            >
+              下载成片 MP4
+            </button>
+          )}
+          {serverExport && (result.webm || result.mov) && (
             <button
               type="button"
               onClick={() => {
@@ -695,10 +744,10 @@ export function VideoExport(props: Props) {
                 downloadToLocal(link, downloadNameOf(props.document?.projectName, link));
               }}
             >
-              下载到本地
+              {result.mp4 ? "下载透明动效层" : "下载到本地"}
             </button>
           )}
-          {(result.mov || result.webm) && !serverExport && (
+          {(result.mov || result.webm || result.mp4) && !serverExport && (
             <button
               onClick={async () => {
                 try {

@@ -2544,6 +2544,18 @@ input[type="range"]::-moz-range-thumb {
 }
 .tb-export-fps select:disabled { color: var(--ink-muted); cursor: not-allowed; }
 .tb-export-fps select option { color: var(--ink); background: var(--bg-elev); }
+/* 导出选项：是否把参考视频一起导出成 MP4 */
+.tb-export-ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 2px;
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+.tb-export-ref input { flex: 0 0 auto; margin: 0; accent-color: var(--accent); }
+.tb-export-ref.is-disabled { color: var(--ink-muted); cursor: not-allowed; }
 .tb-export-confirm {
   width: 100%;
   margin-top: 8px;

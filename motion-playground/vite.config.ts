@@ -344,7 +344,7 @@ function overlayExport(): Plugin {
         }
         const query = new URL(req.url || '/', 'http://localhost').searchParams
         const kind = query.get('kind') === 'poster' ? 'poster' : 'video'
-        const format = query.get('format') === 'mov' ? 'mov' : 'webm'
+        const format = query.get('format') === 'mov' ? 'mov' : query.get('format') === 'mp4' ? 'mp4' : 'webm'
         const file = kind === 'poster' ? lastResult?.poster : lastResult?.[format]
         if (typeof file !== 'string' || !fs.existsSync(file)) {
           res.statusCode = 404
@@ -354,7 +354,13 @@ function overlayExport(): Plugin {
         }
         res.setHeader(
           'Content-Type',
-          kind === 'poster' ? 'image/webp' : format === 'mov' ? 'video/quicktime' : 'video/webm',
+          kind === 'poster'
+            ? 'image/webp'
+            : format === 'mov'
+              ? 'video/quicktime'
+              : format === 'mp4'
+                ? 'video/mp4'
+                : 'video/webm',
         )
         res.setHeader('Content-Length', String(fs.statSync(file).size))
         res.setHeader('Cache-Control', 'no-store')
@@ -483,7 +489,7 @@ function overlayExport(): Plugin {
                 const stem = (job.mode === 'timeline' ? 'timeline' : job.effectId) + '-' + job.runId
                 const final = job.outputDir || path.join(server.config.root, 'exports', 'output')
                 try {
-                  for (const suffix of ['.mov', '.webm', '_poster.webp', '-音效清单.txt', '-音效轨.m4a', '-合成说明.txt'])
+                  for (const suffix of ['.mov', '.webm', '.mp4', '_poster.webp', '-音效清单.txt', '-音效轨.m4a', '-合成说明.txt'])
                     fs.rmSync(path.join(final, stem + suffix), { force: true })
                   fs.rmSync(path.join(server.config.root, 'exports', stem), { force: true, recursive: true })
                 } catch (error) {
