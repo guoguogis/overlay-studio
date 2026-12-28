@@ -102,6 +102,8 @@ interface TopBarProps {
       不变灰的话界面像是没反应,人会再点一次 —— 那一次点击正是后台崩溃的触发点 */
   videoBusy: boolean;
   onVideo: (file: File | null) => void;
+  /** 清除已导入的参考视频(带确认与撤销快照),画布上的视频层同时消失 */
+  onClearVideo: () => void;
   onExport: () => void;
   /* 外壳外观:风格(形状) × 配色(颜色),两根轴各自独立 */
   form: string;
@@ -151,9 +153,20 @@ function usePopover(width: number) {
     place();
     const observer = new ResizeObserver(place);
     if (button.current) observer.observe(button.current.closest(".topbar") ?? button.current);
+    /**
+     * 判断事件是不是发生在某个元素里。
+     * 库模式下整块编辑器在 Shadow DOM 里，document 上的监听拿到的 e.target 会被
+     * 重定向成宿主节点（不是真实落点），所以必须看 composedPath——否则点浮层内部
+     * 也会被当成「点了外面」，浮层刚按下就被关掉，页签这类需要搭 click 的控件就永远点不动。
+     */
+    const hitInside = (e: Event, el: HTMLElement | null) => {
+      if (!el) return false;
+      if (typeof e.composedPath === "function" && e.composedPath().includes(el)) return true;
+      const t = e.target as Node | null;
+      return !!t && el.contains(t);
+    };
     const away = (e: Event) => {
-      const t = e.target as Node;
-      if (!root.current?.contains(t) && !panel.current?.contains(t)) setOpen(false);
+      if (!hitInside(e, root.current) && !hitInside(e, panel.current)) setOpen(false);
     };
     const navigate = (e: KeyboardEvent) => {
       if (e.isComposing) return;
@@ -162,7 +175,7 @@ function usePopover(width: number) {
         button.current?.focus();
         return;
       }
-      if (!panel.current || !panel.current.contains(e.target as Node)) return;
+      if (!panel.current || !hitInside(e, panel.current)) return;
       const menu = panel.current.getAttribute("role") === "menu";
       const keys = menu ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
       const items = Array.from(panel.current.querySelectorAll<HTMLButtonElement>(
@@ -256,6 +269,7 @@ export function TopBar({
   hasVideo,
   videoBusy,
   onVideo,
+  onClearVideo,
   onExport,
   form,
   onForm,
@@ -586,7 +600,7 @@ export function TopBar({
                 </label>
               )}
 
-              {hasVideo && <button className="tb-mini" disabled={videoBusy} onClick={() => onVideo(null)}>清除预览视频</button>}
+              {hasVideo && <button className="tb-mini" disabled={videoBusy} onClick={onClearVideo}>清除预览视频</button>}
               {/* 风格/配色本来摆在顶栏里,两个下拉占掉近 300px —— 控件大一档的
                   Material/终端/粗野一上身,读数区就被挤没了。外观是设一次就不动的
                   东西,收进这里最合适。 */}
@@ -693,6 +707,10 @@ export function TopBar({
                 <button role="menuitem" title="支持 .json 和 .overlaypack 工程包" onClick={() => runImport(() => jsonRef.current?.click())}>导入编排 JSON / 工程包</button>
                 <button role="menuitem" onClick={() => runImport(() => srtRef.current?.click())}>{hasSrt ? "更换字幕 SRT" : "导入字幕 SRT"}</button>
                 <button role="menuitem" disabled={videoBusy} onClick={() => runImport(() => videoRef.current?.click())}>{videoBusy ? "上传中…" : hasVideo ? "更换视频" : "导入视频"}</button>
+                {/* 清除参考视频放在这里:以前它藏在全局设置「仅编辑台」底部,找不着也没提示 */}
+                {hasVideo && (
+                  <button role="menuitem" disabled={videoBusy} onClick={() => runImport(onClearVideo)}>清除参考视频</button>
+                )}
                 <button role="menuitem" onClick={() => runImport(onLoadDemo)}>载入示例编排</button>
               </div>
             </div>,

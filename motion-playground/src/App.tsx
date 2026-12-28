@@ -1008,6 +1008,31 @@ export default function App() {
     if (uploadEpoch === projectEpoch.current) setVideoUrl(URL.createObjectURL(file));
   };
 
+  /**
+   * 清除导入的参考视频(口播视频)。以前只有全局设置「仅编辑台」里一个没写文案的小按钮,
+   * 点了直接清状态:不可撤销、也不管全局口播(overlay.cam)还指着这条视频 —— 预览画布
+   * 已经不显示,导出却还把旧视频垫在动效下面。这里统一走一个入口:确认 + 快照可撤销,
+   * 画布视频层、时长、播放状态和 cam 引用一起清,动效卡与字幕稿保持不动。
+   */
+  const handleClearVideo = () => {
+    if (videoBusy || !videoUrl) return;
+    if (!confirm("清除导入的参考视频?\n\n画布上的视频层会一起清掉(动效卡和字幕稿保留)。\n可以用 ⌘Z 撤销。"))
+      return;
+    pushHistory(true);
+    // 主动清过:自动挂载(cam 为空时自动填主视频)别再把它填回来
+    camClearedRef.current = true;
+    const prevUrl = videoUrl;
+    setVideoUrl((prev) => {
+      if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setVideoDur(0);
+    setPlaying(false);
+    seek(0);
+    // 全局口播就是这条视频时一起清:否则预览没了、运镜卡导出还用旧的
+    setOverlay((o) => (o && o.cam && o.cam === prevUrl ? { ...o, cam: undefined } : o));
+  };
+
   // 效果库当前效果。selectedId 一直来自 EFFECTS,理论上找得到,
   // 但别再用 ! 假装 —— 真找不到就退回第一张,不要往下传 undefined。
   const effect = useMemo(
@@ -1184,6 +1209,7 @@ export default function App() {
         hasVideo={videoUrl !== null}
         videoBusy={videoBusy}
         onVideo={handleVideo}
+        onClearVideo={handleClearVideo}
         onExport={handleExport}
         form={form}
         onForm={pickForm}
