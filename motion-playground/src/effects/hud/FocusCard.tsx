@@ -1,15 +1,21 @@
 import type { EffectDef, EffectProps } from "../types";
+import { useEnter } from "../useAnimation";
 import { FxVideo } from "./MediaImg";
-import { STAGE } from "../../stage";
+import { useStageRatio } from "../../stage";
+import { useStageSize } from "../../stage";
 import { useId } from "react";
-import { fcBez, focusCamBox, focusCamGeomAt, focusCardTimes } from "./camGeom";
+import { fcBez, focusCamBox, focusCamGeom, focusCamGeomAt, focusCardTimes } from "./camGeom";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
+import { useEmph, usePlateBare, BARE_SHADOW } from "../styles/emph";
 import {
   ACCENT_OPTIONS,
   ACCENT_VAR,
   OFFSET_CONTROLS,
   OFFSET_DEFAULTS,
+  offsetVars,
   THEME_OPTIONS,
+  REFLOW_CONTROL,
+  lockFit,
 } from "./accent";
 
 export interface FocusCardParams {
@@ -39,10 +45,14 @@ export interface FocusCardParams {
   camH?: number;
   offsetX?: number;
   offsetY?: number;
+  /** 拖动时跟着位置重新排版;默认关 = 锁住版式 */
+  reflowOnDrag?: boolean;
   /** 眉题(精修版):要点上方的一行小字,留空不显示 */
   eyebrow?: string;
   /** 口播框大小(%,精修版):100 = camW×camH */
   camSize?: number;
+  /** 接下一张运镜:紧接着一张 pip-shrink 时不回满屏,方框直接变成它的竖窗(见 camGeom.withCamChain) */
+  chainNext?: boolean;
 }
 
 /** 导出模式下视频不自动播,由导出脚本逐帧 seek */
@@ -52,8 +62,55 @@ const IS_EXPORT =
 
 /**
  * 人物聚焦卡:全屏纯色底,口播缩进左侧圆角方框,右侧要点胶囊逐条弹入。
- * 成片时口播轨放在动效层之上,按落位框缩放对齐。
+ * 成片时口播轨放在动效层之上,按落位框缩放对齐(同 screen-demo 的用法)。
  */
+function FocusCardClassic({ params, playToken }: EffectProps<FocusCardParams>) {
+  const { bg, side, items, stepMs, camSrc, accent, showRing, camDX, camDY, camW, camH } = params;
+  const entered = useEnter(playToken);
+  const parsed = items.split("|").map((s) => s.trim()).filter(Boolean);
+  // 口播框几何走 camGeom 那一份 —— 预览(Canvas)和导出(这里)必须同源,
+  // 以前两边各写一份,竖版改排版时只改了一处,人像和落位框就对不上了
+  const g = focusCamGeom({ side, camDX, camDY, camW, camH }, useStageRatio());
+
+  return (
+    <div
+      className={`hud fcd ${entered ? "is-in" : ""}`}
+      data-bg={bg}
+      data-side={side ?? "left"}
+      style={{
+        ["--hud-acc" as string]: ACCENT_VAR[accent],
+        ["--fcd-theme-base" as string]: `hsl(0 0% ${12 + Math.min(100, Math.max(0, Number(params.bgLightness) || 0)) * 0.82}%)`,
+        ["--fcd-x" as string]: `${g.x}px`,
+        ["--fcd-y" as string]: `${g.y}px`,
+        ["--fcd-w" as string]: `${g.w}px`,
+        ["--fcd-h" as string]: `${g.h}px`,
+        ...offsetVars(params),
+      }}
+    >
+      <div className="fcd-bg" />
+
+      {/* 口播烤入导出:满屏起步 → 缩进左框,接管无痕(仅导出渲染,预览走 PIP) */}
+      {IS_EXPORT && camSrc && <FxVideo className="fcd-cam" src={camSrc} tStart={Number(params.camDelay) || 0} />}
+
+      {/* 口播落位框:圆角方框,成片时口播画面对齐这里(已烤入则不显示) */}
+      {showRing && !camSrc && <div className="fcd-ring" />}
+
+      <div className="fcd-list">
+        {parsed.map((label, i) => (
+          <div
+            data-fx-role="group" className="fcd-chip"
+            key={i}
+            style={{ transitionDelay: `${520 + i * stepMs}ms` }}
+          >
+            <span data-fx-role="icon" className="fcd-ic">✦</span>
+            <span className="fcd-lb" data-small-text="label">{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ============ 精修版(隔离 Opus 原作移植) ============ */
 
 const fcClamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -62,6 +119,7 @@ const fcSeg = (t: number, a: number, b: number) => (t <= a ? 0 : t >= b ? 1 : (t
 const fcLerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const fcEaseIn = fcBez(0.55, 0, 0.12, 1);
 const fcEaseOut = fcBez(0.2, 0.8, 0.2, 1);
+const PIP_DARK = "linear-gradient(168deg, #1a1a22 0%, #131318 60%, #0e0e13 100%)";
 const fcOutBack = (k: number) => { const s = 1.6; k = k - 1; return k * k * ((s + 1) * k + s) + 1; };
 
 /** 估一行字宽(px):中文/全角按字号 + 字距,英文数字约 0.56 字号 */
@@ -106,16 +164,19 @@ function fcLayout(items: string[], hasEyebrow: boolean, wr: number, avH: number)
   return { f, m, lines, hs, tops, eb, listH, scroll, blockH: scroll ? avH : eb + listH };
 }
 
-function FocusCard({ params, playToken }: EffectProps<FocusCardParams>) {
+function FocusCardPlate({ params, playToken }: EffectProps<FocusCardParams>) {
+  // 无底板:整屏底色是场景本身(盖住被缩走的原片),保留;去掉的是口播框下的深色投影、序号块里垫字的深色底
+  const bare = usePlateBare();
   const p = params as FocusCardParams & { scale?: number; __scale?: number; __start?: number; __end?: number; __t?: number };
-  const V = false;
-  const { w: SW, h: SH } = STAGE;
+  const ratio = useStageRatio();
+  const V = ratio === "v";
+  const { w: SW, h: SH } = useStageSize();
   const uid = useId().replace(/:/g, "");
   const t = useCardElapsed(p, playToken);
   const spd = usePlateSpeed(); // 动画速度:要点卡点(stepMs)和口播缩放/回满屏的几何时刻不动,只加快动作本身
   const D = typeof p.__end === "number" ? Math.max(0, p.__end - (p.__start ?? 0)) : Infinity;
-  const g = focusCamGeomAt(p, t, D);
-  const B = focusCamBox(p);
+  const g = focusCamGeomAt(p, ratio, t, D);
+  const B = focusCamBox(p, ratio);
   const { back0, end } = focusCardTimes(D);
   const acc = ACCENT_VAR[p.accent] ?? ACCENT_VAR.green;
   const side = p.side ?? "left";
@@ -139,17 +200,24 @@ function FocusCard({ params, playToken }: EffectProps<FocusCardParams>) {
     dark: "linear-gradient(115deg, #121513 0%, #0b0d0c 55%, #0e1110 100%)",
     theme: `linear-gradient(168deg, color-mix(in srgb, ${acc} 22%, ${themeBase}) 0%, color-mix(in srgb, ${acc} 14%, ${themeBase}) 60%, color-mix(in srgb, ${acc} 8%, ${themeBase}) 100%)`,
   };
+  // 接下一张 pip-shrink 时暗底用它那一份(hud.css .pips dark),交接那一刻底色不跳
+  const chainedDark = (p as { __chainOut?: boolean }).__chainOut === true && p.bg === "dark";
   const ink = light ? [28, 30, 29] : [242, 244, 241];
-  const dimInk = light ? ([110, 114, 112]) : [200, 206, 202];
-  const markBg = light ? "#fffdf8" : "#0f1311";
+  const dimInk = light ? (bare ? [70, 74, 72] : [110, 114, 112]) : bare ? [226, 230, 227] : [200, 206, 202];
+  const markBg = bare ? "transparent" : light ? "#fffdf8" : "#0f1311";
   const flashInk = light ? "#ffffff" : "#0b0d0c";
 
+  // 要点区:在口播框另一侧(竖版在框下面)。躲框按默认大小/位置算,出画按真实 scale/offset 算
   const sc = Math.max(0.2, (Number(p.scale) || 1) * (Number(p.__scale) || 1));
   const ox = Number(p.offsetX) || 0;
   const oy = Number(p.offsetY) || 0;
-  const L = side === "right" ? 150 : B.x + B.w + 100; const faceW = (side === "right" ? B.x - 70 : SW - 110) - L;
-  const wr = Math.max(240, Math.min(faceW, (SW - 48 - L - ox) / sc));
-  const regTop = 100; const regBot = SH - 100;
+  const L = V ? 80 : side === "right" ? 150 : B.x + B.w + 100;
+  const faceW = V ? SW - 160 : (side === "right" ? B.x - 70 : SW - 110) - L;
+  // 锁住版式(默认):要点区宽按没拖动时算,拖到哪样子都不变,拖到边上整体缩;打开 reflowOnDrag 才按拖动后剩多宽重新排
+  const wr = Math.max(240, Math.min(faceW, (SW - 48 - L - (p.reflowOnDrag ? ox : 0)) / sc));
+  const fitX = lockFit(p.reflowOnDrag, (SW - 48 - L - ox) / sc, (SW - 48 - L) / sc, wr);
+  const regTop = V ? B.y + B.h + 70 : 100;
+  const regBot = V ? SH - 150 : SH - 100;
   const avH = Math.max(200, Math.min(regBot - regTop, (SH - 96) / sc));
   const lay = fcLayout(items, !!eyebrow, wr, avH);
   const { f, m } = lay;
@@ -179,7 +247,7 @@ function FocusCard({ params, playToken }: EffectProps<FocusCardParams>) {
       prev = need;
     });
   }
-  // 竖向导轨:跟着要点一节节长出来;只画在序号块之间,不穿进块里
+  // 竖向导轨:跟着要点一节节长出来;只画在序号块之间,不穿进块里(无底板时块是透明的)
   const railSegs: { top: number; h: number }[] = [];
   for (let j = 1; j < n; j++) {
     const a0 = lay.tops[j - 1] + m + 6 - scroll;
@@ -193,14 +261,14 @@ function FocusCard({ params, playToken }: EffectProps<FocusCardParams>) {
   const comet = `color-mix(in srgb, ${acc} 35%, white)`;
 
   // 点阵只铺在要点那一侧,往口播框方向淡出
-  const fade = side === "right" ? { x1: 0, y1: 0, x2: 1, y2: 0 } : { x1: 1, y1: 0, x2: 0, y2: 0 };
+  const fade = V ? { x1: 0, y1: 1, x2: 0, y2: 0 } : side === "right" ? { x1: 0, y1: 0, x2: 1, y2: 0 } : { x1: 1, y1: 0, x2: 0, y2: 0 };
 
   return (
     <div
       className="hud"
       style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 1, color: `rgb(${ink.join(",")})`, fontFamily: 'var(--hud-font, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif)' }}
     >
-      <div style={{ position: "absolute", inset: 0, background: `radial-gradient(1200px 900px at ${B.x + B.w / 2}px ${B.y + B.h / 2}px, color-mix(in srgb, ${acc} 10%, transparent), transparent 60%), ${BG[p.bg] ?? BG.dark}` }} />
+      <div style={{ position: "absolute", inset: 0, background: `radial-gradient(1200px 900px at ${B.x + B.w / 2}px ${B.y + B.h / 2}px, color-mix(in srgb, ${acc} 10%, transparent), transparent 60%), ${chainedDark ? PIP_DARK : BG[p.bg] ?? BG.dark}` }} />
       <svg width={SW} height={SH} style={{ position: "absolute", left: 0, top: 0, opacity: 0.5 * open }}>
         <defs>
           <pattern id={`fcdots${uid}`} width="32" height="32" patternUnits="userSpaceOnUse">
@@ -227,8 +295,8 @@ function FocusCard({ params, playToken }: EffectProps<FocusCardParams>) {
       <div
         style={{
           position: "absolute", left: L, top: blockTop, width: wr, height: lay.blockH,
-          transformOrigin: "0 50%", transform: ox || oy || sc !== 1 ? `translate(${ox}px, ${oy}px) scale(${sc})` : undefined,
-          filter: undefined,
+          transformOrigin: "0 50%", transform: ox || oy || sc * fitX !== 1 ? `translate(${ox}px, ${oy}px) scale(${sc * fitX})` : undefined,
+          filter: bare ? BARE_SHADOW : undefined,
         }}
       >
         {eyebrow && (
@@ -325,8 +393,10 @@ function FocusCard({ params, playToken }: EffectProps<FocusCardParams>) {
       )}
 
       {/* 口播框投影:z 7 压在画布的口播小窗之上(外投影不画进框内) */}
-      <div style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, borderRadius: g.r, zIndex: 7, pointerEvents: "none", boxShadow: "0 40px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04)" }} />
-      {/* 框线:柔光 / 描边 / 绕框光点(「显示口播落位框」关掉就不画) */}
+      {!bare && (
+        <div style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, borderRadius: g.r, zIndex: 7, pointerEvents: "none", boxShadow: "0 40px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04)" }} />
+      )}
+      {/* 框线:柔光 / 描边 / 绕框光点(「显示口播落位框」关掉就不画,同 pip-shrink) */}
       {p.showRing !== false && <svg viewBox={`0 0 ${SW} ${SH}`} style={{ position: "absolute", left: 0, top: 0, width: SW, height: SH, overflow: "visible", zIndex: 7, pointerEvents: "none" }}>
         <rect {...fr(7)} fill="none" style={{ stroke: acc }} strokeOpacity={0.22} strokeWidth={10} opacity={(draw * frameOut * (0.6 + 0.4 * Math.sin(t * spd * 1.6))).toFixed(3)} />
         <rect {...fr(7)} fill="none" style={{ stroke: acc }} strokeWidth={2.5} pathLength={1000} strokeDasharray="1000 1000" strokeDashoffset={(1000 * (1 - draw)).toFixed(2)} opacity={(frameOut * (0.75 + 0.25 * Math.sin(t * spd * 1.6))).toFixed(3)} />
@@ -336,6 +406,10 @@ function FocusCard({ params, playToken }: EffectProps<FocusCardParams>) {
   );
 }
 
+function FocusCard(props: EffectProps<FocusCardParams>) {
+  const emph = useEmph();
+  return emph === "plate" ? <FocusCardPlate {...props} /> : <FocusCardClassic {...props} />;
+}
 
 export const focusCardDef: EffectDef<FocusCardParams> = {
   id: "focus-card",
@@ -344,8 +418,8 @@ export const focusCardDef: EffectDef<FocusCardParams> = {
   tags: ["取景重构", "逐条落位"],
   selfPosition: true,
   defaults: {
-    theme: "light",
-    bg: "cream",
+    theme: "dark",
+    bg: "dark",
     side: "left",
     items: "本段要点一|本段要点二",
     stepMs: 600,
@@ -358,6 +432,7 @@ export const focusCardDef: EffectDef<FocusCardParams> = {
     camH: 700,
     eyebrow: "这一段 · 重点",
     camSize: 100,
+    chainNext: false,
     ...OFFSET_DEFAULTS,
   },
   controls: [
@@ -373,7 +448,7 @@ export const focusCardDef: EffectDef<FocusCardParams> = {
         { label: "暗色", value: "dark" },
       ],
     },
-    { key: "bgLightness", label: "主题背景深浅(0 深 / 100 浅;浅底请配深字)（背景选主题色时生效）", type: "range", min: 0, max: 100, step: 1 },
+    { key: "bgLightness", label: "主题背景深浅(0 深 / 100 浅;浅底请配深字)", type: "range", min: 0, max: 100, step: 1 },
     {
       key: "side",
       label: "口播缩到哪侧",
@@ -388,6 +463,7 @@ export const focusCardDef: EffectDef<FocusCardParams> = {
     { key: "stepMs", label: "每条间隔(卡点用)", type: "range", min: 200, max: 8000, step: 100, unit: "ms" },
     { key: "accent", label: "强调色", type: "select", options: ACCENT_OPTIONS },
     { key: "showRing", label: "显示口播落位框", type: "toggle" },
+    { key: "chainNext", label: "接下一张画中画缩窗(不回满屏;仅精修版有效)", type: "toggle" },
     { key: "camDX", label: "口播框水平移动", type: "range", min: -1100, max: 1100, step: 10, unit: "px" },
     { key: "camDY", label: "口播框垂直移动", type: "range", min: -400, max: 600, step: 10, unit: "px" },
     { key: "camW", label: "口播框宽", type: "range", min: 300, max: 1200, step: 10, unit: "px" },
@@ -395,6 +471,7 @@ export const focusCardDef: EffectDef<FocusCardParams> = {
     { key: "camSize", label: "口播框大小(精修版生效)", type: "range", min: 60, max: 160, step: 1, unit: "%" },
     { key: "eyebrow", label: "眉题(精修版,留空不显示)", type: "text" },
     ...OFFSET_CONTROLS,
+    REFLOW_CONTROL,
   ],
   Component: FocusCard,
 };

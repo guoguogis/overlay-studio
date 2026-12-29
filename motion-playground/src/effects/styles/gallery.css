@@ -1,0 +1,23 @@
+/* 编辑器默认锁住页面滚动；长对照页需要恢复浏览器滚动。 */
+body:has(.style-gallery) { overflow: auto; }
+.style-gallery { padding: 36px; color: #202624; background: #f5f4ef; min-height: 100vh; font-family: "IBM Plex Sans SC", sans-serif; }
+.style-gallery header { display: flex; flex-wrap: wrap; gap: 18px; align-items: end; margin-bottom: 30px; }
+.style-gallery header > div { width: 100%; }
+.style-gallery small { letter-spacing: .12em; color: #6e756d; }
+.style-gallery h1 { font-size: 34px; margin: 10px 0; }
+.style-gallery p { color: #656b63; }
+.style-gallery label { display: grid; gap: 7px; }
+.style-gallery select,.style-gallery button,.style-gallery input { padding: 10px 14px; border: 1px solid #bfc4b9; border-radius: 5px; background: white; color: #202624; max-width: 650px; }
+.style-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit,480px); gap: 24px; }
+.style-gallery figure { margin: 0; }
+.style-gallery figcaption { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; }
+.style-gallery figcaption span { font-size: 12px; color: #6e756d; }
+.style-gallery-preview { position: relative; width: 480px; overflow: hidden; background: #b9bab7; border: 1px solid #dadbd5; }
+.style-gallery-preview .stage { position: absolute; inset: 0 auto auto 0; transform-origin: top left; border-radius: 0; overflow: hidden; margin: 0; }
+
+/* 动法对照页(?motion-gallery) */
+.motion-gallery-row { margin-bottom: 40px; }
+.motion-gallery-row h2 { display: flex; gap: 14px; align-items: baseline; font-size: 20px; margin: 0 0 4px; }
+.motion-gallery-row h2 a { color: #202624; }
+.motion-gallery-row h2 span { font-size: 13px; font-weight: 400; color: #6e756d; }
+.motion-gallery-preview { background: radial-gradient(120% 90% at 70% 60%, #3b4148 0%, #1c1f24 60%, #121417 100%); }

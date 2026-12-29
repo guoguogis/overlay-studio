@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 把 Claude Code 目录里的 Skill 真源复制到其他 Agent 的项目级发现目录。
+ * 把 Claude Code 目录里的 Skill 真源同步到其他 Agent 的项目级发现目录。
  *
  *   node scripts/sync-agent-skills.mjs [仓库根目录]
  *   node scripts/sync-agent-skills.mjs [仓库根目录] --check
@@ -40,6 +40,18 @@ function walk(dir, rel = "") {
   }
 }
 walk(SOURCE);
+const fileSet = new Set(files);
+
+function listTarget(dir, rel = "", out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (PERSONAL.has(ent.name)) continue;
+    const next = path.join(rel, ent.name);
+    if (ent.isDirectory()) listTarget(path.join(dir, ent.name), next, out);
+    else if (ent.isFile()) out.push(next);
+  }
+  return out;
+}
 
 let failed = false;
 for (const [label, target] of TARGETS) {
@@ -58,6 +70,19 @@ for (const [label, target] of TARGETS) {
     }
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     fs.copyFileSync(src, dst);
+  }
+  // 真源里已经没有的文件,副本里也要删掉 —— 否则挪走/改名的文件会一直留在副本里,
+  // 再被同步脚本当成 Skill 发出去(2026-09-14:律政预设挪进独立包后,三套副本各留了一份旧的)
+  for (const rel of listTarget(target)) {
+    if (fileSet.has(rel)) continue;
+    const dst = path.join(target, rel);
+    if (check) {
+      console.error(`${label} 多余文件(真源里已没有):${path.relative(ROOT, dst)}`);
+      failed = true;
+    } else {
+      fs.unlinkSync(dst);
+      console.log(`  ${label}:删掉真源里已没有的 ${rel}`);
+    }
   }
   if (!check) console.log(`  ${label}:已同步 ${files.length} 个 Skill 文件`);
 }

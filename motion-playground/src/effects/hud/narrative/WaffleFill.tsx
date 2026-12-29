@@ -212,6 +212,9 @@ function WaffleFill({ params, playToken }: EffectProps<WaffleFillParams>) {
 
 export const waffleFillDef: EffectDef<WaffleFillParams> = {
   id: "waffle-fill",
+  vTier: "half",
+  
+  addedAt: "2026-10-23",
   name: "WaffleFill",
   description: "百格华夫 · 10×10 方格从底部蛇形灌满,一道水流按类别依次倒进去,每格弹起落位后在水面轻晃,图例数字跟着灌的进度滚;灌完可聚焦某一类,其余压暗",
   tags: ["堆叠累积", "逐条落位", "滚动计数"],

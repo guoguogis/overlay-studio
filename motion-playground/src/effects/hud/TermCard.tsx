@@ -1,4 +1,7 @@
 import type { EffectDef, EffectProps } from "../types";
+import { useEnter } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare } from "../styles/emph";
+import { useStageRatio } from "../../stage";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
 import {
   ACCENT_OPTIONS,
@@ -7,6 +10,9 @@ import {
   OFFSET_CONTROLS,
   OFFSET_DEFAULTS,
   offsetVars,
+  THEME_OPTIONS,
+  REFLOW_CONTROL,
+  lockFit,
 } from "./accent";
 
 export interface TermCardParams {
@@ -18,9 +24,29 @@ export interface TermCardParams {
   accent: string;
   offsetX?: number;
   offsetY?: number;
+  /** 拖动时跟着位置重新排版;默认关 = 锁住版式 */
+  reflowOnDrag?: boolean;
 }
 
-/* ── 精修版「术语卡」:动作逐拍照搬隔离 Opus 一次性作品 board.html 的 renderAt(t) ──
+function TermCardClassic({ params, playToken }: EffectProps<TermCardParams>) {
+  const { theme, position, en, term, def, accent } = params;
+  void theme;
+  const entered = useEnter(playToken);
+  return (
+    <div
+      className={`hud tc hud-anchor hud-anchor--${position} ${entered ? "is-in" : ""}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params) }}
+    >
+      <div data-fx-role="group" className="tc-card hud-glass">
+        {en && <div className="tc-en" data-small-text="en">{en}</div>}
+        <div data-fx-role="label" className="tc-term">{term}</div>
+        <div data-fx-role="excerpt" className="tc-def">{def}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ── 垫底板版「术语卡」:动作逐拍照搬隔离 Opus 一次性作品 board.html 的 renderAt(t) ──
    深色玻璃底板左向右展开 → 英文小字字距收紧逐字亮起 + 探测波小点 → 术语逐字从模糊中回弹浮出
    → 分隔线画出 → 定义上浮 → 关键词变暖色 + 虚线下划线画出后缓慢流动;最后 0.5s 内容上飘、底板向左收回。
    全部画面是 t 的纯函数;只用行内样式 / SVG 属性,不依赖 hud.css */
@@ -36,7 +62,7 @@ const TP = {
 };
 const T_MONO = '"SF Mono", Menlo, "Helvetica Neue", monospace';
 const T_FACE_X = 700; // 横版人脸左缘约 720,卡不越过这条线(右锚点对称)
-const T_V_MARGIN = 48;
+const T_V_MARGIN = 48; // 竖版左右至少留的边
 const T_SAFE = 0.96; // 字宽是估算的,留一点余量
 
 const tClamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -136,13 +162,13 @@ function tDefChars(def: string): TChar[] {
   return cs.map((c, i) => ({ c, key: hasKey && i > at && i < end }));
 }
 
-/** 卡片(缩放前)最大宽:不越过人脸线。
+/** 卡片(缩放前)最大宽:横版不越过人脸线,竖版不出画。
  *  人脸线只按默认大小、默认位置(scale=1、offsetX=0)算:用户拉大或拖开就是自己挑的,卡按比例真变大、
  *  宽度锁住只平移;只有出画这条按真实 scale / offsetX 算(离画面边 T_V_MARGIN)。 */
-function tMaxWidth(_ratio: string, position: string, scale: number, ox: number) {
-  const SW = 1920;
-  const face = SW - T_FACE_X;
-  return Math.min(tWidthWithin(SW, position, 1, 0, face), tWidthWithin(SW, position, scale, ox, T_V_MARGIN));
+function tMaxWidth(ratio: string, position: string, scale: number, ox: number) {
+  const SW = ratio === "v" ? 1080 : 1920;
+  const face = ratio === "v" ? T_V_MARGIN : SW - T_FACE_X; // 右锚点时卡左缘不过这条线(左锚点对称)
+  return Math.min(tWidthWithin(SW, position, ratio === "v" ? scale : 1, 0, face), tWidthWithin(SW, position, scale, ox, T_V_MARGIN));
 }
 
 /** 卡的远端边不越过离画面边 limit 的那条线时,允许的最大宽 */
@@ -157,17 +183,20 @@ function tWidthWithin(SW: number, position: string, scale: number, ox: number, l
   return (SW - edge + ox - limit) / s;
 }
 
-/** 强调色 → rgb(插值用)。转变橙照参考作品用椅子的暖琥珀黄 */
+/** 强调色 → rgb(插值用)。跟色板走 */
 function tAccentRgb(accent: string): [number, number, number] {
-  const hex = accent === "orange" ? "#F7C04A" : /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : ACCENT_SWATCH[accent] ?? "#F7C04A";
+  const hex = /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : ACCENT_SWATCH[accent] ?? "#F7C04A";
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 const tRgba = (c: [number, number, number], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-function TermCard({ params, playToken }: EffectProps<TermCardParams>) {
+function TermCardPlate({ params, playToken }: EffectProps<TermCardParams>) {
+  const bare = usePlateBare(); // 新动效·无底板:不画深色卡身和角落辉光,靠投影托字
   const { position, en, term, def, accent } = params;
   const t0 = useCardElapsed(params as TermCardParams & { __start?: number; __t?: number }, playToken);
+  const ratio = useStageRatio();
+  const vertical = ratio === "v";
   const extra = params as { scale?: number; __scale?: number; __start?: number; __end?: number };
   // 有 __end 才退场:卡片时长 = __end − __start,最后 0.5s 收走;没有就一直停着
   const DUR = typeof extra.__end === "number" ? Math.max(0, extra.__end - (extra.__start ?? 0)) : Infinity;
@@ -180,7 +209,10 @@ function TermCard({ params, playToken }: EffectProps<TermCardParams>) {
 
   // ── 排版:先定卡宽(安全区),再定各行字号和断行 ──
   const cardScale = (Number(extra.scale) || 1) * (Number(extra.__scale) || 1);
-  const maxW = tMaxWidth("h", position, cardScale, params.offsetX ?? 0) * T_SAFE;
+  // 锁住版式(默认):卡宽按没拖动时算,拖到哪样子都不变;打开 reflowOnDrag 才按拖动后剩多宽重新排
+  const ox = params.offsetX ?? 0;
+  const reflow = !!params.reflowOnDrag;
+  const maxW = tMaxWidth(vertical ? "v" : "h", position, cardScale, reflow ? ox : 0) * T_SAFE;
   const W = Math.round(Math.max(300, Math.min(TP.W, maxW)));
   const avail = W - TP.padL - TP.padR;
   const enCs: TChar[] = Array.from(en ?? "").map((c) => ({ c, key: false }));
@@ -197,10 +229,14 @@ function TermCard({ params, playToken }: EffectProps<TermCardParams>) {
 
   // 竖直方向不出画:卡太高时先整体挪回画内,还放不下再整体缩小(只在内容极长、又放得很大时才会发生)
   const sy = cardScale;
-  const anchorCy = 540 + (params.offsetY ?? 0);
-  const stageH = 1080;
+  const vTop = vertical && ((params as { vTier?: string }).vTier ?? "still") === "half"; // 竖版半让档从顶部挂(top 96),其余锚点竖直居中
+  const anchorCy = vTop ? 96 + (params.offsetY ?? 0) + H / 2 : (vertical ? 960 : 540) + (params.offsetY ?? 0);
+  const stageH = vertical ? 1920 : 1080;
   const room = stageH - 48;
-  const fitZ = H * sy > room ? room / (H * sy) : 1;
+  // 锁住版式时拖到边上不重排,整张卡等比缩小,远端离画面边留 T_V_MARGIN
+  const roomW = tWidthWithin(vertical ? 1080 : 1920, position, cardScale, ox, T_V_MARGIN);
+  const fitX = lockFit(reflow, roomW, tWidthWithin(vertical ? 1080 : 1920, position, cardScale, 0, T_V_MARGIN), W);
+  const fitZ = Math.min(H * sy > room ? room / (H * sy) : 1, fitX);
   const halfH = (H * sy * fitZ) / 2;
   const shiftY = anchorCy - halfH < 24 ? 24 - (anchorCy - halfH) : anchorCy + halfH > stageH - 24 ? stageH - 24 - (anchorCy + halfH) : 0;
 
@@ -250,15 +286,15 @@ function TermCard({ params, playToken }: EffectProps<TermCardParams>) {
       // 右锚点从右边缘缩放(纵向保持中心),拉大往左长、不往右冒出画;换卡居中时交给 hud.css 的中心缩放
       style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params), opacity: 1, transformOrigin: position === "right" && (params as { centerOnStage?: boolean }).centerOnStage !== true ? "right center" : undefined }}
     >
-      <div style={{ width: W, height: H, transformOrigin: "0 50%", transform: shiftY || fitZ < 1 ? `translateY(${(shiftY / sy).toFixed(2)}px) scale(${fitZ.toFixed(4)})` : undefined }}>
+      <div style={{ width: W, height: H, transformOrigin: position === "right" ? "100% 50%" : "0 50%", transform: shiftY || fitZ < 1 ? `translateY(${(shiftY / sy).toFixed(2)}px) scale(${fitZ.toFixed(4)})` : undefined }}>
       <div
         data-fx-role="group"
         style={{
           position: "relative", width: W, height: H, borderRadius: 20,
           fontFamily: 'var(--hud-font, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif)',
-          background: "linear-gradient(135deg, rgba(22,22,28,0.86) 0%, rgba(12,12,16,0.80) 100%)",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.28), inset 0 0 0 1px rgba(255,255,255,0.08)",
-          filter: undefined,
+          background: bare ? undefined : "linear-gradient(135deg, rgba(22,22,28,0.86) 0%, rgba(12,12,16,0.80) 100%)",
+          boxShadow: bare ? undefined : "0 24px 60px rgba(0,0,0,0.28), inset 0 0 0 1px rgba(255,255,255,0.08)",
+          filter: bare ? BARE_SHADOW : undefined,
           clipPath: `inset(0 ${((1 - reveal) * 100).toFixed(3)}% 0 0 round 20px)`,
           transform: `translateX(${((1 - pIn) * -24 + op * -10).toFixed(2)}px)`,
           opacity: Math.min(1, pIn * 1.6) * (1 - o * o),
@@ -266,7 +302,7 @@ function TermCard({ params, playToken }: EffectProps<TermCardParams>) {
       >
         <div
           style={{
-            position: "absolute", inset: 0, borderRadius: 20, pointerEvents: "none", opacity: glowOp,
+            position: "absolute", inset: 0, borderRadius: 20, pointerEvents: "none", opacity: bare ? 0 : glowOp,
             background: `radial-gradient(420px 220px at 0% 0%, ${tRgba(acc, 0.16)}, ${tRgba(acc, 0)} 70%)`,
           }}
         />
@@ -413,10 +449,15 @@ function TermCard({ params, playToken }: EffectProps<TermCardParams>) {
   );
 }
 
+/** 醒目=垫底板时换成 TermCardPlate(逐帧动画版);其余情况原卡原样 */
+function TermCard(props: EffectProps<TermCardParams>) {
+  return useEmph() === "plate" ? <TermCardPlate {...props} /> : <TermCardClassic {...props} />;
+}
 
 
 export const termCardDef: EffectDef<TermCardParams> = {
   id: "term-card",
+  vTier: "half",
   name: "TermCard",
   description: "术语解释卡 · 名词 + 一句人话定义",
   tags: ["玻璃虚化"],
@@ -431,6 +472,7 @@ export const termCardDef: EffectDef<TermCardParams> = {
     ...OFFSET_DEFAULTS,
   },
   controls: [
+    { key: "theme", label: "底色(此卡独立生效)", type: "select", options: THEME_OPTIONS },
     {
       key: "position",
       label: "落位",
@@ -445,6 +487,7 @@ export const termCardDef: EffectDef<TermCardParams> = {
     { key: "def", label: "一句话定义", type: "text" },
     { key: "accent", label: "强调色", type: "select", options: ACCENT_OPTIONS },
     ...OFFSET_CONTROLS,
+    REFLOW_CONTROL,
   ],
   Component: TermCard,
 };

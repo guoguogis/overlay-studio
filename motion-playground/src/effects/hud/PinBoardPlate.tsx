@@ -1,11 +1,13 @@
 import { useId } from "react";
 import type { EffectProps } from "../types";
+import { BARE_SHADOW, usePlateBare } from "../styles/emph";
+import { useStageRatio } from "../../stage";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
-import { ACCENT_SWATCH, ACCENT_VAR, offsetVars } from "./accent";
+import { ACCENT_SWATCH, ACCENT_VAR, lockFit, offsetVars } from "./accent";
 import type { PinBoardParams } from "./PinBoard";
 
 /*
- * 要点钉板 · 精修版。
+ * 要点钉板 · 精修版(醒目开「垫底板 / 新动效·无底板」时走)。
  * 逐拍照搬隔离 Opus 原作 board.html 的 renderAt:短强调线伸出 → 「要点 n / N」计数滑入 → 空心描边大标题从左擦出
  * → 强调色条展开、副题字滑入;每条要点像钉牌一样按重力加速落下(带歪)、落地压扁、绕钉摆两下停住,
  * 钉子从上方按下并漾开一圈涟漪,计数跳一下;最新一块牌带一个 3.2 秒一呼吸的小点,旧牌只降亮度不位移。
@@ -42,9 +44,9 @@ const outBack = (x: number, s = 1.4) => {
 };
 
 function accRgb(accent?: string): RGB {
-  // 转变橙照原作 #FF6B1A;其余预设取色盘,自定义色直接用
+  // 预设取色盘,自定义色直接用
   const a = accent ?? "orange";
-  const hex = a === "orange" ? "#FF6B1A" : /^#[0-9a-fA-F]{6}$/.test(a) ? a : ACCENT_SWATCH[a] ?? "#FF6B1A";
+  const hex = /^#[0-9a-fA-F]{6}$/.test(a) ? a : ACCENT_SWATCH[a] ?? "#FF6B1A";
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
@@ -113,11 +115,11 @@ function fit(text: string, maxW: number, base: number, oneMin: number, min: numb
 const fitW = (f: Fit, ls: number) => Math.max(0, ...f.lines.map((l) => lineW(l, f.fs, ls)));
 
 /** 卡(缩放前)最大宽:躲脸只按 scale=1、offset=0 算;不出画按真实 scale、offset(右锚点从右缘缩放) */
-function maxWidth(right: boolean, s: number, ox: number) {
-  const SW = 1920;
+function maxWidth(vertical: boolean, right: boolean, s: number, ox: number) {
+  const SW = vertical ? 1080 : 1920;
   const within = (sc: number, o: number, limit: number) => (right ? SW - EDGE + o - limit : SW - limit - EDGE - o) / Math.max(0.2, sc);
-  const face = SW - FACE_X;
-  return Math.min(within(1, 0, face), within(s, ox, V_MARGIN));
+  const face = vertical ? V_MARGIN : SW - FACE_X;
+  return Math.min(within(vertical ? s : 1, 0, face), within(s, ox, V_MARGIN));
 }
 
 /* 原作尺寸 */
@@ -128,10 +130,13 @@ const L = {
 };
 
 function PinBoardPlate({ params, playToken }: EffectProps<PinBoardParams>) {
+  const bare = usePlateBare(); // 无底板:去掉黑牌的深色底、内描边和牌下投影,字加 BARE_SHADOW;副题色条、钉子、涟漪是内容,保留
   const { position, title, subtitle, items, stepMs, accent } = params;
   const t0 = useCardElapsed(params, playToken);
-  const spd = usePlateSpeed(); // 卡点秒数不动,只缩放动作时长
-  const extra = params as PinBoardParams & { scale?: number; __scale?: number; __end?: number;  };
+  const spd = usePlateSpeed(); // 动画速度:落钉时刻(卡点)不动,只加快每个动作本身
+  const ratio = useStageRatio();
+  const vertical = ratio === "v";
+  const extra = params as PinBoardParams & { scale?: number; __scale?: number; __end?: number; vTier?: string };
   const DUR = typeof extra.__end === "number" ? Math.max(0, extra.__end - (extra.__start ?? 0)) : Infinity;
   const t = Math.max(0, Math.min(DUR, t0));
   const fin = Number.isFinite(DUR);
@@ -166,14 +171,22 @@ function PinBoardPlate({ params, playToken }: EffectProps<PinBoardParams>) {
   const s = (Number(extra.scale) || 1) * (Number(extra.__scale) || 1);
   const ox = params.offsetX ?? 0;
   const oy = params.offsetY ?? 0;
-  const W = Math.max(280, Math.min(600, maxWidth(right, s, ox) * SAFE));
+  // 横版照原作板宽 600 封顶;竖版画面窄、高度紧,能横排就横排(少换行、省高度)
+  // 锁住版式(默认):板宽、牌间距按没拖动时算,拖到哪样子都不变,拖到边上整体缩;打开 reflowOnDrag 才按拖动后剩多宽/多高重新排
+  const reflow = !!params.reflowOnDrag;
+  const limR = maxWidth(vertical, right, s, ox) * SAFE;
+  const lim0 = maxWidth(vertical, right, s, 0) * SAFE;
+  const W = Math.max(280, Math.min(vertical ? Infinity : 600, reflow ? limR : lim0));
   const titleFit = title?.trim() ? fit(title, W - 8, L.titleFs, L.titleFs, 44, L.titleLS / L.titleFs) : null;
   const subFit = subtitle?.trim() ? fit(subtitle, W - L.subPadL - L.subPadR, L.subFs, 32, 30, L.subLS / L.subFs) : null;
   const plateChrome = L.platePadL + L.numML + numW + L.numMR + L.platePadR;
 
   // ── 竖直方向:放不下先收间距,再收牌高/字号,最后整体缩小 ──
-  const SH = 1080;
-  const maxH = (SH - V_MARGIN - TOP0 - oy) / Math.max(0.2, s);
+  const SH = vertical ? 1920 : 1080;
+  const vHalf = vertical && (extra.vTier ?? "still") === "half";
+  const maxHAt = (y: number) => Math.min(vHalf ? 700 - TOP0 : Infinity, (SH - V_MARGIN - TOP0 - y) / Math.max(0.2, s));
+  const maxHR = maxHAt(oy);
+  const maxH = reflow ? maxHR : maxHAt(0);
   const layout = (tight: number) => {
     const pFs = tight >= 2 ? 30 : L.plateFs;
     const pLH = tight >= 2 ? 38 : 42;
@@ -198,10 +211,10 @@ function PinBoardPlate({ params, playToken }: EffectProps<PinBoardParams>) {
   let lay = layout(0);
   if (lay.H > maxH) lay = layout(1);
   if (lay.H > maxH) lay = layout(2);
-  const fitZ = lay.H > maxH ? maxH / lay.H : 1;
   const titleW = titleFit ? fitW(titleFit, L.titleLS / L.titleFs) : 0;
   const subW = subFit ? fitW(subFit, L.subLS / subFit.fs) + L.subPadL + L.subPadR : 0;
   const boxW = Math.round(Math.min(W, Math.max(200, titleW + 8, subW, ...lay.plates.map((p) => p.w))));
+  const fitZ = Math.min(lay.H > maxH ? maxH / lay.H : 1, lockFit(reflow, limR, lim0, boxW), lockFit(reflow, maxHR, maxH, lay.H));
   const side = right ? { right: 0 } : { left: 0 };
 
   // ── 退场(原作是常驻层,没有退场;有结束时间时最后一小段整块上飘淡出) ──
@@ -368,11 +381,11 @@ function PinBoardPlate({ params, playToken }: EffectProps<PinBoardParams>) {
             const rv = P(d, FALL, 0.6);
             const r = 6 + 40 * outCubic(rv);
             const ringOp = rv > 0 && rv < 1 ? 0.7 * (1 - rv) : 0;
-            // 当前项 vs 已讲过:旧的稍微退后,不位移
+            // 当前项 vs 已讲过:旧的稍微退后,不位移(无底板时压暗得少一点,花画面上也读得清)
             const nd = dropT[i + 1];
             const fade = nd !== undefined ? outCubic(P(nd, FALL, 0.5)) : 0;
-            const txtOp = 1 - (0.32) * fade;
-            const numOp = 1 - (0.45) * fade;
+            const txtOp = 1 - (bare ? 0.12 : 0.32) * fade;
+            const numOp = 1 - (bare ? 0.2 : 0.45) * fade;
             // 当前小圆点:落定后出现,极慢呼吸(待机唯一的动)
             const curIn = outCubic(P(d, FALL + 0.2, 0.4));
             const breathe = 0.75 + 0.25 * Math.cos(D(d) * Math.PI * 2 / 3.2);
@@ -395,9 +408,11 @@ function PinBoardPlate({ params, playToken }: EffectProps<PinBoardParams>) {
                   style={{
                     position: "relative", height: pl.h, display: "flex", alignItems: "center", boxSizing: "border-box",
                     padding: `0 ${L.platePadR}px 0 ${L.platePadL}px`, borderRadius: 6, whiteSpace: "nowrap",
-                    background: plateBg,
-                    boxShadow: `0 ${shY.toFixed(1)}px ${shB.toFixed(1)}px rgba(0,0,0,${(shA * shK).toFixed(3)}), ${plateEdge}`,
-                    filter: undefined,
+                    background: bare ? undefined : plateBg,
+                    boxShadow: bare
+                      ? undefined
+                      : `0 ${shY.toFixed(1)}px ${shB.toFixed(1)}px rgba(0,0,0,${(shA * shK).toFixed(3)}), ${plateEdge}`,
+                    filter: bare ? (light ? "drop-shadow(0 1px 2px rgba(255,255,255,.8)) drop-shadow(0 0 14px rgba(255,255,255,.55))" : BARE_SHADOW) : undefined,
                   }}
                 >
                   <span

@@ -1,12 +1,20 @@
 import type { EffectDef, EffectProps } from "../types";
+import { useEnter, useProgress } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare } from "../styles/emph";
+import { useStageRatio } from "../../stage";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
 import {
   ACCENT_OPTIONS,
   ACCENT_SWATCH,
+  ACCENT_VAR,
   OFFSET_CONTROLS,
   OFFSET_DEFAULTS,
   offsetVars,
+  THEME_OPTIONS,
+  GLASS_CONTROLS,
   GLASS_DEFAULTS,
+  glassClass,
+  glassVars,
 } from "./accent";
 
 export interface RingMetricParams {
@@ -25,8 +33,51 @@ export interface RingMetricParams {
   glassAlpha?: number;
 }
 
+const R = 140;
+const C = 2 * Math.PI * R;
 
-/* ── 精修版:「刻度环占比板」,动法逐拍照搬隔离 Opus 的一次性作品(流浪对话 8%) ──
+function RingMetricBase({ params, playToken }: EffectProps<RingMetricParams>) {
+  const { position, kicker, value, max, decimals, unit, label, accent } = params;
+  const entered = useEnter(playToken);
+  const progress = useProgress(1100, playToken);
+  const ratio = Math.max(0, Math.min(1, value / (max || 1)));
+  const display = (value * progress).toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+  return (
+    <div
+      data-fx-role="group" className={`hud ${glassClass(params.glass)} rm hud-anchor hud-anchor--${position} ${entered ? "is-in" : ""}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params), ...glassVars(params.glassAlpha) }}
+    >
+      {kicker && <div className="rm-kicker hud-fade" data-small-text="kicker">{kicker}</div>}
+      <div className="rm-ring">
+        <svg viewBox="0 0 320 320">
+          <circle data-fx-role="trace" className="rm-track" cx="160" cy="160" r={R} strokeWidth="14" />
+          <circle
+            data-fx-role="trace" className="rm-prog"
+            cx="160"
+            cy="160"
+            r={R}
+            strokeWidth="14"
+            strokeDasharray={C}
+            strokeDashoffset={entered ? C * (1 - ratio) : C}
+          />
+        </svg>
+        <div data-fx-role="reading" className="rm-center">
+          <div className="rm-num">
+            {display}
+            {unit && <span className="rm-unit">{unit}</span>}
+          </div>
+        </div>
+      </div>
+      {label && <div className="rm-label hud-fade" data-small-text="label">{label}</div>}
+    </div>
+  );
+}
+
+/* ── 醒目 · 垫底板:「刻度环占比板」,动法逐拍照搬隔离 Opus 的一次性作品(流浪对话 8%) ──
    深色圆角底板 + 100 格刻度环,前 value/max 格点亮成强调色;数字指数缓动计数,定格后光晕按 2.4s 呼吸,
    灰刻度上一道微光慢扫;分隔线划出 → 说明上浮 → 「· 标签」弹入;最后 0.5s 向外轻移、微缩、淡出。 */
 const RP_W = 540; // 卡宽(参考作品)
@@ -119,8 +170,10 @@ function rpOffsets(src: string, lines: string[]) {
   });
 }
 
-function RingMetricView({ params, t: tRaw }: { params: RingMetricParams; t: number }) {
+function RingMetricPlate({ params, t: tRaw }: { params: RingMetricParams; t: number }) {
+  const bare = usePlateBare(); // 新动效·无底板:只去掉深色底板,刻度环、左缘竖线、短标签照留,灰字调亮
   const { position, kicker, value, max, decimals, unit, label, accent } = params;
+  const vertical = useStageRatio() === "v";
   const end = (params as { __end?: number }).__end;
   const dur = typeof end === "number" ? Math.max(0, end - ((params as { __start?: number }).__start ?? 0)) : Infinity;
   const t = Math.min(Math.max(0, tRaw), dur);
@@ -167,20 +220,21 @@ function RingMetricView({ params, t: tRaw }: { params: RingMetricParams; t: numb
   const sub = max > 0 ? `OF ${max.toLocaleString("en-US", { maximumFractionDigits: 2 })}${unit ?? ""}` : "";
 
   // ── 安全区:人脸线 / 不出画;放不下先整体缩,再整体挪进安全带 ──
-  // 人脸线只按默认大小(scale=1)、默认位置(offsetX=0)算:拉大就真的变大、拖开就锁住大小只平移;
+  // 人脸线、半让线只按默认大小(scale=1)、默认位置(offsetX=0)算:拉大就真的变大、拖开就锁住大小只平移;
   // 只有不出画(离画面边 48)按真实 scale / offsetX 算
   const s = Number((params as { scale?: number }).scale) || 1;
   const ox = params.offsetX ?? 0;
-  const stageW = 1920;
+  const stageW = vertical ? 1080 : 1920;
   const pos = position === "left" || position === "right" ? position : "center";
   // 左锚点从左边缘缩放、右锚点从右边缘缩放(右缘固定在 stageW−120+x,往左长),居中从中心
   const centerX = (w: number, sc: number, x: number) =>
     pos === "left" ? 120 + x + (w * sc) / 2 : pos === "right" ? stageW - 120 + x - (w * sc) / 2 : stageW / 2 + x;
   let k = 1;
   // 横版居中也不许压脸:按默认落点归到左/右安全带(正中归左,照参考作品放左侧)
-  const [lo, hi] = centerX(RP_W, 1, 0) <= 960 ? [48, 700] : [1220, 1872];
+  const [lo, hi] = vertical ? [48, stageW - 48] : centerX(RP_W, 1, 0) <= 960 ? [48, 700] : [1220, 1872];
   k = Math.min(k, (hi - lo) / RP_W, (stageW - 96) / (RP_W * s));
-  k = Math.min(k, ((1080) - 48) / (H * s)); // 竖直方向不出画(上下各留 24)
+  if (vertical && (params as { vTier?: string }).vTier !== "full") k = Math.min(k, 588 / H); // 竖版半让:默认大小时整张落在人像上方
+  k = Math.min(k, ((vertical ? 1920 : 1080) - 48) / (H * s)); // 竖直方向不出画(上下各留 24)
   const Wl = RP_W * k;
   const Hl = H * k;
   // 先按默认大小、默认位置挪进安全带,再按真实大小和位置防出画
@@ -275,14 +329,14 @@ function RingMetricView({ params, t: tRaw }: { params: RingMetricParams; t: numb
           <div
             style={{
               position: "absolute", inset: 0, transformOrigin: "50% 50%",
-              opacity: cardOp.toFixed(4), filter: undefined,
+              opacity: cardOp.toFixed(4), filter: bare ? BARE_SHADOW : undefined,
               transform: `translateX(${cardTx.toFixed(2)}px) scale(${cardSc.toFixed(4)})`,
             }}
           >
             {/* 底板 */}
             <div
               style={{
-                position: "absolute", inset: 0, borderRadius: 30, display: undefined,
+                position: "absolute", inset: 0, borderRadius: 30, display: bare ? "none" : undefined,
                 background: "linear-gradient(160deg, rgba(22,20,24,0.86), rgba(10,10,13,0.80))",
                 boxShadow: "0 30px 80px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.07)",
               }}
@@ -300,7 +354,7 @@ function RingMetricView({ params, t: tRaw }: { params: RingMetricParams; t: numb
                 data-small-text="kicker"
                 style={{
                   position: "absolute", left: 44, top: 40, fontSize: kFit.fs, fontWeight: 600, lineHeight: 1.4,
-                  color: "rgba(255,255,255,0.62)", letterSpacing: `${(0.32 - 0.14 * pe).toFixed(3)}em`, whiteSpace: "nowrap", opacity: pe,
+                  color: bare ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.62)", letterSpacing: `${(0.32 - 0.14 * pe).toFixed(3)}em`, whiteSpace: "nowrap", opacity: pe,
                 }}
               >
                 {kFit.lines.map((ln, li) => {
@@ -356,7 +410,7 @@ function RingMetricView({ params, t: tRaw }: { params: RingMetricParams; t: numb
                 {unit && <small style={{ fontSize: fsNum / 2, fontWeight: 600, marginLeft: 4, color: LITE, letterSpacing: 0 }}>{unit}</small>}
               </div>
               {sub && (
-                <div style={{ position: "absolute", left: 0, right: 0, top: 344, textAlign: "center", fontSize: 18, fontWeight: 500, color: "rgba(255,255,255,0.45)", letterSpacing: "0.12em", opacity: subOp.toFixed(3) }}>
+                <div style={{ position: "absolute", left: 0, right: 0, top: 344, textAlign: "center", fontSize: 18, fontWeight: 500, color: bare ? "rgba(255,255,255,0.88)" : "rgba(255,255,255,0.45)", letterSpacing: "0.12em", opacity: subOp.toFixed(3) }}>
                   {sub}
                 </div>
               )}
@@ -379,7 +433,7 @@ function RingMetricView({ params, t: tRaw }: { params: RingMetricParams; t: numb
                       return (
                         <span key={li} style={{ display: "block" }}>
                           {ln.slice(0, cut)}
-                          {cut < ln.length && <span style={{ color: "rgba(255,255,255,0.5)", fontWeight: 500 }}>{ln.slice(cut)}</span>}
+                          {cut < ln.length && <span style={{ color: bare ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.5)", fontWeight: 500 }}>{ln.slice(cut)}</span>}
                         </span>
                       );
                     })}
@@ -405,13 +459,18 @@ function RingMetricView({ params, t: tRaw }: { params: RingMetricParams; t: numb
   );
 }
 
-function RingMetric({ params, playToken }: EffectProps<RingMetricParams>) {
+/** 外壳:开了「醒目 · 垫底板」走刻度环占比板;否则原卡一点不变(两边各自完整,hooks 数量不随开关变) */
+function RingMetric(props: EffectProps<RingMetricParams>) {
+  return useEmph() === "plate" ? <RingMetricPlateHost {...props} /> : <RingMetricBase {...props} />;
+}
+function RingMetricPlateHost({ params, playToken }: EffectProps<RingMetricParams>) {
   const t = useCardElapsed(params as { __t?: number; __start?: number }, playToken);
-  return <RingMetricView params={params} t={t} />;
+  return <RingMetricPlate params={params} t={t} />;
 }
 
 export const ringMetricDef: EffectDef<RingMetricParams> = {
   id: "ring-metric",
+  vTier: "half",
   name: "RingMetric",
   description: "指标环 · 圆环进度 + 数字滚动",
   tags: ["滚动计数", "生长描画"],
@@ -430,6 +489,7 @@ export const ringMetricDef: EffectDef<RingMetricParams> = {
     ...OFFSET_DEFAULTS,
   },
   controls: [
+    { key: "theme", label: "底色(此卡独立生效)", type: "select", options: THEME_OPTIONS },
     {
       key: "position",
       label: "落位",
@@ -447,6 +507,7 @@ export const ringMetricDef: EffectDef<RingMetricParams> = {
     { key: "unit", label: "单位", type: "text" },
     { key: "label", label: "说明文字", type: "text" },
     { key: "accent", label: "环色", type: "select", options: ACCENT_OPTIONS },
+    ...GLASS_CONTROLS,
     ...OFFSET_CONTROLS,
   ],
   Component: RingMetric,

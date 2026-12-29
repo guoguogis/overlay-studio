@@ -20,6 +20,7 @@ export function FxVideo({
   className,
   tStart,
   clipStart,
+  clipEnd,
   loop,
   rate,
   style,
@@ -29,12 +30,15 @@ export function FxVideo({
   tStart?: number;
   /** 从素材的第几秒开始播(同一条视频切出不同片段时用) */
   clipStart?: number;
+  /** 只使用素材中这个秒数之前的画面；空或 0 表示播到素材结尾 */
+  clipEnd?: number;
   loop?: boolean;
   /** 播放倍速:1.5 / 2 …(长录屏塞进短窗口用);导出侧按倍速换算帧号 */
   rate?: number;
   style?: CSSProperties;
 }) {
   const clip = clipStart && clipStart > 0 ? clipStart : 0;
+  const end = clipEnd && clipEnd > clip ? clipEnd : 0;
   const spd = rate && rate > 0 ? rate : 1;
   if (IS_EXPORT) {
     return (
@@ -44,6 +48,8 @@ export function FxVideo({
         data-fx-src={src}
         /* 片段偏移:把卡片起点往前挪 clip 秒,导出取帧就落在素材的 clip 秒处 */
         data-t-start={(tStart ?? 0) - clip / spd}
+        data-fx-clip={clip}
+        {...(end ? {"data-fx-end":String(end)} : {})}
         {...(spd !== 1 ? { "data-fx-rate": String(spd) } : {})}
         {...(loop ? { "data-fx-loop": "1" } : {})}
         style={style}
@@ -58,6 +64,7 @@ export function FxVideo({
       data-t-start={tStart ?? 0}
       /* 拖播放头后要把卡内录屏拉回正确位置,得知道素材起播秒和倍速(见 App.tsx alignCardVideos) */
       data-fx-clip={clip}
+      {...(end ? {"data-fx-end":String(end)} : {})}
       data-fx-rate={spd}
       {...(loop ? { "data-fx-loop": "1" } : {})}
       src={src}
@@ -75,10 +82,10 @@ export function FxVideo({
       }}
       onCanPlay={(e) => { e.currentTarget.playbackRate = spd; }}
       onTimeUpdate={
-        clip
+        clip || end
           ? (e) => {
               const v = e.currentTarget;
-              if (v.currentTime < clip - 0.05) v.currentTime = clip;
+              if (v.currentTime < clip - 0.05 || (end && v.currentTime >= end)) v.currentTime = clip;
             }
           : undefined
       }
@@ -96,21 +103,26 @@ export function FxVideo({
 
 /**
  * 图/视频通用媒体槽:同一个参数位,填图片路径出图,填视频路径出会动的小窗
- * (证据素材本身要是活的)。
+ * (参考片心得:证据素材本身要是活的)。
  * 视频预览时静音循环;导出时由 __seekVideos 按时间轴对位,data-fx-loop 表示循环短素材。
  */
 export function MediaImg({
   src,
   className,
   tStart,
+  clipStart,
+  clipEnd,
 }: {
   src: string;
   className?: string;
   /** 时间轴导出用:所在卡片的 start(秒),循环素材按 (t-start)%时长 对位 */
   tStart?: number;
+  /** 从素材的第几秒开始播(同一条视频接着上一张卡往下演时用);图片忽略 */
+  clipStart?: number;
+  clipEnd?: number;
 }) {
   if (isVideoSrc(src)) {
-    return <FxVideo src={src} className={className} tStart={tStart} loop />;
+    return <FxVideo src={src} className={className} tStart={tStart} clipStart={clipStart} clipEnd={clipEnd} loop />;
   }
   return <img className={className} src={src} alt="" onError={imgRetry(src)} />;
 }

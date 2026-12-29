@@ -64,7 +64,7 @@ function Typewriter({ params, playToken }: EffectProps<TypewriterParams>) {
   );
 }
 
-export const typewriterDef: EffectDef<TypewriterParams> = {
+export const legacyTypewriterDef: EffectDef<TypewriterParams> = {
   id: "typewriter",
   name: "Typewriter",
   description:

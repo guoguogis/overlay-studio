@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { FxSpeedContext } from "../useAnimation";
+import { usePreviewNow } from "../previewClock";
 
 /**
  * 时间轴时间(秒,绝对时间):
@@ -10,6 +11,7 @@ export function useTimelineTime(params: { __t?: number }, playToken: number): nu
   const injected = typeof params.__t === "number" ? params.__t : null;
   const hasInjected = injected != null;
   const [selfT, setSelfT] = useState(0);
+  const readNow = usePreviewNow();
 
   useEffect(() => {
     if (hasInjected) return;
@@ -17,14 +19,14 @@ export function useTimelineTime(params: { __t?: number }, playToken: number): nu
     // 起点/每帧都读 performance.now():导出的虚拟时间下 rAF 时间戳的钟不可靠
     let t0: number | null = null;
     const tick = () => {
-      const now = performance.now();
+      const now = readNow();
       if (t0 === null) t0 = now;
       setSelfT((now - t0) / 1000);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playToken, hasInjected]);
+  }, [playToken, hasInjected, readNow]);
 
   return injected ?? selfT;
 }

@@ -6,8 +6,6 @@ export function exportBrowserOptions(platform = process.platform, compatibilityM
       // Some Windows Chromium builds expose a blank native headless window.
       // Position it outside the desktop without minimizing or pausing rendering.
       ...(platform === 'win32' ? ['--window-position=-32000,-32000'] : []),
-      // 服务器以 root 跑服务:不加这个 Chrome 直接拒绝启动(zygote_host 报 root without --no-sandbox)
-      ...(platform !== 'win32' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
       // This switches Skia backends, not all GPU acceleration.
       ...(platform === 'win32' && compatibilityMode === true ? ['--disable-skia-graphite'] : []),
       '--force-color-profile=srgb',

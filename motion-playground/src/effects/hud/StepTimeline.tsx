@@ -1,7 +1,10 @@
 import type { CSSProperties } from "react";
 import type { EffectDef, EffectProps } from "../types";
+import { useEnter } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare } from "../styles/emph";
+import { useStageRatio } from "../../stage";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
-import { ACCENT_OPTIONS, ACCENT_SWATCH, ACCENT_VAR, OFFSET_CONTROLS, OFFSET_DEFAULTS, offsetVars } from "./accent";
+import { ACCENT_SWATCH, ACCENT_VAR, OFFSET_CONTROLS, OFFSET_DEFAULTS, offsetVars } from "./accent";
 
 export interface StepTimelineParams {
   theme: "dark" | "light";
@@ -16,7 +19,69 @@ export interface StepTimelineParams {
   offsetY?: number;
 }
 
-/* ══════════ 精修版:逐拍照搬参考作品「章节大纲」 ══════════
+// 章节卡循环:蓝→青→紫 一组和谐冷色(同饱和度档)
+const CYCLE = ["blue", "teal", "violet"] as const;
+const STAGGER = 240; // 逐句出现的节奏(ms)
+
+/** 把 "两套*不一样*的打法" 里的 *...* 渲染成高亮 */
+function renderTitle(title: string) {
+  return title.split(/(\*[^*]+\*)/).map((seg, i) =>
+    seg.startsWith("*") && seg.endsWith("*") ? (
+      <span className="st-key" key={i}>
+        {seg.slice(1, -1)}
+      </span>
+    ) : (
+      <span key={i}>{seg}</span>
+    ),
+  );
+}
+
+function StepTimelineClassic({ params, playToken }: EffectProps<StepTimelineParams>) {
+  const { position, title, accent, steps, revealed } = params;
+  const entered = useEnter(playToken);
+  const labels = steps.split("|").map((s) => s.trim());
+  const dx = position === "right" ? "48px" : "-48px";
+
+  return (
+    <div
+      className={`hud st hud-anchor hud-anchor--${position} ${entered ? "is-in" : ""}`}
+      style={{
+        ["--st-hl" as string]: ACCENT_VAR[accent],
+        ["--st-dx" as string]: dx,
+        ...offsetVars(params),
+      }}
+    >
+      <div className="st-title hud-fade">
+        <span data-fx-role="connector" className="st-bar" />
+        <span>{renderTitle(title)}</span>
+      </div>
+
+      <div className="st-list">
+        {labels.map((label, i) => {
+          const isEmpty = i >= revealed;
+          const delay = `${i * STAGGER}ms`;
+          return (
+            <div
+              className="st-step"
+              key={i}
+              style={{
+                transitionDelay: delay,
+                ["--st-c" as string]: ACCENT_VAR[CYCLE[i % CYCLE.length]],
+              }}
+            >
+              <div data-fx-role="item" className="st-node" style={{ transitionDelay: delay }} />
+              <div className={`st-chip${isEmpty ? " is-empty" : ""}`}>
+                {isEmpty ? "" : label}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════ 精修版(醒目=垫底板/无底板):逐拍照搬参考作品「章节大纲」 ══════════
  * 深色卡从顶部展开 → 眉标滑入 → 标题逐字升起、重点词由糊变清落地 + 暖光一闪 + 下划线扫出
  * → 分隔线 → 时间轴向下长出、章节依次弹入 → 焦点落到当前章(高亮条扫入、节点填色、声呐波纹、标签弹出)
  * → 未讲到的章节压暗;停留时整卡轻浮动、重点词呼吸微光;最后 0.5s 标题与章节上飘淡出、底板收回顶部 */
@@ -26,6 +91,7 @@ const STP_EXIT = 0.5;
 const STP_BASE_W = 500; // 参考作品卡宽;内容短时保持这个样子
 const STP_FACE_W = 1920 - 120 - 1220; // 横版左右锚点:卡宽不越过人脸线(580)
 const STP_MARGIN = 48; // 出画底线:离画面边 48
+const STP_VHALF_H = 700 - 96; // 竖版半让区 y96–700
 const STP_ROW_X = 24; // 章节行左右内缩
 const STP_NAME_X = 112; // 章节名左缘(行内)
 
@@ -117,11 +183,14 @@ function stFit(cs0: string[], maxW: number, oneMax: number, oneMin: number, twoM
   return { fs: min, lines: stGreedy(cs, min, ls, maxW) };
 }
 
-function StepTimeline({ params, playToken }: EffectProps<StepTimelineParams>) {
+function StepTimelinePlate({ params, playToken }: EffectProps<StepTimelineParams>) {
+  const bare = usePlateBare(); // 新动效·无底板:去掉深色卡身(底色/描边/投影)和顶部扫光;高亮条、节点、时间轴、标签药丸照留,灰字调亮
   const { position, title, accent, steps, revealed } = params;
   const t0 = useCardElapsed(params as { __t?: number; __start?: number }, playToken);
-  const spd = usePlateSpeed(); // 卡点秒数不动,只缩放动作时长
-  const extra = params as { scale?: number; __scale?: number; __start?: number; __end?: number;  centerOnStage?: boolean };
+  const spd = usePlateSpeed(); // 动画速度:没有卡点参数,整套动作用「卡内时间 × 速度」走,退场仍对齐真实结束时刻
+  const ratio = useStageRatio();
+  const vertical = ratio === "v";
+  const extra = params as { scale?: number; __scale?: number; __start?: number; __end?: number; vTier?: string; centerOnStage?: boolean };
   // 有 __end 才退场:卡片时长 = __end − __start,最后 0.5s 收走;没有就一直停着
   const DUR = typeof extra.__end === "number" ? Math.max(0, extra.__end - (extra.__start ?? 0)) * spd : Infinity; // 加速后的卡内时间轴上的结束点(对应真实结束时刻)
   const EXIT = DUR - STP_EXIT;
@@ -152,14 +221,15 @@ function StepTimeline({ params, playToken }: EffectProps<StepTimelineParams>) {
   const s = Math.max(0.2, (Number(extra.scale) || 1) * (Number(extra.__scale) || 1));
   const ox = params.offsetX ?? 0;
   const oy = params.offsetY ?? 0;
-  const SW = 1920;
-  const SH = 1080;
+  const SW = vertical ? 1080 : 1920;
+  const SH = vertical ? 1920 : 1080;
   const onStage = extra.centerOnStage === true; // 「换卡居中」交给 hud.css 的中心缩放
   const side = onStage ? "center" : position === "left" ? "left" : "right";
+  const vHalf = vertical && !onStage && (extra.vTier ?? "still") === "half"; // 竖版半让档:卡从 y96 往下挂,只能用到 y700
   // 右锚从右边缘缩放:右缘固定在 SW−120+ox,左缘 = 右缘 − W·s;左锚从左边缘缩放
   const frameW =
     side === "left" ? (SW - 120 - ox - STP_MARGIN) / s : side === "right" ? (SW - 120 + ox - STP_MARGIN) / s : (SW - 2 * STP_MARGIN - 2 * Math.abs(ox)) / s;
-  const faceW = STP_FACE_W;
+  const faceW = vertical ? Infinity : STP_FACE_W;
   const countT = n ? `· 共 ${n} 部分` : "";
   const tagW = tagT ? stLineW(Array.from(tagT), 21, 4) + 10 + stLineW(Array.from(countT), 21, 4) + 80 : 0;
   const pillW = (txt: string) => (txt ? stLineW(Array.from(txt), 19, 2) + 28 : 0);
@@ -194,10 +264,19 @@ function StepTimeline({ params, playToken }: EffectProps<StepTimelineParams>) {
   const trackTop = n ? rowTops[0] + rowHs[0] / 2 : 0;
   const trackH = n > 1 ? rowTops[n - 1] + rowHs[n - 1] / 2 - trackTop : 0;
 
-  const frameH = (SH - 2 * STP_MARGIN - 2 * Math.abs(oy)) / s;
-  const maxH = frameH;
+  // 高度上限:竖版半让区按 scale=1 算(躲脸);不出画按真实 scale / offset
+  const frameH = vHalf ? (SH - 2 * STP_MARGIN) / s : (SH - 2 * STP_MARGIN - 2 * Math.abs(oy)) / s;
+  const maxH = Math.min(vHalf ? STP_VHALF_H : Infinity, frameH);
   const fit = Math.min(1, maxH / H, frameW / W);
-const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigin: "100% 50%" } : {};
+  // 竖版半让档:从上沿往下放大;放大后快出下边时整块上移(scale=1 时恒为 96)
+  const vTopHalf = Math.round(Math.min(96, SH - STP_MARGIN - H * fit * s));
+  const anchorFix: CSSProperties = onStage
+    ? {}
+    : side === "right"
+      ? { transformOrigin: vHalf ? "100% 0" : "100% 50%", ...(vHalf ? { top: vTopHalf } : null) } // 右锚从右边缘缩放:拉大只往左长
+      : vHalf
+        ? { transformOrigin: "0 0", top: vTopHalf }
+        : {};
   const dirX = side === "left" ? -1 : 1; // 章节行从靠边那侧滑入、往那侧退
 
   // ── 动画(照搬 renderAt) ──
@@ -237,9 +316,11 @@ const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigi
   const oStep = n > 1 ? Math.min(0.06, 0.18 / (n - 1)) : 0;
 
   const abs = { position: "absolute" as const };
-  const ink = (a: number) => `rgba(255,255,255,${a})`;
+  const ink = (a: number, b: number) => `rgba(255,255,255,${bare ? b : a})`;
   const nodeFill = (p: number) =>
-    `rgb(${Math.round(stLerp(25, acc[0], p))},${Math.round(stLerp(23, acc[1], p))},${Math.round(stLerp(29, acc[2], p))})`;
+    bare
+      ? stRgba(acc, f3(p)) // 无底板:空心节点不垫深色底
+      : `rgb(${Math.round(stLerp(25, acc[0], p))},${Math.round(stLerp(23, acc[1], p))},${Math.round(stLerp(29, acc[2], p))})`;
   let ci = 0;
   let hi = 0;
 
@@ -259,20 +340,24 @@ const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigi
               visibility: t < DUR ? "visible" : "hidden", transform: `translateY(${f2(fl)}px)`,
             }}
           >
-            <div
+            {!bare && (
+              <div
                 style={{
                   ...abs, inset: 0, borderRadius: 22, transformOrigin: "50% 0", transform: `scaleY(${f4(sy)})`, opacity: f3(plateOp),
                   background: "linear-gradient(160deg, rgba(30,27,34,0.90) 0%, rgba(16,15,20,0.86) 100%)",
                   boxShadow: "0 24px 60px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.08)",
                 }}
               />
-            <div
+            )}
+            {!bare && (
+              <div
                 style={{
                   ...abs, left: f2(glintX), top: 0, width: 150, height: 2, borderRadius: 2, opacity: f3(glintOp),
                   background: `linear-gradient(90deg, ${stRgba(acc, 0)}, ${accHex} 40%, ${stRgba(acc, 0)})`,
                 }}
               />
-            <div style={{ ...abs, inset: 0, filter: undefined }}>
+            )}
+            <div style={{ ...abs, inset: 0, filter: bare ? BARE_SHADOW : undefined }}>
               {tagT && (
                 <div
                   data-fx-role="label"
@@ -281,7 +366,7 @@ const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigi
                     color: accHex, fontWeight: 600, whiteSpace: "nowrap", opacity: f3(ebOp), transform: `translateX(${f2(stLerp(-14, 0, eb))}px)`,
                   }}
                 >
-                  {tagT} <b style={{ color: ink(0.5), fontWeight: 500 }}>{countT}</b>
+                  {tagT} <b style={{ color: ink(0.5, 0.88), fontWeight: 500 }}>{countT}</b>
                 </div>
               )}
               <div
@@ -349,13 +434,13 @@ const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigi
               </div>
               <div
                 style={{
-                  ...abs, left: 40, top: ruleTop, width: W - 80, height: 1, background: ink(0.14), transformOrigin: "0 50%", transform: `scaleX(${f4(rl)})`,
+                  ...abs, left: 40, top: ruleTop, width: W - 80, height: 1, background: ink(0.14, 0.4), transformOrigin: "0 50%", transform: `scaleX(${f4(rl)})`,
                 }}
               />
               {n > 1 && (
                 <div
                   style={{
-                    ...abs, left: STP_ROW_X + 37 - 1, top: trackTop, width: 2, height: trackH, background: ink(0.18),
+                    ...abs, left: STP_ROW_X + 37 - 1, top: trackTop, width: 2, height: trackH, background: ink(0.18, 0.5),
                     transformOrigin: "50% 0", transform: `scaleY(${f4(tr)})`,
                   }}
                 />
@@ -371,10 +456,10 @@ const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigi
                 // 当前章 / 已讲过:节点填色;未讲到:压暗
                 const fillP = isAct || isDone ? activeP : 0;
                 const dimP = active >= 0 && i > active ? activeP : 0;
-                const nameA = isDone ? stLerp(1, 0.78, activeP) : stLerp(1, 0.42, dimP);
+                const nameA = isDone ? stLerp(1, bare ? 0.9 : 0.78, activeP) : stLerp(1, bare ? 0.6 : 0.42, dimP);
                 const numC = isAct || isDone
-                  ? stRgba(acc, f3(stLerp(0.45, isAct ? 1 : 0.75, activeP)))
-                  : ink(f3(stLerp(0.45, 0.28, dimP)));
+                  ? stRgba(acc, f3(stLerp(bare ? 0.85 : 0.45, isAct ? 1 : 0.75, activeP)))
+                  : ink(f3(stLerp(0.45, 0.28, dimP)), f3(stLerp(0.85, 0.6, dimP)));
                 const ph = t > focusAt + 0.3 ? ((t - focusAt - 0.3) / 1.3) % 1 : -1;
                 const tg = stBack(stProg(t, focusAt + 0.3, 0.35));
                 return (
@@ -390,7 +475,7 @@ const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigi
                       <div
                         style={{
                           ...abs, inset: 0, borderRadius: 14, transformOrigin: "0 50%", transform: `scaleX(${f4(activeP)})`, opacity: f3(activeP),
-                          background: `linear-gradient(90deg, ${stRgba(acc, 0.22)}, ${stRgba(acc, 0.04)})`,
+                          background: `linear-gradient(90deg, ${stRgba(acc, bare ? 0.34 : 0.22)}, ${stRgba(acc, bare ? 0.08 : 0.04)})`,
                         }}
                       />
                     )}
@@ -405,7 +490,7 @@ const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigi
                     <div
                       style={{
                         ...abs, left: 26, top: rh / 2 - 11, width: 22, height: 22, borderRadius: "50%", boxSizing: "border-box",
-                        border: `2px solid ${fillP > 0.01 ? stRgba(acc, f3(stLerp(0.45, 1, fillP))) : ink(0.45)}`,
+                        border: `2px solid ${fillP > 0.01 ? stRgba(acc, f3(stLerp(0.45, 1, fillP))) : ink(0.45, 0.85)}`,
                         background: nodeFill(fillP), transform: `scale(${f4(nodePop)})`,
                       }}
                     />
@@ -450,15 +535,20 @@ const anchorFix: CSSProperties = !onStage && side === "right" ? { transformOrigi
   );
 }
 
+/** 醒目=垫底板/无底板时换成 StepTimelinePlate(逐帧动画版);其余情况原卡原样 */
+function StepTimeline(props: EffectProps<StepTimelineParams>) {
+  return useEmph() === "plate" ? <StepTimelinePlate {...props} /> : <StepTimelineClassic {...props} />;
+}
 
 export const stepTimelineDef: EffectDef<StepTimelineParams> = {
   id: "step-timeline",
+  vTier: "half",
   name: "StepTimeline",
   description: "步骤时间线卡 · 章节逐句冒出",
   tags: ["逐条落位"],
   selfPosition: true,
   defaults: {
-    theme: "light",
+    theme: "dark",
     position: "right",
     title: "《本期*章节*大纲》",
     accent: "blue",
@@ -469,6 +559,15 @@ export const stepTimelineDef: EffectDef<StepTimelineParams> = {
     ...OFFSET_DEFAULTS,
   },
   controls: [
+    {
+      key: "theme",
+      label: "底色(此卡独立生效)",
+      type: "select",
+      options: [
+        { label: "🌞 亮底", value: "light" },
+        { label: "🌙 暗底", value: "dark" },
+      ],
+    },
     {
       key: "position",
       label: "落位",
@@ -483,7 +582,12 @@ export const stepTimelineDef: EffectDef<StepTimelineParams> = {
       key: "accent",
       label: "标题强调色",
       type: "select",
-      options: ACCENT_OPTIONS,
+      options: [
+        { label: "亮粉", value: "pink" },
+        { label: "钴蓝", value: "blue" },
+        { label: "宝石青", value: "teal" },
+        { label: "宝石紫", value: "violet" },
+      ],
     },
     { key: "steps", label: "章节(用 | 分隔)", type: "text" },
     { key: "revealed", label: "已讲到第几章", type: "range", min: 0, max: 6, step: 1 },

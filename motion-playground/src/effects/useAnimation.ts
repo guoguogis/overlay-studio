@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { CardElapsedMsContext, usePreviewNow } from "./previewClock";
 
 /** 缓动:先快后慢,克制、无回弹(高级感的关键) */
 export function easeOutExpo(t: number): number {
@@ -13,8 +14,8 @@ export function easeOutExpo(t: number): number {
  * 预览时:该值不存在,回落到 performance.now(),行为与改动前完全一致。
  *
  * 改动前三个计时钩子都直接用 performance.now() 自己计时,而它和虚拟时钟的
- * 对应关系每次运行都不同(差一帧量级)。静止/短进场的卡看不出来,
- * 全程连续运动的卡每帧都错位,两次导出的画面对不上。
+ * 对应关系每次运行都不同(实测差一帧量级)。静止/短进场的卡看不出来,
+ * 全程连续运动的卡(粒子类)每帧都错位,两次导出 PSNR 只有 31dB。
  */
 function clockNow(): number {
   const t = (window as unknown as { __fxExportMs?: number }).__fxExportMs;
@@ -42,7 +43,7 @@ export function useFxSpeed(getEl: () => HTMLElement | null, speed: number) {
     if (!el) return;
     let raf = 0;
     const apply = () => {
-      // __fxClockRate:导出时由 ExportView 量出并写入的"CSS 动画钟校正系数"。
+      // __fxClockRate:导出时由 ExportView 实测写入的"CSS 动画钟校正系数"。
       // 无头浏览器虚拟时间下 CSS 动画钟比虚拟时钟快好几倍(滚动/过渡瞬间播完),
       // 乘上它把所有 CSS 动画拉回和时间轴一致;预览时为空 = 1,不影响。
       const eff =
@@ -60,18 +61,19 @@ export function useFxSpeed(getEl: () => HTMLElement | null, speed: number) {
 
 
 /**
- * 导出模式下的经过时间(毫秒)。预览返回 null。
+ * 编辑台按播放头、导出按帧号取卡内经过时间(毫秒)。效果库交给自己的预览时钟。
  *
  * 关键:这个值在**渲染期**直接从时钟算出,不经过 rAF 回调 + setState。
  * 只换时间源是不够的 —— 导出每帧的顺序是「下发时间 → 推进虚拟时钟 → 截图」,
  * 而 rAF→setState→React 重渲染这条链在那一小段里有时跑得完、有时跑不完,
- * 跑不完就截到上一帧的画面。只换时间源后仍有不少卡两次导出不一致,
+ * 跑不完就截到上一帧的画面。实测只换时间源后仍有近半数卡两次导出不一致,
  * 且不同的帧散乱分布 —— 正是竞态的特征。渲染期直接读就没有这个窗口。
  *
  * 起点在 playToken 变化时重置(渲染期比对,不用 effect —— effect 跑在首次渲染之后,
  * 会让重播的第一帧用上旧起点)。
  */
-function useExportMs(playToken: number, speed: number): number | null {
+function useFrameMs(playToken: number, speed: number): number | null {
+  const timelineMs = useContext(CardElapsedMsContext);
   const startRef = useRef<number | null>(null);
   const tokenRef = useRef(playToken);
   if (tokenRef.current !== playToken) {
@@ -81,7 +83,7 @@ function useExportMs(playToken: number, speed: number): number | null {
   const ex = (window as unknown as { __fxExportMs?: number }).__fxExportMs;
   if (typeof ex !== "number") {
     startRef.current = null;
-    return null;
+    return timelineMs === null ? null : timelineMs * speed;
   }
   if (startRef.current === null) startRef.current = ex;
   return (ex - startRef.current) * (speed > 0 ? speed : 1);
@@ -99,13 +101,17 @@ export function useCountUp(
   const [value, setValue] = useState(0);
   const rafRef = useRef<number | undefined>(undefined);
   const speedRef = useSpeedRef();
+  const readNow = usePreviewNow(clockNow);
+  const frameMs = useFrameMs(playToken, speedRef.current);
+  const hasFrame = frameMs !== null;
 
   useEffect(() => {
+    if (hasFrame) return;
     // 起点用第一帧的 rAF 时间戳(不用 performance.now()):
     // 导出的无头浏览器虚拟时间下两个钟会不同步,起点记早了动画就"一上来全播完"
     let start: number | null = null;
     const tick = () => {
-      const now = clockNow();
+      const now = readNow();
       if (start === null) start = now;
       const t = Math.min(1, ((now - start) * speedRef.current) / durationMs);
       setValue(target * easeOutExpo(t));
@@ -116,10 +122,9 @@ export function useCountUp(
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [target, durationMs, playToken]);
+  }, [target, durationMs, playToken, readNow, hasFrame]);
 
-  const exMs = useExportMs(playToken, speedRef.current);
-  if (exMs !== null) return target * easeOutExpo(Math.min(1, exMs / durationMs));
+  if (frameMs !== null) return target * easeOutExpo(Math.min(1, frameMs / durationMs));
   return value;
 }
 
@@ -131,10 +136,14 @@ export function useElapsed(playToken: number, runMs = 14000): number {
   const [ms, setMs] = useState(0);
   const rafRef = useRef<number | undefined>(undefined);
   const speedRef = useSpeedRef();
+  const readNow = usePreviewNow(clockNow);
+  const frameMs = useFrameMs(playToken, speedRef.current);
+  const hasFrame = frameMs !== null;
   useEffect(() => {
+    if (hasFrame) return;
     let start: number | null = null; // 起点/每帧都读 performance.now()(见 useCountUp 注释)
     const tick = () => {
-      const now = clockNow();
+      const now = readNow();
       if (start === null) start = now;
       const e = (now - start) * speedRef.current;
       setMs(e);
@@ -145,9 +154,8 @@ export function useElapsed(playToken: number, runMs = 14000): number {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [playToken, runMs]);
-  const exMs = useExportMs(playToken, speedRef.current);
-  if (exMs !== null) return Math.min(runMs, exMs);
+  }, [playToken, runMs, readNow, hasFrame]);
+  if (frameMs !== null) return Math.min(runMs, frameMs);
   return ms;
 }
 
@@ -159,10 +167,14 @@ export function useProgress(durationMs: number, playToken: number): number {
   const [p, setP] = useState(0);
   const rafRef = useRef<number | undefined>(undefined);
   const speedRef = useSpeedRef();
+  const readNow = usePreviewNow(clockNow);
+  const frameMs = useFrameMs(playToken, speedRef.current);
+  const hasFrame = frameMs !== null;
   useEffect(() => {
+    if (hasFrame) return;
     let start: number | null = null; // 起点/每帧都读 performance.now()(见 useCountUp 注释)
     const tick = () => {
-      const now = clockNow();
+      const now = readNow();
       if (start === null) start = now;
       const t = Math.min(1, ((now - start) * speedRef.current) / durationMs);
       setP(easeOutExpo(t));
@@ -173,9 +185,8 @@ export function useProgress(durationMs: number, playToken: number): number {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [durationMs, playToken]);
-  const exMs = useExportMs(playToken, speedRef.current);
-  if (exMs !== null) return easeOutExpo(Math.min(1, exMs / durationMs));
+  }, [durationMs, playToken, readNow, hasFrame]);
+  if (frameMs !== null) return easeOutExpo(Math.min(1, frameMs / durationMs));
   return p;
 }
 
@@ -190,7 +201,7 @@ export function useEnter(playToken: number): boolean {
     // 两层 rAF 都要记下来取消。以前只取消外层:连着重放时(playToken 快速连变)
     // 上一轮的内层回调已经排上了队,cleanup 拦不住它,于是它在新一轮刚 setEntered(false)
     // 之后立刻又置回 true —— 那张卡的进场动画整个被吃掉,直接显示成已进场的样子。
-    // 绝大多数卡走这个钩子,连按空格重放最容易撞上。
+    // 绝大多数卡走这个钩子，连续重放时最容易撞上。
     let inner = 0;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => setEntered(true));

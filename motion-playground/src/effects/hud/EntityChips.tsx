@@ -1,4 +1,7 @@
 import type { EffectDef, EffectProps } from "../types";
+import { useEnter } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare } from "../styles/emph";
+import { useStageRatio } from "../../stage";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
 import {
   ACCENT_OPTIONS,
@@ -7,6 +10,8 @@ import {
   OFFSET_DEFAULTS,
   offsetVars,
   THEME_OPTIONS,
+  REFLOW_CONTROL,
+  lockFit,
 } from "./accent";
 
 export interface EntityChipsParams {
@@ -23,6 +28,8 @@ export interface EntityChipsParams {
   accent: string;
   offsetX?: number;
   offsetY?: number;
+  /** 拖动时跟着位置重新排版;默认关 = 锁住版式 */
+  reflowOnDrag?: boolean;
 }
 
 interface Chip {
@@ -48,7 +55,41 @@ function parseChips(raw: string): Chip[] {
  * 一排名牌依次滑入并常驻——白牌(机构)+ 黑牌(人物·头衔)+ 侧注(代码/身份),
  * 之后整段讨论期间一直钉在画面上,观众随时知道"现在在说谁"。
  */
-/* ───────────── 精修版:两版对照名牌(逐拍照搬隔离 Opus 原作 renderAt) ─────────────
+function EntityChipsClassic({ params, playToken }: EffectProps<EntityChipsParams>) {
+  const { position, chips, note, stepMs, accent } = params;
+  const entered = useEnter(playToken);
+  const list = parseChips(chips);
+  const [noteA = "", noteB = ""] = (note ?? "").split("|").map((s) => s.trim());
+  const step = stepMs ?? 500;
+
+  return (
+    <div
+      className={`hud etc hud-anchor hud-anchor--${position} ${entered ? "is-in" : ""}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params) }}
+    >
+      <div className="etc-row">
+        {list.map((c, i) => (
+          <div
+            data-fx-role="item" className={`etc-chip etc-chip--${c.style === "dark" ? "dark" : "light"}`}
+            style={{ transitionDelay: `${i * step}ms` }}
+            key={i}
+          >
+            <div data-fx-role="label" className="etc-name">{c.name}</div>
+            {c.sub && <div data-fx-role="label" className="etc-sub">{c.sub}</div>}
+          </div>
+        ))}
+        {(noteA || noteB) && (
+          <div className="etc-note" style={{ transitionDelay: `${list.length * step}ms` }}>
+            {noteA && <div className="etc-note-a" data-small-text="noteA">{noteA}</div>}
+            {noteB && <div className="etc-note-b" data-small-text="noteB">{noteB}</div>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── 醒目 · 垫底板:两版对照名牌(逐拍照搬隔离 Opus 原作 renderAt) ─────────────
  * 牌面分两种性格:
  *   dark  → 「机器方」深石墨底 + 冷蓝 + 等宽字 + 细网格:线性擦出、身份行逐字打出、方块光标闪、周期扫描光
  *   light → 「主角方」暖象牙底 + 点缀色 + 粗体 + 手写下划线:弹簧落位(带倾斜)、呼吸圆点
@@ -126,28 +167,30 @@ function eFit(s: string, maxW: number, base: number, oneLineMin: number, min: nu
 }
 
 /**
- * 整块最大宽度(安全区):左锚右边缘 ≤ x700、右锚左边缘 ≥ x1220。
+ * 整块最大宽度(安全区):横版左锚右边缘 ≤ x700、右锚左边缘 ≥ x1220;竖版(1080 宽)左右各留 48 不出画。
  * 按锚点的缩放原点把 scale/offsetX 一起算进去(全局 fxScale 卡里拿不到,只算这张卡自己的 scale)。
  * 横版人脸线只按默认位置(offsetX=0)、默认大小(scale=1)算:手动拖开整块宽度锁住,不再越拖越窄;拖开后只防出画(离边 48)。
  */
-function eMaxWidth(position: string, _ratio: string, ox: number, s: number) {
-  const stageW = 1920;
+function eMaxWidth(position: string, ratio: string, ox: number, s: number) {
+  const vert = ratio === "v";
+  const stageW = vert ? 1080 : 1920;
   if (position === "left") {
     const frame = (stageW - 48 - 120 - ox) / s; // 左锚 left:120,缩放原点在左
-    return Math.min(700 - 120, frame);
+    return vert ? frame : Math.min(700 - 120, frame); // 人脸线按默认大小(scale=1)算:拉大就真的变大,只防出画
   }
   if (position === "right") {
     const frame = (stageW - 120 + ox - 48) / s; // 右锚 right:120,新动效从右边缘缩放:右缘固定,左缘 = 右缘 − W·s 不出画
-    return Math.min(stageW - 120 - 1220, frame);
+    return vert ? frame : Math.min(stageW - 120 - 1220, frame); // 人脸线按 scale=1 算
   }
   return (stageW - 96 - 2 * Math.abs(ox)) / s; // 居中:不出画、左右各留 48
 }
 
-function EntityChips({ params, playToken }: EffectProps<EntityChipsParams>) {
+function EntityChipsPlate({ params, playToken }: EffectProps<EntityChipsParams>) {
+  const bare = usePlateBare(); // 新动效·无底板:两块名牌是内容保留(深/浅对照就是信息),只去掉侧注每行的深色小底
   const { position, chips, note, stepMs, accent } = params;
   const tm = params as { __t?: number; __start?: number; __end?: number };
   const tRaw = useCardElapsed(tm, playToken);
-    const ratio = "h";
+  const ratio = useStageRatio();
   // 有 __end 才退场:卡片时长 = __end − __start,最后 0.5s 收走;没有就一直停着
   const dur = typeof tm.__end === "number" ? Math.max(0, tm.__end - (tm.__start ?? 0)) : Infinity;
   const spd = usePlateSpeed(); // 动画速度:卡点(stepMs 排程)秒数不动,每个动作本身按它加快
@@ -162,12 +205,14 @@ function EntityChips({ params, playToken }: EffectProps<EntityChipsParams>) {
   const notes = (note ?? "").split("|").map((s) => s.trim()).filter(Boolean).slice(0, 2);
   const step = (stepMs ?? 500) / 1000;
   const dir = position === "right" ? -1 : 1; // 右锚整块镜像:VS 在左、侧注靠右、向右收走
-  // 参考作品的珊瑚橙:点缀色选 orange 时用原作的色(主题里的 orange 偏琥珀,压在象牙底上不够跳)
-  const accB = accent === "orange" ? "#FF6A3D" : ACCENT_VAR[accent];
-  const accBText = accent === "orange" ? "#E8572B" : ACCENT_VAR[accent];
+  // 点缀色跟色板走
+  const accB = ACCENT_VAR[accent];
+  const accBText = ACCENT_VAR[accent];
 
   const cardScale = Number((params as { scale?: number }).scale) || 1;
-  const maxW = eMaxWidth(position, ratio, params.offsetX ?? 0, cardScale);
+  // 锁住版式(默认):名牌宽和侧注断行按没拖动时算,拖到哪样子都不变;打开 reflowOnDrag 才按拖动后剩多宽重新排
+  const fitMaxW = eMaxWidth(position, ratio, params.offsetX ?? 0, cardScale);
+  const maxW = params.reflowOnDrag ? fitMaxW : eMaxWidth(position, ratio, 0, cardScale);
   const isA = (c: Chip) => c.style === "dark"; // 「机器方」深底版
   const vsText = (params.vsText ?? "VS").trim();
   const hasVs = !!vsText && list.some((c, i) => i < n - 1 && isA(c) !== isA(list[i + 1]));
@@ -207,9 +252,11 @@ function EntityChips({ params, playToken }: EffectProps<EntityChipsParams>) {
   const totalH = noteRows.length ? noteTop + noteTops[noteRows.length - 1] + noteRows[noteRows.length - 1].h : platesBottom;
   const TW = Math.max(PW + over, 32 + noteBlockW);
   const plateX = dir > 0 ? 0 : TW - PW; // 名牌左边
+  // 锁住版式时拖到边上不重排,整块等比缩小
+  const fitX = lockFit(params.reflowOnDrag, fitMaxW, eMaxWidth(position, ratio, 0, cardScale), TW);
   // 横版锚点是竖向居中(top 50% + offsetY):名牌多、字长时整块变高,上下各留 24px 不出画,出了就往回推
   let pushY = 0;
-  {
+  if (ratio !== "v") {
     const half = (totalH * cardScale) / 2;
     const cy = 540 + (params.offsetY ?? 0);
     if (cy - half < 24) pushY = (24 - (cy - half)) / cardScale;
@@ -226,9 +273,11 @@ function EntityChips({ params, playToken }: EffectProps<EntityChipsParams>) {
     <div
       className={`hud hud-anchor hud-anchor--${position} is-in`}
       // opacity:1 盖掉编辑台通用的末尾淡出([data-outro] .hud),退场完全由下面照搬的倒序收走负责
-      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params), opacity: 1, ...(position === "right" && (params as { centerOnStage?: boolean }).centerOnStage !== true ? { transformOrigin: "100% 50%" } : null) }}
+      // 竖版(底部锚点以外)从上沿缩放:拉大只往下长,不顶出画面上沿;右锚点横向从右边缘缩放(「换卡居中」时不覆盖);scale=1 时缩放原点不影响画面
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params), opacity: 1, ...(position === "right" && (params as { centerOnStage?: boolean }).centerOnStage !== true ? { transformOrigin: ratio === "v" ? "100% 0" : "100% 50%" } : ratio === "v" && !String(position).includes("bottom") ? { transformOrigin: `${String(position).includes("left") ? "0" : "50%"} 0` } : null) }}
     >
-      <div style={{ position: "relative", width: TW, height: totalH, fontFamily: E_SANS, transform: pushY ? `translateY(${pushY.toFixed(1)}px)` : undefined }}>
+      <div style={{ position: "relative", width: TW * fitX, height: totalH * fitX }}>
+      <div style={{ position: "relative", width: TW, height: totalH, fontFamily: E_SANS, transformOrigin: "0 0", transform: pushY || fitX < 1 ? `translateY(${pushY.toFixed(1)}px) scale(${fitX.toFixed(4)})` : undefined }}>
         {list.map((c, i) => {
           const r = rows[i];
           const s = startOf(i);
@@ -440,7 +489,7 @@ function EntityChips({ params, playToken }: EffectProps<EntityChipsParams>) {
                     style={{
                       position: "absolute", top: noteTop + noteTops[i],
                       ...(dir > 0 ? { left: 32 } : { right: 32 }),
-                      padding: "8px 16px 9px", borderRadius: 8, background: "rgba(18,21,28,0.78)", filter: undefined,
+                      padding: "8px 16px 9px", borderRadius: 8, background: bare ? undefined : "rgba(18,21,28,0.78)", filter: bare ? BARE_SHADOW : undefined,
                       color: "#F1F3F7", fontSize: r.fs, fontWeight: 500, lineHeight: `${r.lh}px`, whiteSpace: "nowrap",
                       textAlign: dir > 0 ? "left" : "right",
                       opacity: k * (1 - nOut),
@@ -455,10 +504,16 @@ function EntityChips({ params, playToken }: EffectProps<EntityChipsParams>) {
           );
         })()}
       </div>
+      </div>
     </div>
   );
 }
 
+// 醒目 · 垫底板:整张换成「两版对照名牌」,动法逐拍照搬隔离 Opus 的一次性作品(见 EntityChipsPlate)。
+// 外壳二选一渲染,关着垫底板时原版 DOM 一点不变
+function EntityChips(props: EffectProps<EntityChipsParams>) {
+  return useEmph() === "plate" ? <EntityChipsPlate {...props} /> : <EntityChipsClassic {...props} />;
+}
 
 export const entityChipsDef: EffectDef<EntityChipsParams> = {
   id: "entity-chips",
@@ -499,6 +554,7 @@ export const entityChipsDef: EffectDef<EntityChipsParams> = {
     { key: "vsText", label: "两块之间的圆徽章字(精修版,留空不显示)", type: "text" },
     { key: "accent", label: "点缀色(黑牌身份行)", type: "select", options: ACCENT_OPTIONS },
     ...OFFSET_CONTROLS,
+    REFLOW_CONTROL,
   ],
   Component: EntityChips,
 };

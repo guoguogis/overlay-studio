@@ -1,6 +1,12 @@
 import type { EffectDef, EffectProps } from "../types";
+import { useElapsed } from "../useAnimation";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
-import { ACCENT_SWATCH, OFFSET_CONTROLS, OFFSET_DEFAULTS, offsetVars } from "./accent";
+import { timedTerminalLines } from "./terminalLineTiming";
+import { CodeDraw } from "./CodeDraw";
+import { Terminal3DPlate } from "./Terminal3DPlate";
+import { useEmph, usePlateBare, BARE_SHADOW, EMPH_CONTROL } from "../styles/emph";
+import { ACCENT_SWATCH, OFFSET_CONTROLS, OFFSET_DEFAULTS, offsetVars, THEME_OPTIONS } from "./accent";
+import { useStageRatio } from "../../stage";
 import type { CSSProperties } from "react";
 
 export interface Terminal3DParams {
@@ -10,13 +16,122 @@ export interface Terminal3DParams {
   lines: string; // 用 | 分隔各行
   cps: number; // 每秒打字字符数
   lineTimes?: string; // Optional per-line start seconds, relative to card start; blank = legacy.
+  mode?: "terminal" | "code-draw";
+  drawAt?: number;
+  drawMs?: number;
+  toolImg1?: string;
+  toolImg2?: string;
+  /** 代码画画·新动效:笔尖画出来的图(图片地址);空 = 默认的太阳和山 */
+  drawImg?: string;
   accent?: string;
   offsetX?: number;
   offsetY?: number;
 }
 
+type Cls = "prompt" | "flag" | "str" | "cmt" | "ok" | "bad" | "ink";
+interface Ch { c: string; cls: Cls }
 
-// ================= 终端打字 · 精修版 =================
+/** 一行拆成带语法色的字符序列 */
+function tokenizeLine(line: string): Ch[] {
+  const out: Ch[] = [];
+  const parts = line.split(/(\s+)/);
+  let comment = false;
+  for (const p of parts) {
+    if (p === "") continue;
+    let cls: Cls = "ink";
+    if (p.trim() === "") cls = "ink";
+    else if (comment) cls = "cmt";
+    else if (p.startsWith("#")) { comment = true; cls = "cmt"; }
+    else if (p === "$" || p === "❯" || p === ">") cls = "prompt";
+    else if (/^-{1,2}[\w-]+$/.test(p)) cls = "flag";
+    else if (/^["'].*["']$/.test(p)) cls = "str";
+    else if (p.startsWith("✓")) cls = "ok";
+    else if (p.startsWith("✗") || p.startsWith("✕")) cls = "bad";
+    for (const c of p) out.push({ c, cls });
+  }
+  return out;
+}
+
+function Terminal3D({ params, playToken }: EffectProps<Terminal3DParams>) {
+  const emph = useEmph();
+  // 垫底板只接管「代码画画」(照参考作品逐拍移植);「终端打字」模式仍走原卡
+  if (emph === "plate" && params.mode === "code-draw") {
+    // 原 code-draw 卡不读 lines;lines 空着或还是终端模式的出厂示例时,用原卡那几行 SVG 代码
+    const useDefaultCode = !params.lines?.trim() || params.lines === terminal3DDef.defaults.lines;
+    return <Terminal3DPlate params={params} playToken={playToken} useDefaultCode={useDefaultCode} />;
+  }
+  // 终端打字(mode 为空/terminal)的新动效:照隔离 Opus 的「终端逐行执行」逐拍移植
+  if (emph === "plate" && params.mode !== "code-draw") return <Terminal3DTypePlate params={params} playToken={playToken} />;
+  return params.mode === 'code-draw' ? <CodeDraw params={params} playToken={playToken}/> : <TerminalText params={params} playToken={playToken}/>;
+}
+
+function TerminalText({ params, playToken }: EffectProps<Terminal3DParams>) {
+  const { position, file, lines, cps } = params;
+  const elapsed = useElapsed(playToken, 30000);
+  const timelineElapsed = useCardElapsed(params as Terminal3DParams & { __t?: number; __start?: number }, playToken);
+
+  const raw = lines.split("|");
+  const chars: Ch[] = [];
+  raw.forEach((line, i) => {
+    tokenizeLine(line).forEach((ch) => chars.push(ch));
+    if (i < raw.length - 1) chars.push({ c: "\n", cls: "ink" });
+  });
+
+  const revealed = Math.min(chars.length, Math.floor((elapsed / 1000) * cps));
+  const typing = revealed < chars.length;
+  const visible = chars.slice(0, revealed);
+
+  // 按换行分组,再把连续同色合并成 span
+  let renderLines: Ch[][] = [[]];
+  for (const ch of visible) {
+    if (ch.c === "\n") renderLines.push([]);
+    else renderLines[renderLines.length - 1].push(ch);
+  }
+  const timed = timedTerminalLines(raw, params.lineTimes, timelineElapsed, cps);
+  if (timed !== null) renderLines = timed.map(tokenizeLine);
+
+  return (
+    <div
+      className={`hud t3 hud-anchor hud-anchor--${position} is-in`}
+      data-terminal-timed={timed !== null ? 'true' : undefined}
+      style={offsetVars(params)}
+    >
+      <div data-fx-role="frame" className="t3-card">
+        <div className="t3-bar">
+          <span className="t3-dot r" />
+          <span className="t3-dot y" />
+          <span className="t3-dot g" />
+          <span data-fx-role="label" className="t3-file">{file}</span>
+        </div>
+        <div className="t3-body">
+          <div className="t3-scroll">
+          {renderLines.map((ln, li) => {
+            const spans: { text: string; cls: Cls }[] = [];
+            for (const ch of ln) {
+              const last = spans[spans.length - 1];
+              if (last && last.cls === ch.cls) last.text += ch.c;
+              else spans.push({ text: ch.c, cls: ch.cls });
+            }
+            const isLast = li === renderLines.length - 1;
+            return (
+              <div data-fx-role="label" className="t3-line" key={li}>
+                {spans.map((s, si) => (
+                  <span className={`tk-${s.cls}`} key={si}>{s.text}</span>
+                ))}
+                {isLast && <span className="t3-caret" />}
+                {ln.length === 0 && !isLast ? " " : ""}
+              </div>
+            );
+          })}
+          {!typing && null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ================= 终端打字 · 新动效(精修版,醒目=垫底板 / 新动效·无底板) =================
 /**
  * 逐拍照搬参考作品「终端逐行执行」的 renderAt:窗口带回弹 3D 翻入、朝人物侧转 9° →
  * 逐行逐字打出(行首符号回弹弹出、字从半透明到实、光标跟在行末,打字常亮、停下闪烁)→
@@ -141,10 +256,16 @@ function tpAccent(accent: string | undefined): TpRGB {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function Terminal3D({ params, playToken }: EffectProps<Terminal3DParams>) {
-  const ex = params as Terminal3DParams & { __start?: number; __end?: number; scale?: number; __scale?: number;  centerOnStage?: boolean };
+function Terminal3DTypePlate({ params, playToken }: EffectProps<Terminal3DParams>) {
+  // 无底板:去掉深色窗口底、投影/内描边、标题栏和底栏的底色与分隔线、状态色外框和辉光、成功扫光;
+  // 行底的红/绿状态条、红黄绿三点、状态灯、进度格、光标保留;灰字调亮,整窗加 BARE_SHADOW
+  const bare = usePlateBare();
+  const ex = params as Terminal3DParams & { __start?: number; __end?: number; scale?: number; __scale?: number; vTier?: string; centerOnStage?: boolean };
   const tRaw = useCardElapsed(ex as Terminal3DParams & { __t?: number; __start?: number }, playToken);
-  const pos = params.position === "center" ? "left" : params.position;
+  const ratio = useStageRatio();
+  const vertical = ratio === "v";
+  // 横版居中会压脸:新动效落到左侧安全区(排法同 left,拖动照常叠加);竖版不变
+  const pos = !vertical && params.position === "center" ? "left" : params.position;
   const right = pos === "right";
   const dir = right ? -1 : 1; // 朝人物侧转:左侧卡往右转,右侧卡镜像
   const dur = typeof ex.__end === "number" ? Math.max(0.5, ex.__end - (ex.__start ?? 0)) : Infinity;
@@ -155,7 +276,7 @@ function Terminal3D({ params, playToken }: EffectProps<Terminal3DParams>) {
   // 脉冲:从 a 起、len 秒(按 1 倍速)的一道亮
   const PL = (a: number, o: number, len: number) => tpPulse(t, a + o / spd, len / spd);
   const ACC = tpAccent(params.accent);
-  const MUTE = "#8a9a90";
+  const MUTE = bare ? "#c4cec7" : "#8a9a90";
   const INK = "#eef3ef";
 
   // ---- 行:类型 + 语法色 + 开打时刻 ----
@@ -189,10 +310,15 @@ function Terminal3D({ params, playToken }: EffectProps<Terminal3DParams>) {
   const s = Math.max(0.2, (Number(ex.scale) || 1) * (Number(ex.__scale) || 1));
   const ox = params.offsetX ?? 0;
   const oy = params.offsetY ?? 0;
-  const SW = 1920;
-  const SH = 1080;
+  const SW = vertical ? 1080 : 1920;
+  const SH = vertical ? 1920 : 1080;
   const within = (sc: number, x: number, limit: number) => (right ? (SW - 120 + x - limit) / sc : (SW - limit - 120 - x) / sc);
-  const maxW = Math.min(within(1, 0, right ? 1220 : SW - 700), within(s, ox, 48));
+  const maxW =
+    pos === "center"
+      ? (SW - 96 - 2 * Math.abs(ox)) / s
+      : vertical
+        ? within(s, ox, 48)
+        : Math.min(within(1, 0, right ? 1220 : SW - 700), within(s, ox, 48));
   const side = (k: TpKind, f: number) => (k === "❯" ? Math.round(f * 2.3) : 0); // ❯ 行右侧留给转圈 / 用时
   const natW = (f: number) => 44 + Math.round((f * 34) / 28) + Math.max(0, ...L.map((r) => tpWidth(r.cs, f) + side(r.k, f))) + 4;
   const W = Math.round(Math.max(Math.min(maxW, 400), Math.min(maxW, Math.max(TP_W, natW(28)))));
@@ -209,7 +335,11 @@ function Terminal3D({ params, playToken }: EffectProps<Terminal3DParams>) {
   const rowTop: number[] = [];
   rowH.reduce((a, h, i) => ((rowTop[i] = a), a + h), 0);
   const contentH = rowH.reduce((a, h) => a + h, 0);
-const availH = (SH - 80 - 2 * Math.abs(oy)) / s;
+  // 高度:横版上下留 40;竖版半让档(挂 y96)不越过人像线 y700(按 scale=1 算),出画按真实 scale 算
+  const halfTier = vertical && ex.vTier === "half";
+  const availH = halfTier
+    ? Math.min(700 - 16 - 96, (SH - 96) / s)
+    : (SH - 80 - 2 * Math.abs(oy)) / s;
   const chrome = TP_BAR + TP_PAD_T + TP_PAD_B + TP_FOOT;
   const bodyH = Math.max(Math.min(contentH, availH / fit - chrome), rowH1);
   const H = chrome + bodyH;
@@ -257,7 +387,7 @@ const availH = (SH - 80 - 2 * Math.abs(oy)) / s;
   const ds = Math.floor((run - Math.floor(run)) * 10);
   const clock = `${mm < 10 ? "0" : ""}${mm}:${sec < 10 ? "0" : ""}${sec}.${ds}`;
   const stopped = t > T_STOP;
-  const clockCol = stopped ? (lastK === "✗" ? "#ff5a5f" : "#3df08a") : "#b8c6bd";
+  const clockCol = stopped ? (lastK === "✗" ? "#ff5a5f" : "#3df08a") : bare ? "#e0e8e3" : "#b8c6bd";
 
   // ---- 光标 ----
   let cur = 0;
@@ -287,7 +417,7 @@ const availH = (SH - 80 - 2 * Math.abs(oy)) / s;
     flag: { color: "#7fd8ff" },
     str: { color: "#ffc861" },
     num: { color: "#ffc861" },
-    cmt: { color: "#6f7f75", fontStyle: "italic" },
+    cmt: { color: bare ? "#b3bfb7" : "#6f7f75", fontStyle: "italic" },
     file: { color: "#3df08a", fontWeight: 600 },
     arrow: { color: MUTE },
     id: { color: "#ffb0b2", fontWeight: 600 },
@@ -301,8 +431,14 @@ const availH = (SH - 80 - 2 * Math.abs(oy)) / s;
   const fileHead = sep ? file.slice(0, sep.index) : "";
   const fileTail = sep ? file.slice(sep.index) : file;
 
+  // ---- 落位:右锚点从右边缘缩放;竖版半让档从上沿往下放大,快出下边再整块上移 ----
   const rightOrigin = right && ex.centerOnStage !== true;
-const anchorFix: CSSProperties = rightOrigin ? { transformOrigin: "100% 50%" } : {};
+  const Hs = H * fit * s;
+  let anchorFix: CSSProperties = {};
+  if (halfTier) {
+    const over = 96 + oy + Hs - (SH - 48);
+    anchorFix = { transformOrigin: `${pos === "left" ? "0" : rightOrigin ? "100%" : "50%"} 0`, ...(over > 0 ? { top: Math.max(48 - oy, 96 - over) } : null) };
+  } else if (rightOrigin) anchorFix = { transformOrigin: "100% 50%" };
 
   return (
     <div
@@ -323,24 +459,26 @@ const anchorFix: CSSProperties = rightOrigin ? { transformOrigin: "100% 50%" } :
             style={{
               position: "absolute", left: 0, top: 0, width: W, height: H, boxSizing: "border-box", borderRadius: 18, overflow: "hidden",
               transformOrigin: right ? "100% 50%" : "0% 50%", fontFamily: TP_MONO, WebkitFontSmoothing: "antialiased",
-              background: "linear-gradient(180deg, rgba(14,20,17,0.90), rgba(8,12,10,0.92))",
-              boxShadow: "0 30px 70px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.07) inset",
-              filter: undefined,
+              background: bare ? undefined : "linear-gradient(180deg, rgba(14,20,17,0.90), rgba(8,12,10,0.92))",
+              boxShadow: bare ? undefined : "0 30px 70px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.07) inset",
+              filter: bare ? BARE_SHADOW : undefined,
               transform: `translate3d(${wx.toFixed(2)}px,${wy.toFixed(2)}px,0) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${wsc.toFixed(4)})`,
               opacity: winOp,
             }}
           >
-            <div
+            {!bare && (
+              <div
                 style={{
                   position: "absolute", top: 0, bottom: 0, width: 160, pointerEvents: "none", left: -180 + sw * (W + 212),
                   background: `linear-gradient(90deg, transparent, ${tpRgba(TP_GREEN, 0.16)}, transparent)`, opacity: sw > 0 && sw < 1 ? 1 : 0,
                 }}
               />
+            )}
             {/* 标题栏 */}
             <div
               style={{
                 height: TP_BAR, display: "flex", alignItems: "center", padding: "0 20px", gap: 9, boxSizing: "border-box",
-                borderBottom: "1px solid rgba(255,255,255,0.07)", background: "rgba(255,255,255,0.03)",
+                borderBottom: bare ? undefined : "1px solid rgba(255,255,255,0.07)", background: bare ? undefined : "rgba(255,255,255,0.03)",
               }}
             >
               {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
@@ -349,7 +487,7 @@ const anchorFix: CSSProperties = rightOrigin ? { transformOrigin: "100% 50%" } :
               <span
                 data-fx-role="label"
                 style={{
-                  marginLeft: 14, fontFamily: TP_CJK, fontSize: 19, color: "#c9d4cd", letterSpacing: 0.5,
+                  marginLeft: 14, fontFamily: TP_CJK, fontSize: 19, color: bare ? "#e6ece8" : "#c9d4cd", letterSpacing: 0.5,
                   whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, flex: "0 1 auto",
                 }}
               >
@@ -453,7 +591,7 @@ const anchorFix: CSSProperties = rightOrigin ? { transformOrigin: "100% 50%" } :
             <div
               style={{
                 height: TP_FOOT, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 10, padding: "14px 22px 18px",
-                borderTop: "1px solid rgba(255,255,255,0.07)", fontSize: 15, color: MUTE,
+                borderTop: bare ? undefined : "1px solid rgba(255,255,255,0.07)", fontSize: 15, color: MUTE,
               }}
             >
               {steps.length > 0 && <span>steps</span>}
@@ -484,7 +622,7 @@ const anchorFix: CSSProperties = rightOrigin ? { transformOrigin: "100% 50%" } :
                       key={li}
                       style={{
                         width: cellW, height: 26, borderRadius: 6, boxSizing: "border-box", position: "relative", overflow: "hidden", flex: "none",
-                        border: `1px solid ${fill > 0 ? tpRgba(col, 0.6) : "rgba(255,255,255,0.12)"}`,
+                        border: `1px solid ${fill > 0 ? tpRgba(col, 0.6) : bare ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.12)"}`,
                         display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, transform: `scale(${(1 + pop).toFixed(3)})`,
                       }}
                     >
@@ -498,13 +636,15 @@ const anchorFix: CSSProperties = rightOrigin ? { transformOrigin: "100% 50%" } :
               </div>
               <span style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums", color: clockCol, fontSize: 17, flex: "none" }}>{clock}</span>
             </div>
-            <div
+            {!bare && (
+              <div
                 style={{
                   position: "absolute", inset: 0, borderRadius: 18, pointerEvents: "none", boxSizing: "border-box",
                   border: `1.5px solid ${tpRgba(rimCol, 0.35 + 0.4 * glow)}`,
                   boxShadow: `0 0 ${(10 + 30 * glow).toFixed(1)}px ${tpRgba(rimCol, 0.25 * glow)}, inset 0 0 ${(20 * glow).toFixed(1)}px ${tpRgba(rimCol, 0.12 * glow)}`,
                 }}
               />
+            )}
           </div>
         </div>
       </div>
@@ -514,6 +654,7 @@ const anchorFix: CSSProperties = rightOrigin ? { transformOrigin: "100% 50%" } :
 
 export const terminal3DDef: EffectDef<Terminal3DParams> = {
   id: "terminal-3d",
+  vTier: "full",
   name: "Terminal3D",
   description: "3D 终端打字机 · 多色逐字打命令",
   tags: ["3D 浮屏", "生长描画"],
@@ -528,6 +669,14 @@ export const terminal3DDef: EffectDef<Terminal3DParams> = {
     ...OFFSET_DEFAULTS,
   },
   controls: [
+    EMPH_CONTROL,
+    { key: "mode", label: "演示模式", type: "select", options: [{label:"终端打字",value:"terminal"},{label:"代码画画",value:"code-draw"}] },
+    { key: "drawAt", label: "开始画图(距卡片起点)", type: "range", min: 0, max: 10, step: 0.01, unit: "s" },
+    { key: "drawMs", label: "画图时长", type: "range", min: 300, max: 5000, step: 50, unit: "ms" },
+    { key: "toolImg1", label: "工具图标 1", type: "text" },
+    { key: "toolImg2", label: "工具图标 2", type: "text" },
+    { key: "drawImg", label: "画出来的图(代码画画·精修版;空=默认太阳和山)", type: "text" },
+    { key: "theme", label: "底色(此卡独立生效)", type: "select", options: THEME_OPTIONS },
     {
       key: "position",
       label: "落位",

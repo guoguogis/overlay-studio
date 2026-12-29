@@ -1,5 +1,8 @@
 import type { CSSProperties } from "react";
 import type { EffectDef, EffectProps } from "../types";
+import { useEnter, useProgress } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare } from "../styles/emph";
+import { useStageRatio } from "../../stage";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
 import {
   ACCENT_OPTIONS,
@@ -8,7 +11,11 @@ import {
   OFFSET_CONTROLS,
   OFFSET_DEFAULTS,
   offsetVars,
+  THEME_OPTIONS,
+  GLASS_CONTROLS,
   GLASS_DEFAULTS,
+  glassClass,
+  glassVars,
 } from "./accent";
 
 export interface RankBarsParams {
@@ -24,8 +31,59 @@ export interface RankBarsParams {
   glassAlpha?: number;
 }
 
+const STAGGER = 140;
 
-/* ── 精修版「数据排名条」:动作逐拍照搬隔离 Opus 一次性作品 board.html 的 renderAt(t) ──
+function RankBarsClassic({ params, playToken }: EffectProps<RankBarsParams>) {
+  const { theme, position, title, rows, suffix, accent } = params;
+  void theme;
+  const entered = useEnter(playToken);
+  const progress = useProgress(1400, playToken);
+
+  const parsed = rows.split("|").map((r) => {
+    const [name, val] = r.split(",");
+    return { name: (name ?? "").trim(), value: Number(val) || 0 };
+  });
+  const max = Math.max(...parsed.map((r) => r.value), 1);
+
+  return (
+    <div
+      data-fx-role="group" className={`hud ${glassClass(params.glass)} rb hud-anchor hud-anchor--${position} ${entered ? "is-in" : ""}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params), ...glassVars(params.glassAlpha) }}
+    >
+      <div className="hud-kicker hud-fade">{title}</div>
+
+      {parsed.map((row, i) => {
+        const isTop = row.value === max;
+        return (
+          <div
+            className={`rb-row ${isTop ? "is-top" : "is-dim"}`}
+            key={i}
+            style={{ transitionDelay: `${i * STAGGER}ms` }}
+          >
+            <div data-fx-role="reading" className="rb-head">
+              <span className="rb-name">{row.name}</span>
+              <span className="rb-val">
+                {Math.round(row.value * progress).toLocaleString("en-US")}
+                {suffix}
+              </span>
+            </div>
+            <div className="rb-track">
+              <div
+                data-fx-role="bar" className="rb-fill"
+                style={{
+                  ["--rb-frac" as string]: row.value / max,
+                  transitionDelay: `${i * STAGGER}ms`,
+                }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── 垫底板版「数据排名条」:动作逐拍照搬隔离 Opus 一次性作品 board.html 的 renderAt(t) ──
    深色圆角底板从左划开、左缘强调色竖线自上而下长出 → 标题圆点弹出、标题逐字浮起、细线展开 →
    各条依次从左滑入,条用阻尼弹簧长出(轻微过冲)、数字同步滚动 → 全部落定后第一名弹出「第一」角标、
    数字轻顿一下、暖光亮起;停留时第一名每 2.4 秒一道光泽扫过,暖光和标题圆点慢呼吸。
@@ -124,9 +182,8 @@ function rbFit(text: string, maxW: number, oneMax: number, oneMin: number, twoMa
 type RbRgb = [number, number, number];
 const rbRgba = (c: RbRgb, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const rbMix = (a: RbRgb, b: RbRgb, k: number): RbRgb => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * k)) as RbRgb;
-/** 第一名强调色 → 条的深浅两端 / 数字 / 暖光 / 角标字色。转变橙照参考作品的琥珀→橙红 */
+/** 第一名强调色 → 条的深浅两端 / 数字 / 暖光 / 角标字色 */
 function rbPalette(accent: string) {
-  if (accent === "orange") return { deep: [255, 106, 61] as RbRgb, light: [255, 181, 71] as RbRgb, num: [255, 194, 102] as RbRgb, glow: [255, 140, 60] as RbRgb, ink: [26, 18, 6] as RbRgb };
   const hex = /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : ACCENT_SWATCH[accent] ?? ACCENT_SWATCH.blue;
   const n = parseInt(hex.slice(1), 16);
   const base: RbRgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -167,11 +224,14 @@ function rbLayout(rows: RbRow[], title: string, suffix: string, lead: number, W:
   return { textW, kFit, kH, kBlock, rankW, gap, items, rowGap, H };
 }
 
-function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
+function RankBarsPlate({ params, playToken }: EffectProps<RankBarsParams>) {
+  const bare = usePlateBare(); // 新动效·无底板:去掉深色底板(底色/投影/内描边)和第一名身后的暖光;条、轨道、强调竖线、角标照留,灰字调亮
   const { position, title, rows, suffix, accent } = params;
   const t0 = useCardElapsed(params as RankBarsParams & { __start?: number; __t?: number }, playToken);
-  const spd = usePlateSpeed(); // 卡点秒数不动,只缩放动作时长
-  const extra = params as { scale?: number; __scale?: number; __start?: number; __end?: number; centerOnStage?: boolean };
+  const spd = usePlateSpeed(); // 动画速度:本卡无卡点,卡内时间整体 ×spd 加快;退场仍对齐真实结束时刻
+  const ratio = useStageRatio();
+  const vertical = ratio === "v";
+  const extra = params as { scale?: number; __scale?: number; __start?: number; __end?: number; vTier?: string; centerOnStage?: boolean };
   // 有 __end 才退场:卡片时长 = __end − __start,最后 0.5s 收走;没有就一直停着
   const DUR = typeof extra.__end === "number" ? Math.max(0, extra.__end - (extra.__start ?? 0)) : Infinity;
   // 卡内时间 t = 真实时间 × spd;结束时刻对应 DUR×spd,退场窗口 RB_EXIT 恰好在真实结束时刻前走完
@@ -205,14 +265,15 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
   const s = Math.max(0.2, (Number(extra.scale) || 1) * (Number(extra.__scale) || 1));
   const ox = params.offsetX ?? 0;
   const oy = params.offsetY ?? 0;
-  const SW = 1920;
-  const SH = 1080;
+  const SW = vertical ? 1080 : 1920;
+  const SH = vertical ? 1920 : 1080;
   const onStage = extra.centerOnStage === true; // 「换卡居中」交给 hud.css 的中心缩放
   const side = onStage ? "center" : position === "right" ? "right" : "left";
+  const vHalf = vertical && !onStage && extra.vTier === "half"; // 竖版半让档:卡从 y96 往下挂(hud.css),只能用到 y700
   const frameW =
     side === "left" ? (SW - RB_MARGIN - 120 - ox) / s : side === "right" ? (SW - 120 + ox - RB_MARGIN) / s : (SW - 2 * RB_MARGIN - 2 * Math.abs(ox)) / s;
-  const faceW = onStage ? Infinity : RB_FACE_W;
-  const maxW = Math.min(faceW, frameW, RB_FACE_W); // 版宽最多 580
+  const faceW = vertical || onStage ? Infinity : RB_FACE_W;
+  const maxW = Math.min(faceW, frameW, RB_FACE_W); // 版宽最多 580(竖版也不再加宽)
   // 宽度跟着内容走:短内容保持参考作品的 500,名字长就往宽里让,到上限再换行/缩字
   const z0Lay = rbLayout(list, String(title ?? "").trim(), unit, lead, RB_BASE_W, z);
   const need = Math.max(
@@ -228,14 +289,19 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
   const W = Math.round(Math.max(420, Math.min(maxW, Math.max(RB_BASE_W, need))));
   const L = rbLayout(list, String(title ?? "").trim(), unit, lead, W, z);
   const H = L.H;
-  // 高度上限:不出画按真实 scale
-  const frameH = (SH - 2 * RB_MARGIN - 2 * Math.abs(oy)) / s;
-  const fit = Math.min(1, frameH / H, frameW / W);
+  // 高度上限:竖版半让区 y96–700 按 scale=1 算(躲脸);不出画按真实 scale
+  const frameH = vHalf ? (SH - 2 * RB_MARGIN) / s : (SH - 2 * RB_MARGIN - 2 * Math.abs(oy)) / s;
+  const maxH = Math.min(vHalf ? 700 - 96 : Infinity, frameH);
+  const fit = Math.min(1, maxH / H, frameW / W);
+  // 竖版半让档从上沿往下放大;放大后快出下边时整块上移(scale=1 时恒为 96)
+  const vTop = Math.round(Math.min(96, SH - RB_MARGIN - H * fit * s));
   const anchorFix: CSSProperties = onStage
     ? {}
     : side === "right"
-      ? { transformOrigin: "100% 50%" } // 右锚从右边缘缩放:拉大只往左长
-      : {};
+      ? { transformOrigin: vHalf ? "100% 0" : "100% 50%", ...(vHalf ? { top: vTop } : null) } // 右锚从右边缘缩放:拉大只往左长
+      : vHalf
+        ? { transformOrigin: "0 0", top: vTop }
+        : {};
 
   // ── 时间轴(照搬) ──
   const GAP = Math.min(0.32, 1.3 / n);
@@ -249,7 +315,7 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
   const dotOp = t < 1 ? 1 : 0.65 + 0.35 * (0.5 + 0.5 * Math.cos(t * 3.2));
   const ruleK = rbEIO(rbProg(t, 0.35, 0.8));
   const trackPx = W - RB_PL - RB_PR - 44 * z;
-  const dim = (a: number) => `rgba(255,255,255,${a})`;
+  const dim = (a: number, b: number) => `rgba(255,255,255,${bare ? b : a})`;
 
   const kFit = L.kFit;
   let ci = 0;
@@ -268,8 +334,8 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
             style={{
               position: "absolute", inset: 0, boxSizing: "border-box", padding: `${RB_PT}px ${RB_PR}px ${RB_PT}px ${RB_PL}px`, borderRadius: 22,
               color: "#F4F1EC", fontFamily: RB_FONT, WebkitFontSmoothing: "antialiased",
-              background: "linear-gradient(160deg, rgba(26,24,30,0.90), rgba(14,13,18,0.86))",
-              boxShadow: "0 24px 60px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08)",
+              background: bare ? undefined : "linear-gradient(160deg, rgba(26,24,30,0.90), rgba(14,13,18,0.86))",
+              boxShadow: bare ? undefined : "0 24px 60px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08)",
               opacity: rf4(plateOp),
               clipPath: clipR > 0.01 ? `inset(0 ${rf2(clipR)}% 0 0 round 22px)` : "none",
               transform: `translateX(${rf2((1 - pIn) * -24 - o * 30)}px)`,
@@ -283,7 +349,7 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
                 transformOrigin: "50% 0", transform: `scaleY(${rf4(edgeK)})`,
               }}
             />
-            <div style={{ position: "relative", filter: undefined }}>
+            <div style={{ position: "relative", filter: bare ? BARE_SHADOW : undefined }}>
               {kFit && (
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 12, height: L.kH, marginBottom: 26 }}>
                   <div
@@ -293,7 +359,7 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
                       transform: `scale(${rf4(dIn)})`, opacity: rf4(dotOp),
                     }}
                   />
-                  <div data-fx-role="label" style={{ flex: "none", fontSize: kFit.fs, lineHeight: RB_LH, fontWeight: 500, color: dim(0.72), letterSpacing: 2, whiteSpace: "nowrap" }}>
+                  <div data-fx-role="label" style={{ flex: "none", fontSize: kFit.fs, lineHeight: RB_LH, fontWeight: 500, color: dim(0.72, 0.9), letterSpacing: 2, whiteSpace: "nowrap" }}>
                     {kFit.lines.map((line, li) => (
                       <div key={li}>
                         {line.map((c, j) => {
@@ -309,7 +375,7 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
                   </div>
                   <div
                     style={{
-                      flex: 1, minWidth: 0, height: 1, marginTop: L.kH - (kFit.fs * RB_LH) / 2, background: dim(0.16),
+                      flex: 1, minWidth: 0, height: 1, marginTop: L.kH - (kFit.fs * RB_LH) / 2, background: dim(0.16, 0.3),
                       transformOrigin: "0 50%", transform: `scaleX(${rf4(ruleK)})`,
                     }}
                   />
@@ -335,7 +401,7 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
                 const rad = (it.isLead ? 9 : 6) * z;
                 return (
                   <div key={i} style={{ position: "relative", height: it.rowH, marginTop: i > 0 ? L.rowGap : 0 }}>
-                    {it.isLead && true && (
+                    {it.isLead && !bare && (
                       <div
                         style={{
                           position: "absolute", left: -16 * z, right: -14 * z, top: -12 * z, bottom: -14 * z, borderRadius: 14 * z, pointerEvents: "none",
@@ -353,7 +419,7 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
                       <div
                         style={{
                           width: L.rankW, flex: "none", fontSize: it.rfs, lineHeight: RB_LH, fontWeight: 600, fontVariantNumeric: "tabular-nums",
-                          color: it.isLead ? rbRgba(pal.light, 1) : dim(0.38), opacity: it.isLead ? rf4(0.75 + 0.25 * hIn) : undefined,
+                          color: it.isLead ? rbRgba(pal.light, 1) : dim(0.38, 0.8), opacity: it.isLead ? rf4(0.75 + 0.25 * hIn) : undefined,
                         }}
                       >
                         {String(ranks[i]).padStart(2, "0")}
@@ -387,7 +453,7 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
                         }}
                       >
                         <b style={{ fontWeight: 700 }}>{rbFmt(r.value * cp, r.dec)}</b>
-                        {unit && <small style={{ fontSize: "0.55em", fontWeight: 600, marginLeft: 2, opacity: 0.7 }}>{unit}</small>}
+                        {unit && <small style={{ fontSize: "0.55em", fontWeight: 600, marginLeft: 2, opacity: bare ? 0.85 : 0.7 }}>{unit}</small>}
                       </div>
                     </div>
                     <div
@@ -424,9 +490,14 @@ function RankBars({ params, playToken }: EffectProps<RankBarsParams>) {
   );
 }
 
+/** 醒目=垫底板/无底板时换成 RankBarsPlate(逐帧动画版);其余情况原卡原样 */
+function RankBars(props: EffectProps<RankBarsParams>) {
+  return useEmph() === "plate" ? <RankBarsPlate {...props} /> : <RankBarsClassic {...props} />;
+}
 
 export const rankBarsDef: EffectDef<RankBarsParams> = {
   id: "rank-bars",
+  vTier: "half",
   name: "RankBars",
   description: "数据排名条 · 条形生长 + 数值滚动",
   tags: ["生长描画", "滚动计数"],
@@ -442,6 +513,7 @@ export const rankBarsDef: EffectDef<RankBarsParams> = {
     ...OFFSET_DEFAULTS,
   },
   controls: [
+    { key: "theme", label: "底色(此卡独立生效)", type: "select", options: THEME_OPTIONS },
     {
       key: "position",
       label: "落位",
@@ -455,6 +527,7 @@ export const rankBarsDef: EffectDef<RankBarsParams> = {
     { key: "rows", label: "数据(名称,数值 用 | 分隔)", type: "text" },
     { key: "suffix", label: "后缀单位", type: "text" },
     { key: "accent", label: "第一名强调色", type: "select", options: ACCENT_OPTIONS },
+    ...GLASS_CONTROLS,
     ...OFFSET_CONTROLS,
   ],
   Component: RankBars,

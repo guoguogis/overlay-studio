@@ -1,12 +1,8 @@
 import { useId } from "react";
 
 interface ExportOptionsProps {
-  includeMov: boolean;
-  onIncludeMov: (include: boolean) => void;
   includeWebm: boolean;
   onIncludeWebm: (include: boolean) => void;
-  includeSfxTrack: boolean;
-  onIncludeSfxTrack: (include: boolean) => void;
   compatibilityMode: boolean;
   onCompatibilityMode: (enabled: boolean) => void;
   fastPng: boolean;
@@ -16,16 +12,16 @@ interface ExportOptionsProps {
   streaming: boolean;
   onStreaming: (enabled: boolean) => void;
   disabled: boolean;
+  /** 视频导出面板(开源版 VideoExport)用:透明 MOV 改为可选,并支持单独导出音效轨 */
+  includeMov?: boolean;
+  onIncludeMov?: (include: boolean) => void;
+  includeSfxTrack?: boolean;
+  onIncludeSfxTrack?: (include: boolean) => void;
 }
 
-/**
- * Shared by timeline and single-card exports.
- * WebM 是主格式（默认必出，体积小、带透明与音效）；透明 MOV 只在需要剪映 / PR 时按需勾选。
- */
-export function ExportOptions({ includeMov, onIncludeMov, includeWebm, onIncludeWebm, includeSfxTrack, onIncludeSfxTrack, compatibilityMode, onCompatibilityMode, fastPng, onFastPng, streaming, onStreaming, parallelFrames, onParallelFrames, disabled }: ExportOptionsProps) {
-  const movDescription = useId();
+/** Shared by timeline and single-card exports; MOV is always included. */
+export function ExportOptions({ includeWebm, onIncludeWebm, compatibilityMode, onCompatibilityMode, fastPng, onFastPng, streaming, onStreaming, parallelFrames, onParallelFrames, disabled, includeMov, onIncludeMov, includeSfxTrack, onIncludeSfxTrack }: ExportOptionsProps) {
   const webmDescription = useId();
-  const sfxDescription = useId();
   const compatibilityDescription = useId();
   const fastDescription = useId();
   const streamDescription = useId();
@@ -33,63 +29,56 @@ export function ExportOptions({ includeMov, onIncludeMov, includeWebm, onInclude
   return (
     <fieldset className="export-options" disabled={disabled}>
       <legend>导出设置</legend>
+      <div className="export-options-base">
+        <strong>透明 MOV</strong>
+        <span>{onIncludeMov ? "按需勾选 · 用于剪映" : "默认输出 · 用于剪映"}</span>
+      </div>
+      {onIncludeMov && (
+        <label className="export-option">
+          <input type="checkbox" aria-label="透明 MOV" checked={includeMov === true}
+            onChange={(event) => onIncludeMov(event.target.checked)} />
+          <span className="export-option-content">
+            <span className="export-option-heading">
+              <strong>透明 MOV</strong>
+              <span className="export-option-state">{includeMov ? "已开启" : "已关闭"}</span>
+            </span>
+            <span className="export-option-description">
+              ProRes 4444 带透明通道，拖进剪映置顶轨道使用。
+            </span>
+          </span>
+        </label>
+      )}
+      {onIncludeSfxTrack && (
+        <label className="export-option">
+          <input type="checkbox" aria-label="音效轨" checked={includeSfxTrack === true}
+            onChange={(event) => onIncludeSfxTrack(event.target.checked)} />
+          <span className="export-option-content">
+            <span className="export-option-heading">
+              <strong>音效轨</strong>
+              <span className="export-option-state">{includeSfxTrack ? "已开启" : "已关闭"}</span>
+            </span>
+            <span className="export-option-description">
+              把卡片音效混成一条独立音轨，导出后可与成片对齐。
+            </span>
+          </span>
+        </label>
+      )}
       <label className="export-option">
         <input
           type="checkbox"
-          aria-label="导出透明 WebM"
+          aria-label="附加 WebM"
           aria-describedby={webmDescription}
-          checked={!includeMov || includeWebm}
-          disabled={disabled || !includeMov}
+          checked={includeWebm}
           onChange={(event) => onIncludeWebm(event.target.checked)}
         />
         <span className="export-option-content">
           <span className="export-option-heading">
-            <strong>透明 WebM</strong>
-            <span className="export-option-state">
-              {!includeMov ? "默认必出" : includeWebm ? "已开启" : "已关闭"}
-            </span>
+            <strong>附加 WebM</strong>
+            <span className="export-option-state">{includeWebm ? "已开启" : "已关闭"}</span>
           </span>
           <span className="export-option-description" id={webmDescription}>
-            小体积透明视频，音效已混进成片；网页预览、资产库入库与本地下载都用它。
-            <span className="export-option-cost">关闭 MOV 时它必出；编码时间与体积都远小于 MOV。</span>
-          </span>
-        </span>
-      </label>
-      <label className="export-option">
-        <input
-          type="checkbox"
-          aria-label="同时导出透明 MOV"
-          aria-describedby={movDescription}
-          checked={includeMov}
-          onChange={(event) => onIncludeMov(event.target.checked)}
-        />
-        <span className="export-option-content">
-          <span className="export-option-heading">
-            <strong>透明 MOV（可选）</strong>
-            <span className="export-option-state">{includeMov ? "已开启" : "默认关闭"}</span>
-          </span>
-          <span className="export-option-description" id={movDescription}>
-            ProRes 4444 带透明，剪映 / PR 可直接用，音效也混在这条里。
-            <span className="export-option-cost">体积最大（约 2.5GB/200 秒），编码也最耗时；只在需要导入剪辑软件时再开。</span>
-          </span>
-        </span>
-      </label>
-      <label className="export-option">
-        <input
-          type="checkbox"
-          aria-label="单独输出音效轨"
-          aria-describedby={sfxDescription}
-          checked={includeSfxTrack}
-          onChange={(event) => onIncludeSfxTrack(event.target.checked)}
-        />
-        <span className="export-option-content">
-          <span className="export-option-heading">
-            <strong>单独音效轨</strong>
-            <span className="export-option-state">{includeSfxTrack ? "已开启" : "默认关闭"}</span>
-          </span>
-          <span className="export-option-description" id={sfxDescription}>
-            另外落一份「-音效轨.m4a」+「音效清单.txt」，方便在剪映里单独调音量。
-            <span className="export-option-cost">音效本身已经混进成片，不需要单独调音时不用开。</span>
+            小体积版本，用于预览或网页展示。
+            <span className="export-option-cost">需要额外编码，会增加等待时间。</span>
           </span>
         </span>
       </label>

@@ -1,6 +1,9 @@
 import { useId } from "react";
 import type { EffectDef, EffectProps } from "../types";
+import { useElapsed } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare } from "../styles/emph";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
+import { useStageRatio } from "../../stage";
 import {
   ACCENT_OPTIONS,
   ACCENT_VAR,
@@ -8,7 +11,10 @@ import {
   OFFSET_DEFAULTS,
   offsetVars,
   THEME_OPTIONS,
+  GLASS_CONTROLS,
   GLASS_DEFAULTS,
+  glassClass,
+  glassVars,
 } from "./accent";
 
 export interface TypeShiftParams {
@@ -25,8 +31,44 @@ export interface TypeShiftParams {
   glassAlpha?: number;
 }
 
+/** 行的错落偏移(草稿感),重排后归零 */
+const RAGS = [-180, 40, -80, 120, -30];
+
 /** 杂志排版流:先像草稿左错落,再"啪"地重排成层级版式 */
-/* ───────────── 精修版:「从草稿到定稿」 ─────────────
+function TypeShiftClassic({ params, playToken }: EffectProps<TypeShiftParams>) {
+  const { position, lines, shiftAtMs, accent } = params;
+  const elapsed = useElapsed(playToken, 12000);
+  // 以 * 开头的行 = 重排后的大标;以 — 开头的行 = 小字署名
+  const list = lines.split("|").map((s) => s.trim()).filter(Boolean);
+  const roles = list.map((l) =>
+    l.startsWith("*") ? "hero" : l.startsWith("—") || l.startsWith("-") ? "small" : "mid",
+  );
+  const texts = list.map((l) => (l.startsWith("*") ? l.slice(1) : l));
+  const phase = elapsed < shiftAtMs ? "pA" : "pB";
+
+  return (
+    <div
+      className={`hud ${glassClass(params.glass)} ts ${phase} hud-anchor hud-anchor--${position}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params), ...glassVars(params.glassAlpha) }}
+    >
+      {texts.map((line, i) => (
+        <div
+          data-fx-role="label" className={`ts-line ${elapsed > 150 + i * 160 ? "is-in" : ""}`}
+          data-role={roles[i]}
+          key={i}
+          style={{
+            ["--ts-rag" as string]: `${RAGS[i % RAGS.length]}px`,
+            transitionDelay: phase === "pB" ? `${i * 70}ms` : "0ms",
+          }}
+        >
+          {line}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ───────────── 醒目 · 垫底板:「从草稿到定稿」 ─────────────
    动法逐拍照搬隔离 Opus 的一次性作品(canvas 版 renderAt),改成 SVG/DOM。
    1.6s(shiftAtMs)前:细体逐字打出 + 闪烁光标 + 虚线框/基线辅助线/DRAFT 标签 + 字轻微歪斜晃动;
    转折那一拍:逐字弹簧跳到定稿位(带抛物线跳起)、细→粗、底板变深色实心圆角板、暖色扫光、角标外弹淡出;
@@ -55,7 +97,7 @@ const tpSpring = (t: number, dur = 0.62) => {
   return 1 - Math.exp(-5.2 * x) * Math.cos(9.5 * x);
 };
 
-/* 安全区:左锚点右缘 ≤ 700、右锚点左缘 ≥ 1220。字宽用估算(导出逐帧确定),靠 TP_SAFE 留余量。 */
+/* 安全区:横版左锚点右缘 ≤ 700、右锚点左缘 ≥ 1220;竖版左右各留 48。字宽用估算(导出逐帧确定),靠 TP_SAFE 留余量。 */
 const TP_SAFE = 0.96;
 const TP_FACE_X = 700;
 const TP_V_MARGIN = 48;
@@ -72,14 +114,16 @@ function tpCharEm(c: string) {
 }
 /** 卡片(缩放前)最大宽:按画幅、锚点、卡片大小、水平偏移推算。
  *  横版人脸线只按默认位置(offsetX=0)算:手动拖开后卡宽锁住只平移,只防出画(离画面边 TP_V_MARGIN) */
-function tpMaxWidth(position: string, scale: number, ox: number) {
-  const SW = 1920;
+function tpMaxWidth(vertical: boolean, position: string, scale: number, ox: number) {
+  const SW = vertical ? 1080 : 1920;
   const s = Math.max(0.2, scale);
   if (position === "left" || position === "right") {
+    if (vertical) return tpWidthWithin(SW, position, s, ox, TP_V_MARGIN);
     // 人脸线只按默认大小(scale=1)、默认位置算:用户拉大就真的变大(盖脸是自己选的);按真实大小/偏移只防出画
     return Math.min(tpWidthWithin(SW, position, 1, 0, SW - TP_FACE_X), tpWidthWithin(SW, position, s, ox, TP_V_MARGIN));
   }
-  return (2 * (SW / 2 - Math.abs(ox) - (60))) / s;
+  // 居中:左右都不出画(横版留 60,竖版留 48)
+  return (2 * (SW / 2 - Math.abs(ox) - (vertical ? TP_V_MARGIN : 60))) / s;
 }
 /** 左/右锚点:远端边不越过离画面边 limit 的线时的最大宽(两侧都从近画面边那条边缩放,放大只往里长) */
 function tpWidthWithin(SW: number, position: string, s: number, ox: number, limit: number) {
@@ -127,10 +171,13 @@ function tpGreedy(cs: TpCh[], maxEm: number): TpCh[][] {
 const tpStep = (sameLine: boolean, prevF: number, F: number, kSame: number, kNext: number) =>
   Math.abs(prevF - F) < 0.5 ? (sameLine ? kSame : kNext) * F : 0.3 * prevF + 0.9 * F + 6;
 
-function TypeShift({ params, playToken }: EffectProps<TypeShiftParams>) {
+function TypeShiftPlate({ params, playToken }: EffectProps<TypeShiftParams>) {
   const { position, lines, shiftAtMs } = params;
+  // 新动效·无底板:去掉定稿深色板(填色、投影、描边、板上扫光);草稿虚线框、角标、刃线都是内容,保留
+  const bare = usePlateBare();
   const t = useCardElapsed(params as { __t?: number; __start?: number }, playToken);
-  const spd = usePlateSpeed(); // 卡点秒数不动,只缩放动作时长
+  const spd = usePlateSpeed(); // 动画速度:转折卡点(shiftAtMs)和逐字打出的时刻不动,动作本身按它加快
+  const vertical = useStageRatio() === "v";
   const end = (params as { __end?: number }).__end;
   const dur = typeof end === "number" ? end - ((params as { __start?: number }).__start ?? 0) : null;
   const uid = useId().replace(/:/g, "");
@@ -178,9 +225,10 @@ function TypeShift({ params, playToken }: EffectProps<TypeShiftParams>) {
   // ── 排版:先算可用宽,能一行就一行(差一点就微缩),否则长行折两行,再不行缩字号到 44,最后贪心折行 ──
   const extra = params as { scale?: number; __scale?: number };
   const cardScale = (Number(extra.scale) || 1) * (Number(extra.__scale) || 1);
-  const maxW = tpMaxWidth(position, cardScale, params.offsetX ?? 0) * TP_SAFE;
+  const maxW = tpMaxWidth(vertical, position, cardScale, params.offsetX ?? 0) * TP_SAFE;
+  // 纵向可用高:左/右/居中锚点都以 540+offsetY 为中心(竖版半让档从顶部挂,只按画高粗限)
   const cyAnchor = 540 + (params.offsetY ?? 0);
-  const maxH = (2 * Math.min(1080 - 30 - cyAnchor, cyAnchor - 30)) / cardScale;
+  const maxH = (vertical ? 1920 - 96 - 30 : 2 * Math.min(1080 - 30 - cyAnchor, cyAnchor - 30)) / cardScale;
   const FS0 = 96;
   const FMIN = 44;
   const fitAt = (F: number, mode: "none" | "two" | "greedy") => {
@@ -340,7 +388,7 @@ function TypeShift({ params, playToken }: EffectProps<TypeShiftParams>) {
     // 有终点时退场由自己收,行内 opacity:1 盖掉 hud.css 通用的 [data-outro] .hud 淡出
     // 右锚点从右边缘缩放(纵向保持中心),拉大往左长;换卡居中时交给 hud.css 的中心缩放
     <div className={`hud hud-anchor hud-anchor--${position}`} style={{ ...offsetVars(params), ...(dur != null ? { opacity: 1 } : null), transformOrigin: position === "right" && (params as { centerOnStage?: boolean }).centerOnStage !== true ? "right center" : undefined }}>
-      <div style={{ position: "relative", width: boxW, height: boxH, fontFamily: TP_FONT, filter: undefined }}>
+      <div style={{ position: "relative", width: boxW, height: boxH, fontFamily: TP_FONT, filter: bare ? BARE_SHADOW : undefined }}>
         {/* 底板组:呼吸 + 收起时纵向压扁,绕定稿中心缩放 */}
         <div
           style={{
@@ -352,7 +400,7 @@ function TypeShift({ params, playToken }: EffectProps<TypeShiftParams>) {
         >
           <div
             style={{
-              position: "absolute", inset: 0, borderRadius: rad, overflow: "hidden", display: undefined,
+              position: "absolute", inset: 0, borderRadius: rad, overflow: "hidden", display: bare ? "none" : undefined,
               background: `linear-gradient(180deg, rgba(24,24,28,${fillA.toFixed(3)}), rgba(12,12,15,${fillA.toFixed(3)}))`,
               boxShadow: `0 12px 40px rgba(0,0,0,${(0.35 * morph).toFixed(3)}), inset 0 0 0 1px rgba(255,255,255,${(0.1 * morph).toFixed(3)})`,
             }}
@@ -382,7 +430,7 @@ function TypeShift({ params, playToken }: EffectProps<TypeShiftParams>) {
                 />
               ))}
               {(params.draftTag ?? "DRAFT · v0.3").trim() && (
-                <text x={16} y={-12} fill="#fff" fillOpacity={(0.5) * dashA} style={{ font: '500 17px "SF Mono", Menlo, "PingFang SC", monospace' }}>
+                <text x={16} y={-12} fill="#fff" fillOpacity={(bare ? 0.85 : 0.5) * dashA} style={{ font: '500 17px "SF Mono", Menlo, "PingFang SC", monospace' }}>
                   {(params.draftTag ?? "DRAFT · v0.3").trim()}
                 </text>
               )}
@@ -441,7 +489,7 @@ function TypeShift({ params, playToken }: EffectProps<TypeShiftParams>) {
                     </text>
                   )}
                   {wFinal > 0 && (
-                    <text textAnchor="middle" fill="#fff" fillOpacity={boldA * (small ? (0.62) : 1)} style={{ fontWeight: small ? 500 : 600 }}>
+                    <text textAnchor="middle" fill="#fff" fillOpacity={boldA * (small ? (bare ? 0.88 : 0.62) : 1)} style={{ fontWeight: small ? 500 : 600 }}>
                       {ch}
                     </text>
                   )}
@@ -493,6 +541,10 @@ function TypeShift({ params, playToken }: EffectProps<TypeShiftParams>) {
   );
 }
 
+/** 醒目=垫底板时换成 TypeShiftPlate(逐帧动画版);其余情况原卡原样 */
+function TypeShift(props: EffectProps<TypeShiftParams>) {
+  return useEmph() === "plate" ? <TypeShiftPlate {...props} /> : <TypeShiftClassic {...props} />;
+}
 
 export const typeShiftDef: EffectDef<TypeShiftParams> = {
   id: "type-shift",
@@ -526,6 +578,7 @@ export const typeShiftDef: EffectDef<TypeShiftParams> = {
     { key: "shiftAtMs", label: "何时重排", type: "range", min: 800, max: 4000, step: 100, unit: "ms" },
     { key: "draftTag", label: "草稿角标(精修版,留空不显示)", type: "text" },
     { key: "accent", label: "大标颜色", type: "select", options: ACCENT_OPTIONS },
+    ...GLASS_CONTROLS,
     ...OFFSET_CONTROLS,
   ],
   Component: TypeShift,

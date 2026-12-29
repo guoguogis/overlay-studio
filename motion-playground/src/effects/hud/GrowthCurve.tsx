@@ -1,6 +1,9 @@
 import { useId } from "react";
 import type { CSSProperties } from "react";
 import type { EffectDef, EffectProps } from "../types";
+import { useCountUp, useEnter, useProgress } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare } from "../styles/emph";
+import { stageSize, useStageRatio } from "../../stage";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
 import {
   ACCENT_OPTIONS,
@@ -9,6 +12,7 @@ import {
   OFFSET_CONTROLS,
   OFFSET_DEFAULTS,
   offsetVars,
+  THEME_OPTIONS,
 } from "./accent";
 
 export interface GrowthCurveParams {
@@ -35,11 +39,139 @@ export interface GrowthCurveParams {
   offsetY?: number;
 }
 
+interface Pt {
+  label: string;
+  value: number;
+}
+
+function parsePoints(raw: string): Pt[] {
+  return raw
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((seg) => {
+      const m = seg.match(/^(.*?)\s+([\d.]+)$/);
+      return m ? { label: m[1].trim(), value: parseFloat(m[2]) } : { label: seg, value: 0 };
+    });
+}
+
+/** Catmull-Rom → 贝塞尔:平滑穿过每个数据点(不是折线) */
+function smoothPath(nodes: { x: number; y: number }[]): string {
+  if (nodes.length < 2) return "";
+  let d = `M ${nodes[0].x} ${nodes[0].y}`;
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const p0 = nodes[i - 1] ?? nodes[i];
+    const p1 = nodes[i];
+    const p2 = nodes[i + 1];
+    const p3 = nodes[i + 2] ?? p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
 /**
  * 增长曲线卡:平滑曲线从左到右动画画出,曲线下渐变面积,
  * 数据点跟着画到的位置依次亮起,右上角峰值滚动计数 —
  * "资产越攒越多/粉丝一路上涨"式的复利叙事一张卡讲完。
  */
+function GrowthCurveClassic({ params, playToken }: EffectProps<GrowthCurveParams>) {
+  const { position, kicker, kickerZh, points, unit, drawMs, caption, accent } = params;
+  const entered = useEnter(playToken);
+  const gid = useId(); // 渐变 id 按实例唯一,两张同类卡同屏不串色
+  // 曲线绘制进度与峰值计数走 JS 钩子:吃倍速,导出虚拟时间下逐帧准确
+  const draw = useProgress(Math.max(400, drawMs), playToken);
+  const pts = parsePoints(points);
+
+  const W = 640;
+  const H = 310;
+  const padL = 40;
+  const padR = 96;
+  const padT = 30;
+  const padB = 52;
+  const values = pts.map((p) => p.value);
+  const yMax = Math.max(...values, 1) * 1.14;
+  const yMin = Math.min(...values, 0) * 0.82;
+  const px = (i: number) => padL + (i / Math.max(pts.length - 1, 1)) * (W - padL - padR);
+  const py = (v: number) => padT + (1 - (v - yMin) / (yMax - yMin || 1)) * (H - padT - padB);
+  const nodes = pts.map((p, i) => ({ x: px(i), y: py(p.value) }));
+  const baseY = H - padB;
+  const line = smoothPath(nodes);
+  const area =
+    line && nodes.length > 1
+      ? `${line} L ${nodes[nodes.length - 1].x} ${baseY} L ${nodes[0].x} ${baseY} Z`
+      : "";
+  const peak = values.length ? Math.max(...values) : 0;
+  const shownPeak = useCountUp(peak, Math.max(400, drawMs) + 300, playToken);
+
+  return (
+    <div
+      className={`hud gcv hud-anchor hud-anchor--${position} ${entered ? "is-in" : ""}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params) }}
+    >
+      <div data-fx-role="group" className="gcv-box">
+        <div className="gcv-head">
+          <div>
+            {kicker && (
+              <div className="gcv-kicker">
+                <i />
+                <span data-small-text="kicker">{kicker}</span>
+              </div>
+            )}
+            {kickerZh && <div data-fx-role="label" className="gcv-kicker-zh" data-small-text="kickerZh">{kickerZh}</div>}
+          </div>
+          <div className="gcv-peak">
+            {Math.round(shownPeak)}
+            <em>{unit}</em>
+          </div>
+        </div>
+        <svg className="gcv-svg" width={W} height={H} style={{ overflow: "visible" }}>
+          <defs>
+            <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style={{ stopColor: "var(--hud-acc)" }} stopOpacity={0.38} />
+              <stop offset="100%" style={{ stopColor: "var(--hud-acc)" }} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          {area && <path d={area} fill={`url(#${gid})`} opacity={draw} />}
+          {line && (
+            <path
+              data-fx-role="trace" className="gcv-line"
+              d={line}
+              pathLength={1}
+              strokeDasharray={1}
+              strokeDashoffset={1 - draw}
+            />
+          )}
+          {nodes.map((n, i) => {
+            // 数据点跟着画到的位置亮(阈值压到 0.9,保证最后一点也能在画完前亮全)
+            const at = (pts.length > 1 ? i / (pts.length - 1) : 0) * 0.9;
+            const on = Math.max(0, Math.min(1, (draw - at) / 0.15));
+            return (
+              <g key={i} className="gcv-pt" opacity={on}>
+                <text className="gcv-val" x={n.x} y={n.y - 18} textAnchor="middle">
+                  {pts[i].value}
+                </text>
+                <circle data-fx-role="pigment" className="gcv-dot" cx={n.x} cy={n.y} r={7 * (0.4 + 0.6 * on)} />
+                <text className="gcv-lb" x={n.x} y={baseY + 30} textAnchor="middle">
+                  {pts[i].label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        {caption && (
+          <div data-fx-role="label" className="gcv-cap" style={{ opacity: draw }} data-small-text="caption">
+            {caption}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ── 精修版「增长曲线」:动作逐拍照搬隔离 Opus 一次性作品 board.html 的 renderAt(t) ──
    深色磨砂卡从外侧滑入、横向揭开,左缘强调色细条自上而下拉出 → 眉题逐字打出(带光标)→ 标题逐行遮罩上升
    → 网格虚线与底线依次拉出 → 单调三次插值的平滑曲线被遮罩从左往右揭开,亮笔尖带光晕走在最前,
@@ -49,12 +181,12 @@ export interface GrowthCurveParams {
    退场:最后 0.5s 各元素错开往外侧滑出淡出。
    通用化:原作的眉题 / 标题 / 月份 / 数值 / 单位 / 口径小注全部来自卡片已有参数;点数 2~8 个都能排、数值可降可负;
    「×5.5」由首点和重点自动算(下降显示 −xx%,不可比时不显示);大字标末点或最高点由参数选。
-   横版居中会压脸 → 挂到人脸下方改成左文右图横排。全部画面是 t 的纯函数;只用行内样式 */
+   横版居中会压脸 → 挂到人脸下方改成左文右图横排;竖版半让档同样横排。全部画面是 t 的纯函数;只用行内样式 */
 const GC_FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 const GC_NUM = '"SF Pro Display", "Helvetica Neue", "PingFang SC", sans-serif';
 const GC_MONO = '"SF Mono", "Menlo", "PingFang SC", monospace';
 const GC_FACE_X = 700; // 横版人脸线:左卡右缘 / 右卡左缘(对称)不越过
-const GC_MARGIN = 48;
+const GC_MARGIN = 48; // 不出画留边 / 竖版左右留边
 const GC_LOW_TOP = 712; // 横版居中:挂到人脸下方
 const GC_LOW_BOTTOM = 1040;
 const GC_OUT = 0.5; // 最后 0.5s 收走
@@ -199,12 +331,15 @@ function gcWidthWithin(SW: number, side: string, scale: number, ox: number, limi
   return side === "right" ? (SW - edge + ox - limit) / s : (SW - limit - edge - ox) / s;
 }
 
-function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
+function GrowthCurvePlate({ params, playToken }: EffectProps<GrowthCurveParams>) {
+  const bare = usePlateBare(); // 新动效·无底板:去掉深色磨砂卡身、投影、内描边和角落光晕;曲线、点、色条、倍数药丸是内容保留,字靠投影托
   const { position, kicker, kickerZh, points, unit, drawMs, caption, accent } = params;
-  const tp = params as GrowthCurveParams & { __start?: number; __end?: number; scale?: number; __scale?: number;  centerOnStage?: boolean };
+  const tp = params as GrowthCurveParams & { __start?: number; __end?: number; scale?: number; __scale?: number; vTier?: string; centerOnStage?: boolean };
   const tRaw = useCardElapsed(tp, playToken);
   const gid = useId().replace(/:/g, "");
-    const SW = 1920, SH = 1080;
+  const ratio: string = useStageRatio();
+  const { w: SW, h: SH } = stageSize(ratio);
+  const vertical = ratio === "v";
   // 有 __end 才退场:卡片时长 = __end − __start,最后 0.5s 收走;没有就一直停着
   const END = typeof tp.__end === "number" ? Math.max(0, tp.__end - (tp.__start ?? 0)) : Infinity;
   const t = Math.max(0, Math.min(END, tRaw));
@@ -213,7 +348,8 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
 
   const onStage = tp.centerOnStage === true; // 「换卡居中」交给 hud.css 的中心缩放
   const side = onStage || position === "center" ? "center" : position === "right" ? "right" : "left";
-  const low = !onStage && side === "center";
+  const low = !vertical && !onStage && side === "center"; // 横版居中会压脸:挂到人脸下方,左文右图
+  const vHalf = vertical && !onStage && tp.vTier === "half"; // 竖版半让档:从 y96 往下挂,只能用到 y700
   const s = Math.max(0.2, (Number(tp.scale) || 1) * (Number(tp.__scale) || 1));
   const ox = params.offsetX ?? 0;
   const oy = params.offsetY ?? 0;
@@ -225,7 +361,7 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
     side === "center"
       ? Math.min((SW - 2 * GC_MARGIN) / s, low ? 1300 : Infinity)
       : Math.min(
-          gcWidthWithin(SW, side, 1, 0, SW - GC_FACE_X),
+          gcWidthWithin(SW, side, vertical ? s : 1, 0, vertical ? GC_MARGIN : SW - GC_FACE_X),
           gcWidthWithin(SW, side, s, ox, GC_MARGIN),
         );
 
@@ -239,12 +375,12 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
   const finalTxt = gcFmt(fp.v, fp);
 
   // ── 版式 ──
-  const wide0 = low;
+  const wide0 = low || vHalf;
   // 横排的栏宽按默认大小定(拉大后放不下就整体缩,不退回竖排,保证拉大不会反而变窄)
   const maxW1 =
     side === "center"
       ? Math.min(SW - 2 * GC_MARGIN, low ? 1300 : Infinity)
-      : gcWidthWithin(SW, side, 1, 0, SW - GC_FACE_X);
+      : gcWidthWithin(SW, side, 1, 0, vertical ? GC_MARGIN : SW - GC_FACE_X);
   const LW = wide0 ? Math.min(380, maxW1 * 0.97 - (GC_PAD_L + 28 + GC_CW + 36)) : 0;
   const wide = wide0 && LW >= 260; // 太窄横排不下就退回竖排
   const W = wide ? GC_PAD_L + LW + 28 + GC_CW + 36 : 520;
@@ -300,14 +436,15 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
     1,
     maxW / W,
     low ? (GC_LOW_BOTTOM - GC_LOW_TOP) / H : 1,
-    (SH - 2 * GC_MARGIN) / (H * s),
+    vHalf ? (700 - 96 - 8) / H : 1,
+    (vHalf ? SH - 96 - GC_MARGIN : SH - 2 * GC_MARGIN) / (H * s),
   );
   const visH = H * s * fitZ;
   let shiftY = 0;
   if (low) {
     const top = GC_LOW_TOP + oy;
     shiftY = top < 24 ? 24 - top : top + visH > SH - 24 ? SH - 24 - (top + visH) : 0;
-  } else if (!onStage) {
+  } else if (!vertical && !onStage) {
     const cy = SH / 2 + oy;
     shiftY = cy - visH / 2 < GC_MARGIN ? GC_MARGIN - (cy - visH / 2) : cy + visH / 2 > SH - GC_MARGIN ? SH - GC_MARGIN - (cy + visH / 2) : 0;
   }
@@ -430,14 +567,15 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
   const dpv = gcOBack(gcProg(ts, countB - 0.05, countB + 0.35));
   const footP = gcOCubic(gcProg(ts, countB, countB + 0.5));
 
-  const txtF: CSSProperties = {};
-  const dimC = (c: string) => (c);
+  const txtF: CSSProperties = bare ? { filter: BARE_SHADOW } : {};
+  const dimC = (c: string) => (bare ? "rgba(255,255,255,0.88)" : c);
   const abs: CSSProperties = { position: "absolute" };
 
   const rootStyle: CSSProperties = {
     ["--hud-acc" as string]: ACCENT_VAR[accent],
     ...offsetVars(params),
     opacity: 1, // 盖掉编辑台通用的末尾淡出([data-outro] .hud),退场完全由照搬的动作负责
+    // 右锚点从右边缘缩放,拉大往左长;横版居中挂到脸下方,从上沿缩放;竖版半让档由 hud.css 改成从上沿起
     ...(side === "right" && !onStage ? { transformOrigin: "right center" } : {}),
     ...(low ? { top: GC_LOW_TOP, bottom: "auto", ["--anchor-tf" as string]: "translateX(-50%)", transformOrigin: "50% 0" } : {}),
   };
@@ -452,7 +590,9 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
               ...abs, left: 0, top: 0, width: W, height: H, borderRadius: 28, overflow: "hidden", boxSizing: "border-box",
               opacity: cardOp, clipPath: clip, transformOrigin: side === "right" ? "100% 50%" : "0% 50%",
               transform: `translateX(${cardX.toFixed(2)}px) scale(${cardS.toFixed(4)})`,
-              ...({
+              ...(bare
+                ? {}
+                : {
                     background: pal.bg,
                     boxShadow: `0 30px 80px ${pal.shadow}, inset 0 0 0 1px ${pal.inset}`,
                     WebkitBackdropFilter: "blur(18px)",
@@ -460,7 +600,7 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
                   }),
             }}
           >
-            <div style={{ ...abs, inset: 0, pointerEvents: "none", background: `radial-gradient(420px 260px at 85% 18%, ${pal.sheen}, transparent 70%)` }} />
+            {!bare && <div style={{ ...abs, inset: 0, pointerEvents: "none", background: `radial-gradient(420px 260px at 85% 18%, ${pal.sheen}, transparent 70%)` }} />}
             <div style={{ ...abs, left: side === "right" ? undefined : 0, right: side === "right" ? 0 : undefined, top: 0, bottom: 0, width: 4, background: `linear-gradient(180deg, ${pal.hi}, ${pal.edgeB})`, transformOrigin: "50% 0%", transform: `scaleY(${edgeS.toFixed(4)})` }} />
 
             {kLines.length > 0 && (
@@ -518,7 +658,7 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
                   {gridY.map((gy, i) => (
                     <line key={i} x1={0} y1={gy.toFixed(2)} y2={gy.toFixed(2)} x2={(GC_CW * gcOCubic(gcProg(ts, 0.35 + i * 0.06, 0.95 + i * 0.06))).toFixed(2)} stroke={pal.grid} strokeWidth={1} strokeDasharray="2 6" />
                   ))}
-                  <line x1={0} y1={BASE} y2={BASE} x2={(GC_CW * gp).toFixed(2)} stroke={gcCss(pal.base, 0.35)} strokeWidth={1} />
+                  <line x1={0} y1={BASE} y2={BASE} x2={(GC_CW * gp).toFixed(2)} stroke={gcCss(pal.base, bare ? 0.55 : 0.35)} strokeWidth={1} />
                 </g>
                 {n > 1 && (
                   <g clipPath={`url(#${gid}c)`}>
@@ -565,7 +705,7 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
                 const lp = gcOCubic(gcProg(ts, reach[i] + 0.04, reach[i] + 0.44));
                 const left = Math.max(-28, Math.min(GC_CW + 28 - xlW, p.x - xlW / 2));
                 return (
-                  <div key={i} style={{ ...abs, left, top: CH, width: xlW, textAlign: "center", fontSize: 18, lineHeight: "22px", letterSpacing: "0.04em", color: i === fi ? (pal.xlHi) : dimC(pal.xl), fontWeight: i === fi ? 600 : 400, opacity: (gcClamp(gp * 1.5) * (0.35 + 0.65 * lp)).toFixed(3), ...txtF }}>
+                  <div key={i} style={{ ...abs, left, top: CH, width: xlW, textAlign: "center", fontSize: 18, lineHeight: "22px", letterSpacing: "0.04em", color: i === fi ? (bare ? "#ffffff" : pal.xlHi) : dimC(pal.xl), fontWeight: i === fi ? 600 : 400, opacity: (gcClamp(gp * 1.5) * (0.35 + 0.65 * lp)).toFixed(3), ...txtF }}>
                     {pts[i].label}
                   </div>
                 );
@@ -598,9 +738,14 @@ function GrowthCurve({ params, playToken }: EffectProps<GrowthCurveParams>) {
   );
 }
 
+/** 外壳:开了「醒目 · 垫底板」(或精修·无底板)走照搬版,否则原卡一点不变 */
+function GrowthCurve(props: EffectProps<GrowthCurveParams>) {
+  return useEmph() === "plate" ? <GrowthCurvePlate {...props} /> : <GrowthCurveClassic {...props} />;
+}
 
 export const growthCurveDef: EffectDef<GrowthCurveParams> = {
   id: "growth-curve",
+  vTier: "half",
   name: "GrowthCurve",
   description: "增长曲线 · 平滑曲线动画画出+渐变面积,峰值滚动计数",
   tags: ["生长描画", "滚动计数"],
@@ -620,6 +765,7 @@ export const growthCurveDef: EffectDef<GrowthCurveParams> = {
     ...OFFSET_DEFAULTS,
   },
   controls: [
+    { key: "theme", label: "底色(此卡独立生效)", type: "select", options: THEME_OPTIONS },
     {
       key: "position",
       label: "落位",

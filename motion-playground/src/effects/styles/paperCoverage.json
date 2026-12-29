@@ -1,0 +1,3361 @@
+{
+  "caption-bounce": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-reveal": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-editorial": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-typewriter": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-karaoke": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-wipe": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-wave": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-flip": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-zoom": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-slam": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-slide": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-drop": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-tracking": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-focus": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-glitch": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-neon": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-outline": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-highlight": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-underline": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-split": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-shutter": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-orbit": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-elastic": {
+    "source": "src/effects/captions/CaptionCard.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "zy-title-stack": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-title-bulbs": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-chapter-blink": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-chapter-roll": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-chapter-tag": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-follow-hand": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-comment-mic": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-quote-accent": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-quote-press": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-quote-flip": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-verdict-gavel": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-verdict-seal": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-word-flank": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-word-rain": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-num-slot": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-num-jelly": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-share-pizza": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-share-tube": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-rank-podium": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-rank-race": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-trend-noodle": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-trend-days": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-vs-seesaw": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-vs-push": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-vs-turn": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-flip-knock": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-pain-tower": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-steps-hop": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-steps-pipe": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-check-pop": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-check-basket": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-time-train": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-time-beads": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-map-balloons": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-index-lift": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-grid-tetris": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-grid-wheel": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-aside": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-term-peek": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-point-spot": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-point-lasso": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-name-bounce": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-name-tag": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-shot-shape": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-shot-peel": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-wall-beat": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-wall-belt": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-video-tv": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-video-watch": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-corner-eyes": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-bar-noodle": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-bar-runner": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-cam-tv": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-cam-sticker": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-cam-curtain": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-cap-tiles": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-cap-duet": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zy-cap-ball": {
+    "source": "src/effects/hud/zongyi",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-board": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-wall": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-punch": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-giant": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-band": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-chapter": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-index": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-spread": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-tickets": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-checklist": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-notes": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-title": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-cutout": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-tear": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-follow": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-comment": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-chapterstrip": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-highlight": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-stamp": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-tag": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-number": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-strike": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-note": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-name": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-arrow": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-clip": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-frame": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-pie": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-bars": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-line": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-versus": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-flow": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-corner": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-tabs": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-ruler": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-camphoto": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-camtorn": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-camsplit": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-subhand": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-subtape": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-subcut": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-sticker": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-receipt": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-progress": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-rank": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-calendar": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-before": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-crumple": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-relation": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-recipe": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-map": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-table": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-bubble": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-circle": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-badge": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-polaroid": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "scrap-album": {
+    "source": "src/effects/hud/scrap",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-impact": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-reaction": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-bubble": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-reveal": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-versus": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-score": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-vote": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-countdown": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-mission": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-award": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-nameplate": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-qa": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-ranking": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-photo": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "variety-celebrate": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-tree": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-ledger": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-line": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-duo": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-tag": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-figure": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-quote": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-plate": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-tick": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-spark": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-title": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-bigno": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-follow": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-seal": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-flank": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-ring": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-bars": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-duel": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-strike": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-dates": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-orbit": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-deck": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-entry": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-footnote": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-loupe": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-callout": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-exhibit": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-constellation": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-pip": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-orbitcam": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-splitcam": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-screen": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-progress": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-sub": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-subbar": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-subfocus": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-cover": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-chapter": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-next": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-spot": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-page": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-verdict": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-focus": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-flipboard": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-ticker": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-wedge": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-table": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-slider": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-alert": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-path": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-matrix": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-rail": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-hourglass": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-standee": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-macro": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-wall": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "fin-cine": {
+    "source": "src/effects/hud/fin",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-ledger": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-title": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-cover": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-chapter": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-toc": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-contact": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-share": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-compare": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-flow": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-exhibit": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-redline": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-line": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-rank": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-timeline": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-tree": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-dimension": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-pip": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-cornercam": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-splitcam": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-topic": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-sectionbar": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-sub": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-subbar": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-subfocus": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-progress": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-nameplate": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-quote": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-article": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-underline": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-verdict": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-note": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-keyword": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-flank": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-figure": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-range": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-block": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-table": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-bars": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-wipe": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-risk": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-steps": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-check": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-evidence": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-deadline": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-element": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-points": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-case": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-term": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-footnote": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-callout": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-credential": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-listing": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-gallery": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-shelf": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-screen": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-split": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "pro-invite": {
+    "source": "src/effects/hud/pro",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-neon": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-terminal": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-alert": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-identity": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-target": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-radar": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-energy": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-data": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-network": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-flow": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-hologram": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-access": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-map": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-spectrum": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "cyber-mission": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-headline": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-poster": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-tear": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-stamp": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-xerox": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-compare": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-steps": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-metric": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-bars": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-warning": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-formula": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-checklist": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-proscons": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-pyramid": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "zine-sem-funnel": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-keyword": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-reveal": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-bounce": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-stretch": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-slide": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-rotate": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-hero": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-focus": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-sem-compare": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-sem-steps": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-sem-metric": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-sem-quote": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-sem-warning": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-sem-formula": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "kinetic-sem-proscons": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-card": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-panel": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-tag": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-button": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-orb": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-compare": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-steps": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-metric": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-bars": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-timeline": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-quote": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-warning": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-cycle": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-balance": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "glass-sem-funnel": {
+    "source": "src/effects/packs",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画，不套全局纸感覆盖。"
+  },
+  "doodle-stickman": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-arrow": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-circle": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-icon": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-process": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-speech": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-relationship": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-before-after": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-scene": {
+    "source": "src/effects/doodle/shared.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "SVG 涂鸦卡保留自身画笔、配色与动画。"
+  },
+  "doodle-sem-metric": {
+    "source": "src/effects/packs/semanticDefs.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画。"
+  },
+  "doodle-sem-bars": {
+    "source": "src/effects/packs/semanticDefs.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画。"
+  },
+  "doodle-sem-quote": {
+    "source": "src/effects/packs/semanticDefs.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画。"
+  },
+  "doodle-sem-warning": {
+    "source": "src/effects/packs/semanticDefs.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画。"
+  },
+  "doodle-sem-formula": {
+    "source": "src/effects/packs/semanticDefs.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画。"
+  },
+  "doodle-sem-checklist": {
+    "source": "src/effects/packs/semanticDefs.tsx",
+    "roles": [],
+    "status": "native",
+    "note": "独立风格包保留自己的材质、配色与动画。"
+  },
+  "section-head": {
+    "source": "src/effects/hud/SectionHead.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "stroke-title": {
+    "source": "src/effects/hud/StrokeTitle.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "duo-title": {
+    "source": "src/effects/hud/DuoTitle.tsx",
+    "roles": [
+      "decoration",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "kinetic-words": {
+    "source": "src/effects/hud/KineticWords.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "clock-promise": {
+    "source": "src/effects/hud/ClockPromise.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "warp-title": {
+    "source": "src/effects/hud/WarpTitle.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "light-sweep": {
+    "source": "src/effects/hud/LightSweep.tsx",
+    "roles": [],
+    "status": "paint",
+    "note": "绘制层使用纸感配色；保留原有粒子/扫光行为。"
+  },
+  "converge": {
+    "source": "src/effects/hud/Converge.tsx",
+    "roles": [
+      "connector",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "follow-cta": {
+    "source": "src/effects/hud/FollowCta.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "like-save": {
+    "source": "src/effects/hud/LikeSave.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "quote-lockup": {
+    "source": "src/effects/QuoteLockup.tsx",
+    "roles": [
+      "connector",
+      "excerpt",
+      "group"
+    ],
+    "status": "connected"
+  },
+  "quote-cite": {
+    "source": "src/effects/hud/QuoteCite.tsx",
+    "roles": [
+      "excerpt",
+      "frame",
+      "group",
+      "icon",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "punch-pill": {
+    "source": "src/effects/hud/PunchPill.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "formula-pill": {
+    "source": "src/effects/hud/FormulaPill.tsx",
+    "roles": [
+      "connector",
+      "group",
+      "icon"
+    ],
+    "status": "connected"
+  },
+  "slam-quote": {
+    "source": "src/effects/hud/SlamQuote.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "word-spin": {
+    "source": "src/effects/hud/WordSpin.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "blur-text": {
+    "source": "src/effects/hud/BlurText.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "decrypt-text": {
+    "source": "src/effects/hud/DecryptText.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "true-focus": {
+    "source": "src/effects/hud/TrueFocus.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "char-assemble": {
+    "source": "src/effects/hud/CharAssemble.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "type-shift": {
+    "source": "src/effects/hud/TypeShift.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "rolling-letters": {
+    "source": "src/effects/hud/RollingLetters.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected",
+    "note": "已登记内容角色，未完成独立视觉验收。"
+  },
+  "karaoke-line": {
+    "source": "src/effects/hud/KaraokeLine.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "word-flank": {
+    "source": "src/effects/hud/WordFlank.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "metric-focus": {
+    "source": "src/effects/MetricFocus.tsx",
+    "roles": [
+      "group",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "odometer": {
+    "source": "src/effects/hud/Odometer.tsx",
+    "roles": [
+      "group",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "ring-metric": {
+    "source": "src/effects/hud/RingMetric.tsx",
+    "roles": [
+      "group",
+      "reading",
+      "trace"
+    ],
+    "status": "connected"
+  },
+  "number-beats": {
+    "source": "src/effects/hud/NumberBeats.tsx",
+    "roles": [
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "stat-proof": {
+    "source": "src/effects/hud/StatProof.tsx",
+    "roles": [
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "fact-stack": {
+    "source": "src/effects/hud/FactStack.tsx",
+    "roles": [
+      "item"
+    ],
+    "status": "connected"
+  },
+  "drop-arrow": {
+    "source": "src/effects/hud/DropArrow.tsx",
+    "roles": [
+      "decoration",
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "dot-crowd": {
+    "source": "src/effects/hud/DotCrowd.tsx",
+    "roles": [
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "rank-bars": {
+    "source": "src/effects/hud/RankBars.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "bar-race": {
+    "source": "src/effects/hud/BarRace.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "stack-share": {
+    "source": "src/effects/hud/StackShare.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "column-stack": {
+    "source": "src/effects/hud/ColumnStack.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "stair-bars": {
+    "source": "src/effects/hud/StairBars.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "compound-bars": {
+    "source": "src/effects/hud/CompoundBars.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "reading",
+      "warning"
+    ],
+    "status": "connected"
+  },
+  "growth-curve": {
+    "source": "src/effects/hud/GrowthCurve.tsx",
+    "roles": [
+      "group",
+      "label",
+      "pigment",
+      "trace"
+    ],
+    "status": "connected"
+  },
+  "diverge-lines": {
+    "source": "src/effects/hud/DivergeLines.tsx",
+    "roles": [
+      "group",
+      "label",
+      "pigment",
+      "trace"
+    ],
+    "status": "connected"
+  },
+  "multiply-grid": {
+    "source": "src/effects/hud/MultiplyGrid.tsx",
+    "roles": [
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "tier-gate": {
+    "source": "src/effects/hud/TierGate.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "scale-swap": {
+    "source": "src/effects/hud/ScaleSwap.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label",
+      "reading",
+      "warning"
+    ],
+    "status": "connected"
+  },
+  "share-shift": {
+    "source": "src/effects/hud/narrative/ShareShift.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "spectrum-marker": {
+    "source": "src/effects/hud/narrative/SpectrumMarker.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "galton-dist": {
+    "source": "src/effects/hud/narrative/GaltonDist.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "donut-split": {
+    "source": "src/effects/hud/narrative/DonutSplit.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "waterfall-bridge": {
+    "source": "src/effects/hud/narrative/WaterfallBridge.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "bullet-target": {
+    "source": "src/effects/hud/narrative/BulletTarget.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "waffle-fill": {
+    "source": "src/effects/hud/narrative/WaffleFill.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "scatter-cluster": {
+    "source": "src/effects/hud/narrative/ScatterCluster.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "heat-calendar": {
+    "source": "src/effects/hud/narrative/HeatCalendar.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "radar-profile": {
+    "source": "src/effects/hud/narrative/RadarProfile.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "slope-rank": {
+    "source": "src/effects/hud/narrative/SlopeRank.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "treemap-cut": {
+    "source": "src/effects/hud/narrative/TreemapCut.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "candle-ticker": {
+    "source": "src/effects/hud/narrative/CandleTicker.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "line-story": {
+    "source": "src/effects/hud/narrative/LineStory.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "pareto-split": {
+    "source": "src/effects/hud/narrative/ParetoSplit.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "rose-bloom": {
+    "source": "src/effects/hud/narrative/RoseBloom.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "stream-river": {
+    "source": "src/effects/hud/narrative/StreamRiver.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "bubble-pack": {
+    "source": "src/effects/hud/narrative/BubblePack.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "table-sort": {
+    "source": "src/effects/hud/narrative/TableSort.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "growth-bars": {
+    "source": "src/effects/hud/narrative/GrowthBars.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "compare-split": {
+    "source": "src/effects/CompareSplit.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "compare-bars": {
+    "source": "src/effects/hud/CompareBars.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label",
+      "warning"
+    ],
+    "status": "connected"
+  },
+  "compare-wipe": {
+    "source": "src/effects/hud/CompareWipe.tsx",
+    "roles": [
+      "frame"
+    ],
+    "status": "connected",
+    "note": "已登记内容角色，未完成独立视觉验收。"
+  },
+  "versus-card": {
+    "source": "src/effects/hud/VersusCard.tsx",
+    "roles": [
+      "group",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "win-lose": {
+    "source": "src/effects/hud/WinLose.tsx",
+    "roles": [
+      "group",
+      "warning"
+    ],
+    "status": "connected"
+  },
+  "fit-split": {
+    "source": "src/effects/hud/FitSplit.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "triple-verdict": {
+    "source": "src/effects/hud/TripleVerdict.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "cost-cut": {
+    "source": "src/effects/hud/CostCut.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "cost-collapse": {
+    "source": "src/effects/hud/CostCollapse.tsx",
+    "roles": [
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "before-after-lanes": {
+    "source": "src/effects/hud/BeforeAfterLanes.tsx",
+    "roles": [
+      "bar",
+      "group",
+      "label"
+    ],
+    "status": "connected",
+    "note": "已登记内容角色，未完成独立视觉验收。"
+  },
+  "rule-card": {
+    "source": "src/effects/hud/RuleCard.tsx",
+    "roles": [
+      "group",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "aim-hit": {
+    "source": "src/effects/hud/AimHit.tsx",
+    "roles": [
+      "group",
+      "icon",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "strike-flip": {
+    "source": "src/effects/hud/StrikeFlip.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "flip-reel": {
+    "source": "src/effects/hud/FlipReel.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected",
+    "note": "已登记内容角色，未完成独立视觉验收。"
+  },
+  "flip-knock": {
+    "source": "src/effects/hud/FlipKnock.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected",
+    "note": "已登记内容角色，未完成独立视觉验收。"
+  },
+  "icon-veto": {
+    "source": "src/effects/hud/IconVeto.tsx",
+    "roles": [
+      "icon",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "pain-cross": {
+    "source": "src/effects/hud/PainCross.tsx",
+    "roles": [
+      "group",
+      "icon"
+    ],
+    "status": "connected"
+  },
+  "pain-shatter": {
+    "source": "src/effects/hud/PainShatter.tsx",
+    "roles": [
+      "group",
+      "icon",
+      "label"
+    ],
+    "status": "connected",
+    "note": "已登记内容角色，未完成独立视觉验收。"
+  },
+  "pain-vortex": {
+    "source": "src/effects/hud/PainVortex.tsx",
+    "roles": [
+      "group",
+      "icon",
+      "label"
+    ],
+    "status": "connected",
+    "note": "已登记内容角色，未完成独立视觉验收。"
+  },
+  "pain-points": {
+    "source": "src/effects/hud/PainPoints.tsx",
+    "roles": [
+      "connector",
+      "group",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "audience-stay": {
+    "source": "src/effects/hud/AudienceStay.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "step-timeline": {
+    "source": "src/effects/hud/StepTimeline.tsx",
+    "roles": [
+      "connector",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "stepper-flow": {
+    "source": "src/effects/hud/StepperFlow.tsx",
+    "roles": [
+      "connector",
+      "icon",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "checklist": {
+    "source": "src/effects/hud/Checklist.tsx",
+    "roles": [
+      "group",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "action-band": {
+    "source": "src/effects/hud/ActionBand.tsx",
+    "roles": [
+      "group",
+      "label",
+      "warning"
+    ],
+    "status": "connected"
+  },
+  "step-climb": {
+    "source": "src/effects/hud/StepClimb.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "timeline-h": {
+    "source": "src/effects/hud/TimelineH.tsx",
+    "roles": [
+      "bar",
+      "connector",
+      "group",
+      "icon",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "flow-chart": {
+    "source": "src/effects/hud/FlowChart.tsx",
+    "roles": [
+      "connector",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "clip-flow": {
+    "source": "src/effects/hud/ClipFlow.tsx",
+    "roles": [
+      "bar",
+      "icon",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "hand-off": {
+    "source": "src/effects/hud/HandOff.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "reuse-slots": {
+    "source": "src/effects/hud/ReuseSlots.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "library-fill": {
+    "source": "src/effects/hud/LibraryFill.tsx",
+    "roles": [
+      "group",
+      "item",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "track-collapse": {
+    "source": "src/effects/hud/TrackCollapse.tsx",
+    "roles": [
+      "group",
+      "label",
+      "mark"
+    ],
+    "status": "connected"
+  },
+  "task-router": {
+    "source": "src/effects/hud/TaskRouter.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "replicate-loop": {
+    "source": "src/effects/hud/ReplicateLoop.tsx",
+    "roles": [
+      "group",
+      "item",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "studio-build": {
+    "source": "src/effects/hud/StudioBuild.tsx",
+    "roles": [
+      "bar",
+      "item",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "style-sediment": {
+    "source": "src/effects/hud/StyleSediment.tsx",
+    "roles": [
+      "group",
+      "label",
+      "reading"
+    ],
+    "status": "connected"
+  },
+  "preset-motion-board": {
+    "source": "src/effects/hud/PresetMotionBoard.tsx",
+    "roles": [
+      "group",
+      "icon"
+    ],
+    "status": "connected",
+    "note": "已登记内容角色，未完成独立视觉验收。"
+  },
+  "chat-volley": {
+    "source": "src/effects/hud/ChatVolley.tsx",
+    "roles": [
+      "item"
+    ],
+    "status": "connected"
+  },
+  "team-up": {
+    "source": "src/effects/hud/TeamUp.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "outline-tree": {
+    "source": "src/effects/hud/OutlineTree.tsx",
+    "roles": [
+      "connector",
+      "group",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "feature-tree": {
+    "source": "src/effects/hud/FeatureTree.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "ecosystem-hub": {
+    "source": "src/effects/hud/EcosystemHub.tsx",
+    "roles": [
+      "icon",
+      "item",
+      "trace"
+    ],
+    "status": "connected"
+  },
+  "magic-bento": {
+    "source": "src/effects/hud/MagicBento.tsx",
+    "roles": [
+      "group",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "quad-map": {
+    "source": "src/effects/hud/QuadMap.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "map-territory": {
+    "source": "src/effects/hud/MapTerritory.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "card-swap": {
+    "source": "src/effects/hud/CardSwap.tsx",
+    "roles": [
+      "group",
+      "item"
+    ],
+    "status": "connected"
+  },
+  "chip-cluster": {
+    "source": "src/effects/hud/ChipCluster.tsx",
+    "roles": [
+      "icon",
+      "item",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "glow-badges": {
+    "source": "src/effects/hud/GlowBadges.tsx",
+    "roles": [
+      "decoration",
+      "item",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "icon-swarm": {
+    "source": "src/effects/hud/IconSwarm.tsx",
+    "roles": [
+      "icon",
+      "item",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "info-board": {
+    "source": "src/effects/hud/InfoBoard.tsx",
+    "roles": [
+      "bar",
+      "connector",
+      "decoration",
+      "excerpt",
+      "frame",
+      "group",
+      "icon",
+      "item",
+      "label",
+      "pigment",
+      "reading",
+      "trace",
+      "warning"
+    ],
+    "status": "connected"
+  },
+  "steer-hint": {
+    "source": "src/effects/hud/SteerHint.tsx",
+    "roles": [
+      "group",
+      "item",
+      "warning"
+    ],
+    "status": "connected"
+  },
+  "term-card": {
+    "source": "src/effects/hud/TermCard.tsx",
+    "roles": [
+      "excerpt",
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "ui-callout": {
+    "source": "src/effects/hud/UICallout.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "icon-pop": {
+    "source": "src/effects/hud/IconPop.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "marker-highlight": {
+    "source": "src/effects/hud/MarkerHighlight.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "entity-chips": {
+    "source": "src/effects/hud/EntityChips.tsx",
+    "roles": [
+      "item",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "hand-lift": {
+    "source": "src/effects/hud/HandLift.tsx",
+    "roles": [
+      "decoration",
+      "group",
+      "icon",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "proof-shot": {
+    "source": "src/effects/hud/ProofShot.tsx",
+    "roles": [
+      "decoration",
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "proof-wall": {
+    "source": "src/effects/hud/ProofWall.tsx",
+    "roles": [
+      "decoration",
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "phone-shot": {
+    "source": "src/effects/hud/PhoneShot.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "doc-scroll": {
+    "source": "src/effects/hud/DocScroll.tsx",
+    "roles": [
+      "frame",
+      "group"
+    ],
+    "status": "connected"
+  },
+  "shot-pop": {
+    "source": "src/effects/hud/ShotPop.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "project-window": {
+    "source": "src/effects/hud/ProjectWindow.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "terminal-3d": {
+    "source": "src/effects/hud/Terminal3D.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "ghost-video": {
+    "source": "src/effects/hud/GhostVideo.tsx",
+    "roles": [],
+    "status": "source",
+    "note": "素材与镜头类：保留用户视频或动画内容；不把媒体像素强行换成纸张。"
+  },
+  "cover-stack": {
+    "source": "src/effects/hud/CoverStack.tsx",
+    "roles": [
+      "frame",
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "cover-flow": {
+    "source": "src/effects/hud/CoverFlow.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "video-showcase": {
+    "source": "src/effects/hud/VideoShowcase.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "clip-parade": {
+    "source": "src/effects/hud/ClipParade.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "photo-halo": {
+    "source": "src/effects/hud/PhotoHalo.tsx",
+    "roles": [
+      "frame"
+    ],
+    "status": "connected"
+  },
+  "clip-ring": {
+    "source": "src/effects/hud/ClipRing.tsx",
+    "roles": [
+      "frame"
+    ],
+    "status": "connected"
+  },
+  "screen-demo": {
+    "source": "src/effects/hud/ScreenDemo.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "demo-tour": {
+    "source": "src/effects/hud/DemoTour.tsx",
+    "roles": [
+      "frame"
+    ],
+    "status": "connected"
+  },
+  "cam-pan": {
+    "source": "src/effects/hud/CamPan.tsx",
+    "roles": [],
+    "status": "source",
+    "note": "素材与镜头类：保留用户视频或动画内容；不把媒体像素强行换成纸张。"
+  },
+  "demo-rail": {
+    "source": "src/effects/hud/DemoRail.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "space-tour": {
+    "source": "src/effects/hud/SpaceTour.tsx",
+    "roles": [
+      "frame",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "pip-shrink": {
+    "source": "src/effects/hud/PipShrink.tsx",
+    "roles": [],
+    "status": "source",
+    "note": "素材与镜头类：保留用户视频或动画内容；不把媒体像素强行换成纸张。"
+  },
+  "layout-shot": {
+    "source": "src/effects/hud/LayoutShot.tsx",
+    "roles": [],
+    "status": "source",
+    "note": "素材与镜头类：保留用户视频或动画内容；不把媒体像素强行换成纸张。"
+  },
+  "cam-frame": {
+    "source": "src/effects/hud/CamFrame.tsx",
+    "roles": [],
+    "status": "source",
+    "note": "素材与镜头类：保留用户视频或动画内容；不把媒体像素强行换成纸张。"
+  },
+  "focus-card": {
+    "source": "src/effects/hud/FocusCard.tsx",
+    "roles": [
+      "group",
+      "icon"
+    ],
+    "status": "connected"
+  },
+  "focus-takeover": {
+    "source": "src/effects/hud/FocusTakeover.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "punch-zoom": {
+    "source": "src/effects/hud/PunchZoom.tsx",
+    "roles": [],
+    "status": "source",
+    "note": "素材与镜头类：保留用户视频或动画内容；不把媒体像素强行换成纸张。"
+  },
+  "burst-halo": {
+    "source": "src/effects/hud/BurstHalo.tsx",
+    "roles": [
+      "label"
+    ],
+    "status": "connected"
+  },
+  "confetti-pop": {
+    "source": "src/effects/hud/ConfettiPop.tsx",
+    "roles": [],
+    "status": "paint",
+    "note": "绘制层使用纸感配色；保留原有粒子/扫光行为。"
+  },
+  "stick-fall": {
+    "source": "src/effects/hud/StickFall.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "chapter-bar": {
+    "source": "src/effects/hud/ChapterBar.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "pin-board": {
+    "source": "src/effects/hud/PinBoard.tsx",
+    "roles": [
+      "group",
+      "label"
+    ],
+    "status": "connected"
+  },
+  "caption-track": {
+    "source": "src/effects/hud/CaptionTrack.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "caption-stream": {
+    "source": "src/effects/hud/narrative/CaptionStream.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "brand-backdrop": {
+    "source": "src/effects/hud/BrandBackdrop.tsx",
+    "roles": [],
+    "status": "source",
+    "note": "整屏品牌底板由画布绘制，保留原有配色与网格运动；不换成纸张。"
+  },
+  "ambient-wash": {
+    "source": "src/effects/hud/AmbientWash.tsx",
+    "roles": [],
+    "status": "paint",
+    "note": "绘制层使用纸感配色；保留原有粒子/扫光行为。"
+  },
+  "dust-field": {
+    "source": "src/effects/hud/DustField.tsx",
+    "roles": [],
+    "status": "paint",
+    "note": "绘制层使用纸感配色；保留原有粒子/扫光行为。"
+  },
+  "letter-glitch": {
+    "source": "src/effects/hud/LetterGlitch.tsx",
+    "roles": [],
+    "status": "paint",
+    "note": "绘制层使用纸感配色；保留原有粒子/扫光行为。"
+  },
+  "glass-pane": {
+    "source": "src/effects/hud/GlassPane.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  },
+  "frost-screen": {
+    "source": "src/effects/hud/FrostScreen.tsx",
+    "roles": [
+      "group"
+    ],
+    "status": "connected"
+  }
+}

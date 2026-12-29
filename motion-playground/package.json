@@ -22,6 +22,7 @@
     "build:manifest": "node scripts/update-build-inputs.mjs"
   },
   "dependencies": {
+    "lottie-web": "^5.13.0",
     "modern-tar": "0.7.6",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"

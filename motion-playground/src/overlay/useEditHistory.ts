@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef } from 'react';
 
 /** Consecutive slider changes share one undo step. A new edit always clears redo. */
 export function useEditHistory<T>(value: T, apply: (value: T) => void) {
@@ -17,7 +17,7 @@ export function useEditHistory<T>(value: T, apply: (value: T) => void) {
       last.current = now;
       return;
     }
-    last.current = force ? -Infinity : now;
+    last.current = now;
     past.current.push(structuredClone(snapshot.current));
     if (past.current.length > 50) past.current.shift();
   }, []);

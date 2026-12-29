@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
 import type { EffectDef, EffectProps } from "./types";
+import { useEnter } from "./useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare } from "./styles/emph";
 import { useCardElapsed, usePlateSpeed } from "./hud/useTimelineTime";
+import { useStageRatio } from "../stage";
 import {
   ACCENT_OPTIONS,
   ACCENT_VAR,
@@ -8,6 +11,8 @@ import {
   OFFSET_DEFAULTS,
   offsetVars,
   THEME_OPTIONS,
+  REFLOW_CONTROL,
+  lockFit,
 } from "./hud/accent";
 
 export interface QuoteLockupParams {
@@ -18,13 +23,45 @@ export interface QuoteLockupParams {
   accent: string;
   offsetX?: number;
   offsetY?: number;
+  /** 拖动时跟着位置重新排版;默认关 = 锁住版式 */
+  reflowOnDrag?: boolean;
 }
 
+function QuoteLockupClassic({ params, playToken }: EffectProps<QuoteLockupParams>) {
+  const { side, quote, author, accent } = params;
+  const entered = useEnter(playToken);
+  // 用 “|” 手动分行,逐行 mask 揭示
+  const lines = quote.split("|").map((l) => l.trim());
 
-/* ══════════ 精修版:照隔离 Opus 原作逐拍移植(renderAt 纯函数 → t 的纯函数) ══════════ */
+  return (
+    <div
+      className={`hud ql hud-anchor hud-anchor--${side} ${entered ? "is-in" : ""}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params) }}
+    >
+      <div data-fx-role="group" className="ql-card hud-glass">
+        <div className="ql-mark hud-fade">&ldquo;</div>
+        <div className="ql-body">
+          {lines.map((line, i) => (
+            <span data-fx-role="excerpt" className="ql-line" key={i}>
+              <span style={{ transitionDelay: `${140 + i * 150}ms` }}>{line}</span>
+            </span>
+          ))}
+        </div>
+        <div data-fx-role="connector" className="ql-rule" />
+        {author && (
+          <div data-fx-role="excerpt" className="ql-author hud-fade" style={{ transitionDelay: "320ms" }} data-small-text="author">
+            {author}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════ 醒目 · 垫底板:照隔离 Opus 原作逐拍移植(renderAt 纯函数 → t 的纯函数) ══════════ */
 
 const qClamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
-const qProg = (t: number, a: number, b: number) => qClamp((t - a) / (b - a), 0, 1);
+const qProg = (t: number, a: number, b: number) => (t <= a ? 0 : t >= b ? 1 : qClamp((t - a) / (b - a), 0, 1)); // 先比端点:退场时刻为 Infinity(没有 __end)时不出 NaN
 const qOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
 const qOutQuint = (x: number) => 1 - Math.pow(1 - x, 5);
 const qInCubic = (x: number) => x * x * x;
@@ -48,9 +85,10 @@ function qCharEm(c: string) {
   if (/[a-z]/.test(c)) return 0.56;
   return 0.4;
 }
-/** 卡片(缩放前)最大宽:不越人脸线(左锚右缘 ≤700,右锚左缘 ≥1220) */
-function qMaxWidth(side: string, scale: number, ox: number) {
-  const SW = 1920;
+/** 卡片(缩放前)最大宽:横版不越人脸线(左锚右缘 ≤700,右锚左缘 ≥1220),竖版左右留 48 */
+function qMaxWidth(vertical: boolean, side: string, scale: number, ox: number) {
+  const SW = vertical ? 1080 : 1920;
+  if (vertical) return qWidthWithin(SW, side, scale, ox, 48);
   // 人脸线只按默认大小(scale=1)、默认位置(offsetX=0)算:用户拉大就真的变大、拖开只平移;按真实大小/偏移只防出画(离边 48)
   return Math.min(qWidthWithin(SW, side, 1, 0, 1220), qWidthWithin(SW, side, scale, ox, 48));
 }
@@ -139,11 +177,14 @@ function qFit(cs: QChar[], maxW: number, base: number, min: number, ls: number):
   return { fs: min, lines: lines.filter((l) => l.length) };
 }
 
-function QuoteLockup({ params, playToken }: EffectProps<QuoteLockupParams>) {
+function QuoteLockupPlate({ params, playToken }: EffectProps<QuoteLockupParams>) {
+  const bare = usePlateBare(); // 新动效·无底板:深色底那层不画,左侧色条和字照常,整体加投影
   const { side, quote, author, accent } = params;
   const extra = params as { __t?: number; __start?: number; __end?: number; scale?: number; __scale?: number };
   const tRaw = useCardElapsed(extra, playToken);
-  const spd = usePlateSpeed(); // 卡点秒数不动,只缩放动作时长
+  const spd = usePlateSpeed(); // 动画速度:没有卡点参数,入场整套节奏按 spd 缩放;退场对齐结束时刻
+  const ratio = useStageRatio();
+  const vertical = ratio === "v";
   const acc = ACCENT_VAR[accent] ?? ACCENT_VAR.blue;
   const dur = typeof extra.__end === "number" ? Math.max(0, extra.__end - (extra.__start ?? 0)) : null;
   const t = dur == null ? tRaw : Math.min(tRaw, dur);
@@ -159,12 +200,17 @@ function QuoteLockup({ params, playToken }: EffectProps<QuoteLockupParams>) {
 
   // ── 排版:卡宽默认 560(原作),内容长就放宽,不越过安全区;放不下先换行再缩 ──
   const cardScale = (Number(extra.scale) || 1) * (Number(extra.__scale) || 1);
-  const maxCardW = qMaxWidth(side, cardScale, params.offsetX ?? 0) * Q_SAFE;
+  // 锁住版式(默认):卡宽按没拖动时算,拖到哪样子都不变;打开 reflowOnDrag 才按拖动后剩多宽重新排
+  const ox = params.offsetX ?? 0;
+  const reflow = !!params.reflowOnDrag;
+  const maxCardW = qMaxWidth(vertical, side, cardScale, reflow ? ox : 0) * Q_SAFE;
   const PADL = 52;
   const PADR = 40;
   const need = Math.max(qWidth(mainSrc, 66, 0.04), ...leadSrc.map((l) => qWidth(l, 44, 0.06))) + PADL + PADR;
   const W = Math.round(Math.min(maxCardW, Math.max(560, need)));
   const avail = W - PADL - PADR;
+  // 锁住版式时拖到边上不重排,整张卡等比缩小,远端离画面边留 48
+  const fitX = lockFit(reflow, qWidthWithin(vertical ? 1080 : 1920, side, cardScale, ox, 48), qWidthWithin(vertical ? 1080 : 1920, side, cardScale, 0, 48), W);
   const leadFits = leadSrc.map((l) => qFit(l, avail, 44, 30, 0.06));
   const leadF = leadFits.length ? Math.min(...leadFits.map((f) => f.fs)) : 44;
   const leadLines = leadFits.flatMap((f) => f.lines);
@@ -307,20 +353,21 @@ function QuoteLockup({ params, playToken }: EffectProps<QuoteLockupParams>) {
   return (
     // 有终点时退场自己收(逐字下沉+底板向右收),行内 opacity:1 盖掉 hud.css 通用的 [data-outro] .hud 淡出
     // 右锚点从右边缘缩放(纵向保持中心),拉大往左长;换卡居中时交给 hud.css 的中心缩放
-    <div className={`hud hud-anchor hud-anchor--${side}`} style={{ ...offsetVars(params), ...(dur != null ? { opacity: 1 } : null), transformOrigin: side === "right" && (params as { centerOnStage?: boolean }).centerOnStage !== true ? "right center" : undefined }}>
+    <div className={`hud hud-anchor hud-anchor--${side}`} style={{ ...offsetVars(params), ...(vertical && cardScale > 1 ? { marginTop: Math.round(78 * (cardScale - 1)) } : null), ...(dur != null ? { opacity: 1 } : null), transformOrigin: side === "right" && (params as { centerOnStage?: boolean }).centerOnStage !== true ? "right center" : undefined }}>
       <div
         style={{
           position: "relative", width: W, boxSizing: "border-box",
           padding: `66px ${PADR}px 30px ${PADL}px`,
           fontFamily: 'var(--hud-font, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif)',
           color: "#fff",
-          transform: `translate(${((1 - pIn) * 24 + pOut * 30).toFixed(2)}px,${bob.toFixed(3)}px)`,
-          filter: undefined,
+          transform: `translate(${((1 - pIn) * 24 + pOut * 30).toFixed(2)}px,${bob.toFixed(3)}px)${fitX < 1 ? ` scale(${fitX.toFixed(4)})` : ""}`,
+          transformOrigin: side === "right" ? "100% 50%" : "0 50%",
+          filter: bare ? BARE_SHADOW : undefined,
         }}
       >
         <div
           style={{
-            position: "absolute", inset: 0, borderRadius: 6, display: undefined,
+            position: "absolute", inset: 0, borderRadius: 6, display: bare ? "none" : undefined,
             background: "linear-gradient(135deg, rgba(28,24,20,0.86) 0%, rgba(16,14,12,0.80) 100%)",
             boxShadow: "0 24px 60px rgba(0,0,0,0.28), inset 0 0 0 1px rgba(255,255,255,0.06)",
             clipPath: `inset(0 ${((1 - pIn) * 100).toFixed(3)}% 0 ${(pOut * 100).toFixed(3)}% round 6px)`,
@@ -347,7 +394,7 @@ function QuoteLockup({ params, playToken }: EffectProps<QuoteLockupParams>) {
             key={`l${i}`}
             style={{
               position: "relative", whiteSpace: "nowrap", fontSize: leadF, lineHeight: 1.4, fontWeight: 300, letterSpacing: "0.06em",
-              color: `rgba(255,255,255,${qLerp(1, 0.62, dim).toFixed(3)})`,
+              color: `rgba(255,255,255,${qLerp(1, bare ? 0.9 : 0.62, dim).toFixed(3)})`, // 无底板压亮画面,铺垫行别压太暗
             }}
           >
             {renderLine(ln, leadChar)}
@@ -367,7 +414,7 @@ function QuoteLockup({ params, playToken }: EffectProps<QuoteLockupParams>) {
         <div
           style={{
             display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, marginTop: 8, marginRight: 8,
-            fontSize: signF, lineHeight: 1.4, fontWeight: 400, color: "rgba(255,255,255,0.72)", letterSpacing: "0.12em",
+            fontSize: signF, lineHeight: 1.4, fontWeight: 400, color: bare ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.72)", letterSpacing: "0.12em",
             visibility: sign ? "visible" : "hidden",
           }}
         >
@@ -393,9 +440,14 @@ function QuoteLockup({ params, playToken }: EffectProps<QuoteLockupParams>) {
   );
 }
 
+/** 醒目=垫底板时换成 QuoteLockupPlate(逐帧动画版);其余情况原卡原样 */
+function QuoteLockup(props: EffectProps<QuoteLockupParams>) {
+  return useEmph() === "plate" ? <QuoteLockupPlate {...props} /> : <QuoteLockupClassic {...props} />;
+}
 
 export const quoteLockupDef: EffectDef<QuoteLockupParams> = {
   id: "quote-lockup",
+  vTier: "half",
   name: "QuoteLockup",
   description: "金句定格卡 · 逐行揭示后定格",
   tags: ["逐条落位"],
@@ -423,6 +475,7 @@ export const quoteLockupDef: EffectDef<QuoteLockupParams> = {
     { key: "author", label: "署名", type: "text" },
     { key: "accent", label: "强调色", type: "select", options: ACCENT_OPTIONS },
     ...OFFSET_CONTROLS,
+    REFLOW_CONTROL,
   ],
   Component: QuoteLockup,
 };

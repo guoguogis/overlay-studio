@@ -1,239 +1,260 @@
 {
   "version": 1,
   "theme": "dark",
-  "breath": true,
+  "emph": "plate",
   "cards": [
     {
-      "id": "card-1",
+      "id": "demo-chapter",
       "kind": "chapter-bar",
       "start": 0,
-      "end": 28,
+      "end": 30,
       "params": {
-        "chapters": "动效之痛 0 | 三步出片 5.5 | 你说了算 15 | 一帧不压 21.5",
+        "chapters": "告别关键帧 0 | 卡片库 3.5 | 自动编排 10.5 | 定稿导出 21",
+        "accent": "blue",
+        "showProgress": true
+      }
+    },
+    {
+      "id": "demo-s1-pain",
+      "kind": "pain-shatter",
+      "start": 0,
+      "end": 3.5,
+      "params": {
+        "position": "left",
+        "kicker": "THE OLD WAY",
+        "kickerZh": "以前做动效",
+        "pains": "一帧帧拖关键帧|clock\n每期从零排版|layers\n改一处动全身|warn",
+        "times": "0.1|0.5|0.9",
+        "crossAt": 1.5,
+        "solveZh": "换成现成的卡",
+        "solveEn": "THE FIX",
+        "solveIcon": "check",
+        "solveAt": 1.9,
         "accent": "blue"
       }
     },
     {
-      "id": "card-2",
-      "kind": "caption-track",
-      "start": 0,
-      "end": 28,
+      "id": "demo-s2-metric",
+      "kind": "metric-focus",
+      "start": 3.5,
+      "end": 7,
       "params": {
-        "lines": "0|2.8|口播视频最头疼的,是*后期动效*|Motion graphics is the worst part of talking-head editing\n2.8|5.5|一个个拖*关键帧*,拖到眼花|Dragging keyframes one by one, until your eyes glaze over\n5.5|8.7|Overlay Studio 把它变成*三步*|Overlay Studio turns it into three steps\n8.7|11.9|一整套*做好的动效卡*,即插即用|A full set of ready-made overlay cards, plug and play\n11.9|15|把字幕稿丢给 AI,按*语义*自动编排|Hand the SRT to AI, it arranges by meaning\n15|18.2|在画布上*拖一拖*,改改颜色和大小|Drag on the canvas, tweak color and size\n18.2|21.5|哪张不顺眼,点忽略,*你说了算*|Don't like a card? Ignore it. You decide\n21.5|24.8|导出*透明动效层*,拖进剪映就能用|Export a transparent overlay, drop it into any editor\n24.8|28|原片 4K *一帧不压*,现在就试试|Your 4K footage is never re-encoded. Try it now",
+        "side": "left",
+        "kicker": "动效卡",
+        "value": 501,
+        "decimals": 0,
+        "suffix": " 张",
+        "caption": "含 23 种动效字幕 · 开箱即用",
         "accent": "blue"
-      },
-      "lintOff": [
-        "caption-track"
-      ]
+      }
     },
     {
-      "id": "card-3",
-      "kind": "blur-text",
-      "start": 0.2,
-      "end": 2.8,
+      "id": "demo-s3-bento",
+      "kind": "magic-bento",
+      "start": 7,
+      "end": 10.5,
       "params": {
         "position": "center",
-        "text": "口播视频|最头疼的|*后期动效*",
-        "staggerMs": 380,
-        "accent": "blue"
-      }
-    },
-    {
-      "id": "card-4",
-      "kind": "pin-board",
-      "start": 2.8,
-      "end": 5.5,
-      "params": {
-        "position": "left",
-        "title": "为什么头疼",
-        "subtitle": "后期动效",
-        "items": "一个个拖关键帧|拖到眼花|新手劝退第一名",
-        "stepMs": 700,
-        "accent": "blue"
-      }
-    },
-    {
-      "id": "card-5",
-      "kind": "rank-bars",
-      "start": 3.2,
-      "end": 5.5,
-      "params": {
-        "position": "right",
-        "title": "后期哪步最磨人 · 示意",
-        "rows": "动效,52|字幕,28|剪辑,20",
-        "suffix": "%",
-        "accent": "blue"
-      }
-    },
-    {
-      "id": "card-6",
-      "kind": "step-timeline",
-      "start": 5.6,
-      "end": 8.7,
-      "params": {
-        "position": "left",
-        "title": "《*三步*出片》",
-        "steps": "丢一份字幕稿|AI 按语义编排|导出透明动效层",
-        "revealed": 3,
+        "eyebrow": "按口播说什么来挑",
+        "cells": "NUM,一个数字,滚动定格、圆环注水|02,数据图表,条形赛跑、增长曲线|03,对比取舍,左右对照、划掉翻转|04,步骤流程,一步步点亮|05,金句截图,定格、引用、真截图",
+        "icons": "chart|bolt|target|layers|star",
+        "spotMs": 600,
         "accent": "blue",
-        "tagZh": "出片流程"
+        "scale": 0.85,
+        "offsetY": -220
       }
     },
     {
-      "id": "card-7",
-      "kind": "punch-pill",
-      "start": 6.4,
-      "end": 8.7,
+      "id": "demo-s4-flow",
+      "kind": "stepper-flow",
+      "start": 10.5,
+      "end": 14,
       "params": {
-        "position": "top-right",
-        "text": "不用再拖关键帧",
-        "icon": "",
-        "accent": "blue"
+        "position": "center",
+        "steps": "字幕稿|AI 读懂意思|按段配卡|编辑台微调",
+        "stepMs": 700,
+        "accent": "blue",
+        "offsetY": -150
       }
     },
     {
-      "id": "card-8",
-      "kind": "odometer",
-      "start": 8.7,
-      "end": 11.9,
+      "id": "demo-s5-bars",
+      "kind": "bar-race",
+      "start": 14,
+      "end": 18,
       "params": {
         "position": "left",
-        "kicker": "CARD LIBRARY",
-        "value": 20,
-        "unit": "种",
-        "label": "做好的动效卡 · 即插即用",
+        "kicker": "BAR RACE",
+        "kickerZh": "三个方案比一比",
+        "rows": "方案 A 86|方案 B 64|方案 C 48",
+        "unit": "%",
+        "stepMs": 500,
+        "layout": "h",
+        "verdict": "✓ A 胜出",
         "accent": "blue"
       }
     },
     {
-      "id": "card-9",
+      "id": "demo-s6-flip",
+      "kind": "strike-flip",
+      "start": 18,
+      "end": 21,
+      "params": {
+        "position": "center",
+        "aText": "普通版 = 一块半透明底",
+        "bText": "精修版:新动效 + 醒目底板",
+        "strikeAtMs": 900,
+        "accent": "blue",
+        "offsetY": -420
+      }
+    },
+    {
+      "id": "demo-s7-slam",
+      "kind": "slam-quote",
+      "start": 21,
+      "end": 24.5,
+      "params": {
+        "position": "center",
+        "lines": "拖一拖|改改色\n最后|*你说了算*",
+        "times": "0|0.6|1.4|1.8",
+        "dimPast": true,
+        "accent": "blue",
+        "offsetY": -380
+      }
+    },
+    {
+      "id": "demo-s8-ring",
       "kind": "ring-metric",
-      "start": 9.2,
-      "end": 11.9,
+      "start": 24.5,
+      "end": 28,
       "params": {
         "position": "right",
-        "kicker": "PLUG & PLAY",
+        "kicker": "原片画质",
         "value": 100,
         "max": 100,
         "decimals": 0,
         "unit": "%",
-        "label": "每张卡开箱即用",
+        "label": "透明动效层 · 4K 原片一帧不压",
         "accent": "blue"
       }
     },
     {
-      "id": "card-10",
-      "kind": "checklist",
-      "start": 11.9,
-      "end": 15,
+      "id": "demo-s9-final",
+      "kind": "char-assemble",
+      "start": 28,
+      "end": 30,
       "params": {
-        "position": "left",
-        "title": "AI 拿到字幕稿之后",
-        "items": "识别内容类型|匹配动效卡|对齐字幕时间",
-        "checked": 3,
-        "stepMs": 850,
-        "accent": "blue"
-      }
-    },
-    {
-      "id": "card-11",
-      "kind": "term-card",
-      "start": 12.3,
-      "end": 15,
-      "params": {
-        "position": "right",
-        "en": "Semantic Layout",
-        "term": "语义编排",
-        "def": "AI 先读懂这句话在说什么,再挑最合适的那张卡。",
-        "accent": "blue"
-      }
-    },
-    {
-      "id": "card-12",
-      "kind": "focus-card",
-      "start": 15.1,
-      "end": 18.2,
-      "params": {
-        "side": "right",
-        "bg": "cream",
-        "items": "拖一拖改位置|换颜色和大小|不顺眼就换卡",
-        "stepMs": 950,
+        "lead": "Overlay Studio",
+        "word": "现在就试",
         "accent": "blue",
-        "eyebrow": "编辑台 · 随手改"
-      },
-      "lintOff": [
-        "missing-cam"
-      ]
-    },
-    {
-      "id": "card-13",
-      "kind": "versus-card",
-      "start": 18.2,
-      "end": 21.5,
-      "params": {
-        "aKicker": "别人的工具",
-        "aTitle": "AI 定稿",
-        "aSub": "它排成什么样就是什么样",
-        "bKicker": "这里",
-        "bTitle": "你定稿",
-        "bSub": "拖动 · 换色 · 换卡 · 点忽略",
-        "winner": "b"
+        "scale": 1.4,
+        "offsetY": -220
       }
     },
     {
-      "id": "card-14",
-      "kind": "entity-chips",
-      "start": 21.6,
-      "end": 24.8,
+      "id": "demo-s9-sweep",
+      "kind": "light-sweep",
+      "start": 28.6,
+      "end": 30,
+      "params": {}
+    },
+    {
+      "id": "demo-cap-1",
+      "kind": "caption-slam",
+      "start": 0,
+      "end": 3.5,
       "params": {
-        "position": "left",
-        "chips": "light|Overlay Studio|透明动效层\ndark|剪映 · PR · 达芬奇|拖进去就能用",
-        "note": "EXPORT|PRORES 4444 · ALPHA",
-        "stepMs": 500,
-        "vsText": "→",
-        "accent": "blue"
+        "title": "口播加动效,别再一帧帧拖关键帧",
+        "keyword": "关键帧",
+        "captionY": 90
       }
     },
     {
-      "id": "card-15",
-      "kind": "terminal-3d",
-      "start": 21.9,
-      "end": 24.8,
+      "id": "demo-cap-2",
+      "kind": "caption-bounce",
+      "start": 3.5,
+      "end": 7,
       "params": {
-        "position": "right",
-        "file": "export — 导出",
-        "lines": "$ 导出 --透明 --4k|# 只渲染动效层,原片不动|❯ 逐帧渲染 ...|✓ overlay.mov 已写出",
-        "cps": 30
+        "title": "501 张动效卡,开箱即用",
+        "keyword": "501",
+        "captionY": 90
       }
     },
     {
-      "id": "card-16",
-      "kind": "stat-proof",
-      "start": 24.8,
+      "id": "demo-cap-3",
+      "kind": "caption-wave",
+      "start": 7,
+      "end": 10.5,
+      "params": {
+        "title": "数字、对比、流程,都有现成的卡",
+        "keyword": "现成",
+        "captionY": 90
+      }
+    },
+    {
+      "id": "demo-cap-4",
+      "kind": "caption-typewriter",
+      "start": 10.5,
+      "end": 14,
+      "params": {
+        "title": "字幕稿交给 AI,按意思自动配卡",
+        "keyword": "自动配卡",
+        "captionY": 90
+      }
+    },
+    {
+      "id": "demo-cap-5",
+      "kind": "caption-wipe",
+      "start": 14,
+      "end": 18,
+      "params": {
+        "title": "念到一组数,条形图自己跑起来",
+        "keyword": "跑起来",
+        "captionY": 90
+      }
+    },
+    {
+      "id": "demo-cap-6",
+      "kind": "caption-flip",
+      "start": 18,
+      "end": 21,
+      "params": {
+        "title": "一百多张卡有精修版,打开更醒目",
+        "keyword": "精修版",
+        "captionY": 90
+      }
+    },
+    {
+      "id": "demo-cap-7",
+      "kind": "caption-highlight",
+      "start": 21,
+      "end": 24.5,
+      "params": {
+        "title": "拖一拖、改改色,你说了算",
+        "keyword": "你说了算",
+        "captionY": 90
+      }
+    },
+    {
+      "id": "demo-cap-8",
+      "kind": "caption-editorial",
+      "start": 24.5,
       "end": 28,
       "params": {
-        "position": "left",
-        "kicker": "LOSSLESS EXPORT",
-        "kickerZh": "透明动效层",
-        "value": 0,
-        "suffix": " 帧",
-        "prefix": "",
-        "footEn": "PRORES 4444 · ALPHA",
-        "footZh": "原片压缩损失 · 4K 直出",
-        "countMs": 900,
-        "accent": "blue"
+        "title": "导出透明层,4K 原片一帧不压",
+        "keyword": "一帧不压",
+        "captionY": 90
       }
     },
     {
-      "id": "card-17",
-      "kind": "quote-lockup",
-      "start": 25.3,
-      "end": 28,
+      "id": "demo-cap-9",
+      "kind": "caption-zoom",
+      "start": 28,
+      "end": 30,
       "params": {
-        "side": "right",
-        "quote": "原片 4K|一帧不压,|现在就试试。",
-        "author": "— Overlay Studio",
-        "accent": "blue"
+        "title": "现在就试试",
+        "keyword": "试试",
+        "captionY": 90
       }
     }
   ]

@@ -1,0 +1,2238 @@
+{
+  "caption-bounce": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-reveal": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-editorial": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-typewriter": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-karaoke": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-wipe": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-wave": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-flip": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-zoom": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-slam": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-slide": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-drop": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-tracking": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-focus": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-glitch": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-neon": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-outline": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-highlight": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-underline": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-split": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-shutter": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-orbit": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-elastic": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "zy-title-stack": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-title-bulbs": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-chapter-blink": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-chapter-roll": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-chapter-tag": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-follow-hand": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-comment-mic": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-quote-accent": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-quote-press": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-quote-flip": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-verdict-gavel": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-verdict-seal": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-word-flank": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-word-rain": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-num-slot": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-num-jelly": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-share-pizza": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-share-tube": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-rank-podium": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-rank-race": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-trend-noodle": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-trend-days": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-vs-seesaw": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-vs-push": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-vs-turn": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-flip-knock": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-pain-tower": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-steps-hop": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-steps-pipe": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-check-pop": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-check-basket": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-time-train": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-time-beads": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-map-balloons": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-index-lift": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-grid-tetris": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-grid-wheel": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-aside": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-term-peek": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-point-spot": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-point-lasso": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-name-bounce": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-name-tag": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-shot-shape": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-shot-peel": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-wall-beat": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-wall-belt": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-video-tv": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-video-watch": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-corner-eyes": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-bar-noodle": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-bar-runner": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-cam-tv": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-cam-sticker": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-cam-curtain": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-cap-tiles": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-cap-duet": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "zy-cap-ball": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-board": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-wall": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-punch": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-giant": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-band": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-chapter": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-index": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-spread": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-tickets": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-checklist": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-notes": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-title": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-cutout": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-tear": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-follow": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-comment": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-chapterstrip": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-highlight": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-stamp": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-tag": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-number": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-strike": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-note": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-name": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-arrow": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-clip": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-frame": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-pie": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-bars": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-line": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-versus": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-flow": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-corner": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-tabs": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-ruler": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-camphoto": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-camtorn": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-camsplit": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-subhand": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-subtape": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-subcut": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-sticker": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-receipt": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-progress": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-rank": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-calendar": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-before": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-crumple": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-relation": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-recipe": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-map": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-table": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-bubble": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-circle": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-badge": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-polaroid": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "scrap-album": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "variety-impact": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-reaction": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-bubble": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-reveal": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-versus": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-score": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-vote": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-countdown": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-mission": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-award": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-nameplate": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-qa": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-ranking": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-photo": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "variety-celebrate": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "fin-tree": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-ledger": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-line": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-duo": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-tag": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-figure": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-quote": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-plate": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-tick": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-spark": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-title": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-bigno": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-follow": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-seal": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-flank": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-ring": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-bars": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-duel": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-strike": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-dates": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-orbit": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-deck": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-entry": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-footnote": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-loupe": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-callout": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-exhibit": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-constellation": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-pip": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-orbitcam": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-splitcam": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-screen": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-progress": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-sub": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-subbar": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-subfocus": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-cover": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-chapter": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-next": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-spot": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-page": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-verdict": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-focus": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-flipboard": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-ticker": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-wedge": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-table": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-slider": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-alert": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-path": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-matrix": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-rail": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-hourglass": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-standee": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-macro": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-wall": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "fin-cine": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-ledger": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-title": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-cover": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-chapter": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-toc": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-contact": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-share": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-compare": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-flow": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-exhibit": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-redline": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-line": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-rank": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-timeline": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-tree": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-dimension": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-pip": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-cornercam": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-splitcam": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-topic": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-sectionbar": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-sub": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-subbar": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-subfocus": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-progress": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-nameplate": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-quote": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-article": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-underline": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-verdict": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-note": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-keyword": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-flank": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-figure": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-range": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-block": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-table": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-bars": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-wipe": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-risk": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-steps": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-check": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-evidence": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-deadline": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-element": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-points": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-case": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-term": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-footnote": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-callout": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-credential": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-listing": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-gallery": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-shelf": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-screen": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-split": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "pro-invite": {
+    "selector": ":scope > *",
+    "mode": "surface",
+    "note": "成套风格卡保留自身材质与配色；登记最外层，只供风格对照巡检。"
+  },
+  "cyber-neon": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-terminal": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-alert": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-identity": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-target": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-radar": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-energy": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-data": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-network": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-flow": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-hologram": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-access": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-map": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-spectrum": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "cyber-mission": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-headline": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-poster": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-tear": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-stamp": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-xerox": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-compare": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-steps": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-metric": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-bars": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-warning": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-formula": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-checklist": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-proscons": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-pyramid": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "zine-sem-funnel": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-keyword": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-reveal": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-bounce": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-stretch": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-slide": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-rotate": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-hero": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-focus": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-sem-compare": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-sem-steps": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-sem-metric": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-sem-quote": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-sem-warning": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-sem-formula": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "kinetic-sem-proscons": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-card": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-panel": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-tag": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-button": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-orb": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-compare": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-steps": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-metric": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-bars": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-timeline": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-quote": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-warning": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-cycle": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-balance": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "glass-sem-funnel": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "doodle-stickman": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-arrow": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-circle": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-icon": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-process": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-speech": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-relationship": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-before-after": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-scene": {
+    "selector": ".dd-root",
+    "mode": "surface"
+  },
+  "doodle-sem-metric": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "doodle-sem-bars": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "doodle-sem-quote": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "doodle-sem-warning": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "doodle-sem-formula": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "doodle-sem-checklist": {
+    "selector": ".sp-root",
+    "mode": "surface"
+  },
+  "section-head": {
+    "selector": ".shd-box",
+    "mode": "surface"
+  },
+  "stroke-title": {
+    "selector": ".stk-col",
+    "mode": "surface"
+  },
+  "duo-title": {
+    "selector": ".dtt-chip",
+    "mode": "surface"
+  },
+  "kinetic-words": {
+    "selector": ".kw",
+    "mode": "surface"
+  },
+  "clock-promise": {
+    "selector": ".ckp-top",
+    "mode": "surface"
+  },
+  "warp-title": {
+    "selector": ".wpt-title",
+    "mode": "atmosphere"
+  },
+  "light-sweep": {
+    "selector": ".ls-band",
+    "mode": "atmosphere"
+  },
+  "converge": {
+    "selector": ".cv-node, .cv-core",
+    "mode": "surface"
+  },
+  "follow-cta": {
+    "selector": ".fct-card",
+    "mode": "surface"
+  },
+  "like-save": {
+    "selector": ".lks-btn",
+    "mode": "surface"
+  },
+  "quote-lockup": {
+    "selector": ".ql-card",
+    "mode": "surface"
+  },
+  "quote-cite": {
+    "selector": ".qc-card",
+    "mode": "surface"
+  },
+  "punch-pill": {
+    "selector": ".pp-pill",
+    "mode": "surface"
+  },
+  "formula-pill": {
+    "selector": ".fpl-pill",
+    "mode": "surface"
+  },
+  "slam-quote": {
+    "selector": ".slq-line",
+    "mode": "surface"
+  },
+  "word-spin": {
+    "selector": ".ws",
+    "mode": "surface"
+  },
+  "blur-text": {
+    "selector": ".bt-line",
+    "mode": "surface"
+  },
+  "decrypt-text": {
+    "selector": ".dt",
+    "mode": "surface"
+  },
+  "true-focus": {
+    "selector": ".tf-line",
+    "mode": "surface"
+  },
+  "char-assemble": {
+    "selector": ".ca",
+    "mode": "surface"
+  },
+  "type-shift": {
+    "selector": ".ts-line",
+    "mode": "surface"
+  },
+  "rolling-letters": {
+    "selector": ".rl-block",
+    "mode": "surface"
+  },
+  "karaoke-line": {
+    "selector": ".kl-line",
+    "mode": "surface"
+  },
+  "word-flank": {
+    "selector": ".wfk-word",
+    "mode": "surface"
+  },
+  "metric-focus": {
+    "selector": ".mf-card",
+    "mode": "surface"
+  },
+  "odometer": {
+    "selector": ".od",
+    "mode": "surface"
+  },
+  "ring-metric": {
+    "selector": ".rm",
+    "mode": "surface"
+  },
+  "number-beats": {
+    "selector": ".nb-texts",
+    "mode": "surface"
+  },
+  "stat-proof": {
+    "selector": ".spf-box",
+    "mode": "surface"
+  },
+  "fact-stack": {
+    "selector": ".fst-pill",
+    "mode": "surface"
+  },
+  "drop-arrow": {
+    "selector": ".dpa",
+    "mode": "surface"
+  },
+  "dot-crowd": {
+    "selector": ".dcw",
+    "mode": "surface"
+  },
+  "rank-bars": {
+    "selector": ".rb",
+    "mode": "surface"
+  },
+  "bar-race": {
+    "selector": ".brc-box",
+    "mode": "surface"
+  },
+  "stack-share": {
+    "selector": ".sst-card",
+    "mode": "surface"
+  },
+  "column-stack": {
+    "selector": ".cst-card",
+    "mode": "surface"
+  },
+  "stair-bars": {
+    "selector": ".stb-card",
+    "mode": "surface"
+  },
+  "compound-bars": {
+    "selector": ".cpb",
+    "mode": "surface"
+  },
+  "growth-curve": {
+    "selector": ".gcv-box",
+    "mode": "surface"
+  },
+  "diverge-lines": {
+    "selector": ".djv-box",
+    "mode": "surface"
+  },
+  "multiply-grid": {
+    "selector": ".mpg-card",
+    "mode": "surface"
+  },
+  "tier-gate": {
+    "selector": ".tgt",
+    "mode": "surface"
+  },
+  "scale-swap": {
+    "selector": ".ssw-card",
+    "mode": "surface"
+  },
+  "share-shift": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "spectrum-marker": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "galton-dist": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "donut-split": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "waterfall-bridge": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "bullet-target": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "waffle-fill": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "scatter-cluster": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "heat-calendar": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "radar-profile": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "slope-rank": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "treemap-cut": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "candle-ticker": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "line-story": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "pareto-split": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "rose-bloom": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "stream-river": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "bubble-pack": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "table-sort": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "growth-bars": {
+    "selector": ".nv",
+    "mode": "surface"
+  },
+  "compare-split": {
+    "selector": ".cp-card",
+    "mode": "surface"
+  },
+  "compare-bars": {
+    "selector": ".cpb-card",
+    "mode": "surface"
+  },
+  "compare-wipe": {
+    "selector": ".cw-frame",
+    "mode": "frame"
+  },
+  "versus-card": {
+    "selector": ".vs-side",
+    "mode": "surface"
+  },
+  "win-lose": {
+    "selector": ".wnl-box",
+    "mode": "surface"
+  },
+  "fit-split": {
+    "selector": ".fsp-col",
+    "mode": "surface"
+  },
+  "triple-verdict": {
+    "selector": ".tvd-row",
+    "mode": "surface"
+  },
+  "cost-cut": {
+    "selector": ".cct-box",
+    "mode": "surface"
+  },
+  "cost-collapse": {
+    "selector": ".ccl",
+    "mode": "surface"
+  },
+  "before-after-lanes": {
+    "selector": ".bal-lane",
+    "mode": "surface"
+  },
+  "rule-card": {
+    "selector": ".rlc-box",
+    "mode": "surface"
+  },
+  "aim-hit": {
+    "selector": ".aim-chip",
+    "mode": "surface"
+  },
+  "strike-flip": {
+    "selector": ".sf",
+    "mode": "surface"
+  },
+  "flip-reel": {
+    "selector": ".frl-win",
+    "mode": "surface"
+  },
+  "flip-knock": {
+    "selector": ".fkn-line",
+    "mode": "surface"
+  },
+  "icon-veto": {
+    "selector": ".ivt-badge",
+    "mode": "surface"
+  },
+  "pain-cross": {
+    "selector": ".pcr",
+    "mode": "surface"
+  },
+  "pain-shatter": {
+    "selector": ".psh-tape",
+    "mode": "surface"
+  },
+  "pain-vortex": {
+    "selector": ".pvx-chip",
+    "mode": "surface"
+  },
+  "pain-points": {
+    "selector": ".pn",
+    "mode": "surface"
+  },
+  "audience-stay": {
+    "selector": ".aust-frame",
+    "mode": "frame"
+  },
+  "step-timeline": {
+    "selector": ".st-chip",
+    "mode": "surface"
+  },
+  "stepper-flow": {
+    "selector": ".sp-node",
+    "mode": "surface"
+  },
+  "checklist": {
+    "selector": ".ck",
+    "mode": "surface"
+  },
+  "action-band": {
+    "selector": ".acb-card",
+    "mode": "surface"
+  },
+  "step-climb": {
+    "selector": ".scl-block",
+    "mode": "surface"
+  },
+  "timeline-h": {
+    "selector": ".th",
+    "mode": "surface"
+  },
+  "flow-chart": {
+    "selector": ".fc-node",
+    "mode": "surface"
+  },
+  "clip-flow": {
+    "selector": ".cfw-chip, .cfw-out",
+    "mode": "surface"
+  },
+  "hand-off": {
+    "selector": ".hof-target, .hof-card",
+    "mode": "surface"
+  },
+  "reuse-slots": {
+    "selector": ".rsl-card, .rsl-slot",
+    "mode": "surface"
+  },
+  "library-fill": {
+    "selector": ".lbf-panel",
+    "mode": "surface"
+  },
+  "track-collapse": {
+    "selector": ".tcl-panel, .tcl-card",
+    "mode": "surface"
+  },
+  "task-router": {
+    "selector": ".trt-src, .trt-bin",
+    "mode": "surface"
+  },
+  "replicate-loop": {
+    "selector": ".rpl-lib, .rpl-cell",
+    "mode": "surface"
+  },
+  "studio-build": {
+    "selector": ".sbd-chip, .sbd-slot",
+    "mode": "surface"
+  },
+  "style-sediment": {
+    "selector": ".stsd-layer",
+    "mode": "surface"
+  },
+  "preset-motion-board": {
+    "selector": ".pmb",
+    "mode": "surface"
+  },
+  "chat-volley": {
+    "selector": ".cvl-chip, .cvl-bub",
+    "mode": "surface"
+  },
+  "team-up": {
+    "selector": ".tmu",
+    "mode": "surface"
+  },
+  "outline-tree": {
+    "selector": ".ot",
+    "mode": "surface"
+  },
+  "feature-tree": {
+    "selector": ".ftr-parent, .ftr-kid",
+    "mode": "surface"
+  },
+  "ecosystem-hub": {
+    "selector": ".eh-node",
+    "mode": "surface"
+  },
+  "magic-bento": {
+    "selector": ".mb-cell",
+    "mode": "surface"
+  },
+  "quad-map": {
+    "selector": ".qmp-panel",
+    "mode": "surface"
+  },
+  "map-territory": {
+    "selector": ".mpt-panel",
+    "mode": "surface"
+  },
+  "card-swap": {
+    "selector": ".cs-card",
+    "mode": "surface"
+  },
+  "chip-cluster": {
+    "selector": ".cc-ic",
+    "mode": "surface"
+  },
+  "glow-badges": {
+    "selector": ".gbd-badge",
+    "mode": "surface"
+  },
+  "icon-swarm": {
+    "selector": ".isw-chip",
+    "mode": "surface"
+  },
+  "info-board": {
+    "selector": ".ibd-panel",
+    "mode": "surface"
+  },
+  "steer-hint": {
+    "selector": ".sh-card",
+    "mode": "surface"
+  },
+  "term-card": {
+    "selector": ".tc-card",
+    "mode": "surface"
+  },
+  "ui-callout": {
+    "selector": ".uc-tag",
+    "mode": "surface"
+  },
+  "icon-pop": {
+    "selector": ".icp-card",
+    "mode": "surface"
+  },
+  "marker-highlight": {
+    "selector": ".mk",
+    "mode": "surface"
+  },
+  "entity-chips": {
+    "selector": ".etc-chip",
+    "mode": "surface"
+  },
+  "hand-lift": {
+    "selector": ".hlf-card",
+    "mode": "surface"
+  },
+  "proof-shot": {
+    "selector": ".psh-frame, .psh-tag",
+    "mode": "frame"
+  },
+  "proof-wall": {
+    "selector": ".pwl-cell, .pwl-tag",
+    "mode": "frame"
+  },
+  "phone-shot": {
+    "selector": ".phs-body, .phs-tag",
+    "mode": "frame"
+  },
+  "doc-scroll": {
+    "selector": ".dsc-box",
+    "mode": "surface"
+  },
+  "shot-pop": {
+    "selector": ".shp-frame",
+    "mode": "frame"
+  },
+  "project-window": {
+    "selector": ".pw-win",
+    "mode": "surface"
+  },
+  "terminal-3d": {
+    "selector": ".t3-card",
+    "mode": "surface"
+  },
+  "ghost-video": {
+    "selector": ".gsv-media",
+    "mode": "frame"
+  },
+  "cover-stack": {
+    "selector": ".cvs-item",
+    "mode": "surface"
+  },
+  "cover-flow": {
+    "selector": ".cf-cap",
+    "mode": "surface"
+  },
+  "video-showcase": {
+    "selector": ".vsc-screen",
+    "mode": "frame"
+  },
+  "clip-parade": {
+    "selector": ".clp-screen",
+    "mode": "frame"
+  },
+  "photo-halo": {
+    "selector": ".pho-card",
+    "mode": "frame"
+  },
+  "clip-ring": {
+    "selector": ".crg-slot",
+    "mode": "frame"
+  },
+  "screen-demo": {
+    "selector": ".sd-win",
+    "mode": "frame"
+  },
+  "demo-tour": {
+    "selector": ".dtr-frame",
+    "mode": "frame"
+  },
+  "cam-pan": {
+    "selector": ".cpn-move",
+    "mode": "frame"
+  },
+  "demo-rail": {
+    "selector": ".dmr-win",
+    "mode": "frame"
+  },
+  "space-tour": {
+    "selector": ".b3s-card",
+    "mode": "surface"
+  },
+  "pip-shrink": {
+    "selector": ".pips-ring",
+    "mode": "camera",
+    "note": "缩窗运镜保留口播原片；只有落位框随风格变化。"
+  },
+  "layout-shot": {
+    "selector": ".lys-slot, .lys-ring",
+    "mode": "surface",
+    "note": "版式运镜：口播原片不动；内容框底板和落位框随风格变化。"
+  },
+  "cam-frame": {
+    "selector": ".cfr-ring",
+    "mode": "frame"
+  },
+  "focus-card": {
+    "selector": ".fcd-chip, .fcd-cam",
+    "mode": "surface"
+  },
+  "focus-takeover": {
+    "selector": ".fto-item",
+    "mode": "surface"
+  },
+  "punch-zoom": {
+    "selector": ".pz-cam",
+    "mode": "camera",
+    "note": "纯运镜保留原片与变焦；无独立图形需要换肤。"
+  },
+  "burst-halo": {
+    "selector": ".bhl-ring",
+    "mode": "atmosphere"
+  },
+  "confetti-pop": {
+    "selector": ".cfp-bit",
+    "mode": "atmosphere"
+  },
+  "stick-fall": {
+    "selector": ".stk-blk",
+    "mode": "surface"
+  },
+  "chapter-bar": {
+    "selector": ".cbar-item",
+    "mode": "surface"
+  },
+  "pin-board": {
+    "selector": ".pbd-col, .pbd-chip",
+    "mode": "surface"
+  },
+  "caption-track": {
+    "selector": ".ctrack-cue",
+    "mode": "surface"
+  },
+  "caption-stream": {
+    "selector": ".nv-cs-line",
+    "mode": "surface"
+  },
+  "brand-backdrop": {
+    "selector": ".bbd",
+    "mode": "atmosphere"
+  },
+  "ambient-wash": {
+    "selector": ".awh",
+    "mode": "atmosphere"
+  },
+  "dust-field": {
+    "selector": ".df-canvas",
+    "mode": "atmosphere"
+  },
+  "letter-glitch": {
+    "selector": ".lg-canvas",
+    "mode": "atmosphere"
+  },
+  "glass-pane": {
+    "selector": ".gpn",
+    "mode": "surface"
+  },
+  "frost-screen": {
+    "selector": ".frs",
+    "mode": "surface"
+  }
+}

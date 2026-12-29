@@ -45,8 +45,8 @@ function LightSweep({ params, playToken }: EffectProps<LightSweepParams>) {
   );
 }
 
-export const lightSweepDef: EffectDef<LightSweepParams> = {
-  id: "light-sweep",
+export const legacyLightSweepDef: EffectDef<LightSweepParams> = {
+  id: "light-sweep-move",
   name: "LightSweep",
   description:
     "光扫 · 一道斜光从字上掠过去,被扫到的那几笔才亮,过去又暗回来 —— 讲「被点亮」「一下子看清楚」「重点就在这几个字上」",

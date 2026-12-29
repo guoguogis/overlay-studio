@@ -1,5 +1,8 @@
 import type { EffectDef, EffectProps } from "../types";
+import { useEnter } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare, EMPH_CONTROL } from "../styles/emph";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
+import { useStageRatio } from "../../stage";
 import {
   ACCENT_OPTIONS,
   ACCENT_VAR,
@@ -7,7 +10,11 @@ import {
   OFFSET_DEFAULTS,
   offsetVars,
   THEME_OPTIONS,
+  REFLOW_CONTROL,
+  lockFit,
 } from "./accent";
+import { motionControl, withMotion } from "./motion";
+import { hasVecIcon, VecIcon } from "./vecIcons";
 
 export interface PunchPillParams {
   theme: "dark" | "light";
@@ -15,16 +22,38 @@ export interface PunchPillParams {
   text: string;
   accent: string;
   /** 动法:pop 淡入放大(原版) / stretch 从圆点拉开 / drop 落定 / ring 光圈弹出;缺省 = pop */
+  motion?: "pop" | "stretch" | "drop" | "ring";
   /** 新动效圆章里的图标:内置图标名或 emoji/字;空 = 对话气泡(三个点轮流跳) */
   icon?: string;
   offsetX?: number;
   offsetY?: number;
-  /** 时间轴注入(编辑台/导出),精修版逐帧动画用 */
+  /** 拖动时跟着位置重新排版;默认关 = 锁住版式 */
+  reflowOnDrag?: boolean;
+  /** 时间轴注入(编辑台/导出),垫底板逐帧动画用 */
   __t?: number;
   __start?: number;
 }
 
-/* ───────── 精修版:逐帧照搬参考作品 board.html 的 renderAt(t) ─────────
+function PunchPillClassic({ params, playToken }: EffectProps<PunchPillParams>) {
+  const { theme, position, text, accent } = params;
+  void theme;
+  const entered = useEnter(playToken);
+  const motion = params.motion ?? "pop";
+
+  return (
+    <div
+      className={`hud pp pp-m-${motion} hud-anchor hud-anchor--${position} ${entered ? "is-in" : ""}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params) }}
+    >
+      <div data-fx-role="label" className="pp-pill">
+        <span className="pp-dot" />
+        {text}
+      </div>
+    </div>
+  );
+}
+
+/* ───────── 垫底板版:逐帧照搬参考作品 board.html 的 renderAt(t) ─────────
    深色药丸 + 强调色圆章(评论气泡,三个点在停留时轮流跳)。圆章弹簧转进 → 药丸从圆章往右展开 →
    逐字弹簧上浮去模糊 → 重点段下划线扫出 → 一次走光 → 圆章两次脉冲环;退场:字先淡、药丸往回收、圆章缩没。
    文字按第一个「 · 」(或 • | ｜)切成「前半句 + 强调段」;没有分隔时整句白字,下划线划在整句下。
@@ -36,7 +65,7 @@ const PP_F0 = 46; // 参考作品字号;药丸其余尺寸都按 字号/46 等�
 const PP_FMIN = 30; // 正文字号下限
 const PP_SAFE = 0.96;
 const PP_FACE_X = 700; // 横版人脸左缘约 720,左锚点卡不越过这条线(右锚点对称)
-const PP_V_MARGIN = 48;
+const PP_V_MARGIN = 48; // 竖版左右至少留的边
 const PP_CHROME_EM = 144 / 46; // 行内非文字部分:左内边距 10 + 圆章 72 + 间距 24 + 右内边距 38
 const PP_SEP_EM = 1.0; // 分隔点「·」连左右 14px 外边距的估算宽(em)
 const PP_LS_EM = 1 / 46; // 字距 1px@46
@@ -83,22 +112,23 @@ function ppTokens(text: string): PpTok[] {
 
 /** 卡片(缩放前 CSS 像素)最大宽:按画幅、锚点、缩放、水平偏移推算。
  *  横版人脸线只按默认位置(offsetX=0)算:手动拖开卡宽锁住,不再越拖越窄;拖开后只防出画(离边 PP_V_MARGIN) */
-function ppMaxWidth(position: string, scale: number, ox: number) {
-  const SW = 1920;
+function ppMaxWidth(vertical: boolean, position: string, scale: number, ox: number) {
+  const SW = vertical ? 1080 : 1920;
   const s = Math.max(0.2, scale);
   const edge = 120; // 锚点离边 120px
   if (position === "top-left") {
     // transform-origin 左上:左缘 = 120 + ox
     const frame = (SW - PP_V_MARGIN - edge - ox) / s;
-    return Math.min(PP_FACE_X - edge, frame); // 人脸线只按默认大小(scale=1)算,拉大就真的变大
+    return vertical ? frame : Math.min(PP_FACE_X - edge, frame); // 人脸线只按默认大小(scale=1)算,拉大就真的变大
   }
   if (position === "top-right") {
     // 从右边缘缩放(根元素 transformOrigin right):右缘固定 SW-120+ox,左缘 = 右缘 − W·s
     const within = (o: number, limitX: number, s: number) => (SW - edge + o - limitX) / s;
     // 人脸线只按默认大小(scale=1)、默认位置算;出画用真实 scale / offset
-    return Math.min(within(0, SW - PP_FACE_X, 1), within(ox, PP_V_MARGIN, s));
+    return vertical ? within(ox, PP_V_MARGIN, s) : Math.min(within(0, SW - PP_FACE_X, 1), within(ox, PP_V_MARGIN, s));
   }
-  const m = edge;
+  // bottom:水平居中、中心缩放;两侧至少留 120(竖版 48)
+  const m = vertical ? PP_V_MARGIN : edge;
   return (SW - 2 * Math.abs(ox) - 2 * m) / s;
 }
 
@@ -181,12 +211,15 @@ function ppLayout(toks: PpTok[], maxW: number) {
   return { F: PP_FMIN, lines: last.lines };
 }
 
-function PunchPill({ params, playToken }: EffectProps<PunchPillParams>) {
+function PunchPillPlate({ params, playToken }: EffectProps<PunchPillParams>) {
+  const bare = usePlateBare(); // 新动效·无底板:去掉深色药丸和走光,圆章/下划线保留,字照样从左往右展开
   const { position, text, accent } = params;
   const icon = (params.icon ?? "").trim();
   const t = useCardElapsed(params, playToken);
-  const spd = usePlateSpeed(); // 卡点秒数不动,只缩放动作时长
-  const ts = t * spd;
+  const spd = usePlateSpeed(); // 动画速度:没有卡点参数,入场/呼吸/跳点按 spd 缩放,退场对齐结束时刻
+  const ts = t * spd; // 入场用的"1 倍速时间"
+  const ratio = useStageRatio();
+  const vertical = ratio === "v";
   const end = (params as { __end?: number }).__end;
   const DUR = typeof end === "number" ? end - (params.__start ?? 0) : null;
   const acc = ACCENT_VAR[accent] ?? ACCENT_VAR.blue;
@@ -195,11 +228,15 @@ function PunchPill({ params, playToken }: EffectProps<PunchPillParams>) {
   const extra = params as { scale?: number; __scale?: number };
   const cardScale = (Number(extra.scale) || 1) * (Number(extra.__scale) || 1);
   const toks = ppTokens(text || "");
-  const maxW = ppMaxWidth(position, cardScale, params.offsetX ?? 0);
+  // 锁住版式(默认):断行按没拖动时的宽算,拖到哪样子都不变,拖到边上整体缩;打开 reflowOnDrag 才按拖动后剩多宽重新排
+  const limR = ppMaxWidth(vertical, position, cardScale, params.offsetX ?? 0);
+  const lim0 = ppMaxWidth(vertical, position, cardScale, 0);
+  const maxW = params.reflowOnDrag ? limR : lim0;
   const { F, lines } = ppLayout(toks, maxW);
   const u = F / PP_F0;
   const lineEms = lines.map((ln) => ln.reduce((a, i) => a + ppCharEm(toks[i].c), 0));
   const W = F * (PP_CHROME_EM + Math.max(0, ...lineEms)); // 估算整条宽(px),走光行程/展开起点用
+  const fitX = lockFit(params.reflowOnDrag, limR * PP_SAFE, lim0 * PP_SAFE, W);
   const H1 = 92 * u; // 单行药丸高 = 收起时圆头的宽
   const H = H1 + (lines.length - 1) * PP_PITCH * F;
   const R = 46 * u;
@@ -321,14 +358,14 @@ function PunchPill({ params, playToken }: EffectProps<PunchPillParams>) {
       <div
         data-fx-role="group"
         style={{
-          position: "relative", height: H, transform: `translateY(${(lift * u).toFixed(2)}px)`,
-          visibility: t > 0 ? "visible" : "hidden", filter: undefined,
+          position: "relative", height: H, transform: `translateY(${(lift * u).toFixed(2)}px)`, zoom: fitX < 1 ? fitX : undefined,
+          visibility: t > 0 ? "visible" : "hidden", filter: bare ? BARE_SHADOW : undefined,
         }}
       >
         {/* 底板:深色药丸,clip-path 从左往右展开 */}
         <div
           style={{
-            position: "absolute", inset: 0, borderRadius: R, overflow: "hidden", display: undefined,
+            position: "absolute", inset: 0, borderRadius: R, overflow: "hidden", display: bare ? "none" : undefined,
             background: "linear-gradient(180deg, rgba(30,30,36,.94), rgba(16,16,20,.94))",
             boxShadow: `0 ${14 * u}px ${36 * u}px rgba(0,0,0,.28), 0 ${2 * u}px ${6 * u}px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08)`,
             clipPath: `inset(0 ${rPct.toFixed(3)}% 0 0 round ${R}px)`,
@@ -375,6 +412,11 @@ function PunchPill({ params, playToken }: EffectProps<PunchPillParams>) {
                     <circle key={k} cx={14 + k * 8} cy={dt.cy.toFixed(2)} r="2.8" style={{ fill: acc }} opacity={dt.op.toFixed(3)} />
                   ))}
                 </svg>
+              ) : hasVecIcon(icon) ? (
+                // 填了图标名:深色线稿图标,停留时跟气泡三个点同一节奏轻轻一跳
+                <div style={{ color: PP_INK, display: "flex", transform: `translateY(${(-3 * u * live * Math.max(0, Math.sin(((ts - 0.6) * 2 * Math.PI) / 1.1))).toFixed(2)}px)` }}>
+                  <VecIcon name={icon} size={40 * u} />
+                </div>
               ) : (
                 <span style={{ fontSize: 34 * u, lineHeight: 1, fontWeight: 800, color: PP_INK }}>{icon}</span>
               )}
@@ -395,6 +437,10 @@ function PunchPill({ params, playToken }: EffectProps<PunchPillParams>) {
   );
 }
 
+/** 醒目=垫底板时换成 PunchPillPlate(逐帧动画版);其余情况原卡原样 */
+function PunchPill(props: EffectProps<PunchPillParams>) {
+  return useEmph() === "plate" ? <PunchPillPlate {...props} /> : <PunchPillClassic {...props} />;
+}
 
 export const punchPillDef: EffectDef<PunchPillParams> = {
   id: "punch-pill",
@@ -407,10 +453,12 @@ export const punchPillDef: EffectDef<PunchPillParams> = {
     position: "bottom",
     text: "一句金句,定格三秒",
     accent: "blue",
+    motion: "pop",
     icon: "",
     ...OFFSET_DEFAULTS,
   },
   controls: [
+    EMPH_CONTROL,
     { key: "theme", label: "底色(此卡独立生效)", type: "select", options: THEME_OPTIONS },
     {
       key: "position",
@@ -424,8 +472,15 @@ export const punchPillDef: EffectDef<PunchPillParams> = {
     },
     { key: "text", label: "金句文字", type: "text" },
     { key: "accent", label: "强调色", type: "select", options: ACCENT_OPTIONS },
-    { key: "icon", label: "圆章图标(emoji 或一两个字,空=对话气泡)", type: "text" },
+    { key: "icon", label: "圆章图标(精修版;图标名或 emoji,空=对话气泡)", type: "text" },
+    motionControl([
+      { label: "淡入放大(原版)", value: "pop" },
+      { label: "拉开 · 从一个圆点横向拉成整条", value: "stretch" },
+      { label: "落定 · 从上方落下轻轻弹一下", value: "drop" },
+      { label: "光圈 · 弹出时向外扩一圈光", value: "ring" },
+    ]),
     ...OFFSET_CONTROLS,
+    REFLOW_CONTROL,
   ],
-  Component: PunchPill,
+  Component: withMotion(PunchPill, "pop"),
 };

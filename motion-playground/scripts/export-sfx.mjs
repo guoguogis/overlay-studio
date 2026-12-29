@@ -1,4 +1,4 @@
-import { cardSoundEvents } from "./card-sound-events.mjs";
+import { cardSoundEvents } from "../src/audio/events.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { runFfmpeg, ffmpegFailure } from "./ffmpeg-process.mjs";
@@ -6,14 +6,7 @@ import { runFfmpeg, ffmpegFailure } from "./ffmpeg-process.mjs";
 export function collectSfxPoints(cards, sfxDir, opts = {}) {
  const standardDir=path.basename(sfxDir).toLowerCase()==='sfx';
  const publicRoot=standardDir?path.resolve(sfxDir,'..'):path.resolve(sfxDir);
- const timelineStart = opts.timelineStart ?? 0;
  return cardSoundEvents(cards, opts).flatMap(p=>{
-  // Resolve absolute subtitle cues and card-relative steps before shifting the mix.
-  if (timelineStart > 0) {
-   const trimStart = Math.max(0, timelineStart - p.t);
-   if (trimStart >= p.duration) return [];
-   p = {...p, t: Math.max(0, p.t - timelineStart), trimStart};
-  }
   try {
    const clean=decodeURIComponent(p.file.split(/[?#]/)[0]);
    const file=path.resolve(publicRoot,'.'+(standardDir?clean:clean.replace(/^\/sfx\//,'/')));
@@ -49,7 +42,6 @@ export async function prepareSfxMix(cards, duration, outDir, sfxDir, opts = {}) 
       : `${input(i)}atrim=0:${Math.min(3.2, p.duration ?? 3.2)}` +
         `${p.fadeIn > 0 ? `,afade=t=in:st=0:d=${Math.min(p.fadeIn,p.duration)}` : ''}` +
         `${(p.fadeOut ?? .05) > 0 ? `,afade=t=out:st=${Math.max(0,Math.min(3.2,p.duration)-(p.fadeOut ?? .05))}:d=${Math.min(p.fadeOut ?? .05,p.duration)}` : ''}` +
-        `${p.trimStart > 0 ? `,atrim=start=${p.trimStart.toFixed(6)},asetpts=PTS-STARTPTS` : ''}` +
         `,volume=${p.volume ?? 0.8},adelay=${ms(p.t)}|${ms(p.t)}[s${i}]`,
   );
   const mixIn = points.map((_, i) => `[s${i}]`).join("");
@@ -78,10 +70,8 @@ export async function prepareSfxMix(cards, duration, outDir, sfxDir, opts = {}) 
 
 /** May also publish metadata for a completed MOV retained after WebM failure. */
 export function recordBakedSfx(result, prepared, finalDir, name, stamp) {
-  if (!(result?.mov || result?.webm) || !prepared || result.sfxSheet) return;
+  if (!result?.mov || !prepared || result.sfxSheet) return;
   const { points, mixFile } = prepared;
-  // 只出 WebM 时清单里不能写「MOV 里已经混好了」——按实际成品说话
-  const formatLabel = result.mov ? "MOV" : "WebM";
   result.sfxBaked = points.length;
   // 音轨再单独交付一份:MOV 自带的那条剪映常常调不动
   // (ProRes 4444 带 alpha 会被放进画中画/特效轨,里面的 pcm_s16le「sowt」
@@ -98,7 +88,7 @@ export function recordBakedSfx(result, prepared, finalDir, name, stamp) {
   } catch (error) {
     console.error(
       `\n【提示】单独的音效轨没能生成(${error?.message ?? error})。\n` +
-        `${formatLabel} 里的音效是好的,可以直接用;只是没法在剪映里单独调音效音量。\n` +
+        `MOV 里的音效是好的,可以直接用;只是没法在剪映里单独调音效音量。\n` +
         `多半是磁盘满了或没有写入权限 —— 清点空间后重导一次即可。\n`,
     );
   }
@@ -109,13 +99,13 @@ export function recordBakedSfx(result, prepared, finalDir, name, stamp) {
     ...(result.sfxAudio
       ? [
           "音效有两份,任选一份用:",
-          `  ① ${formatLabel} 里已经混好了 —— 直接用,不用管音频,但剪映里调不了它的音量。`,
+          "  ① MOV 里已经混好了 —— 直接用,不用管音频,但剪映里调不了它的音量。",
           "  ② 同目录的「-音效轨.m4a」—— 想调音量就用这个:",
-          `     先把 ${formatLabel} 轨道静音,再把 .m4a 拖到一条独立音频轨(从 0 秒对齐),`,
+          "     先把 MOV 轨道静音,再把 .m4a 拖到一条独立音频轨(从 0 秒对齐),",
           "     这样音量/淡入淡出/单独静音全都能调(建议比人声低,约 -12~-18dB)。",
         ]
       : [
-          `音效已经混进 ${formatLabel} 里了 —— 直接用,不用管音频。`,
+          "音效已经混进 MOV 里了 —— 直接用,不用管音频。",
           "(这次单独的「-音效轨.m4a」没能生成,所以剪映里调不了音效音量。",
           " 想要那份的话,清一下磁盘空间重导一次。)",
         ]),

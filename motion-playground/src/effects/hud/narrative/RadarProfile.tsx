@@ -206,9 +206,12 @@ function RadarProfile({ params, playToken }: EffectProps<RadarProfileParams>) {
 
 export const radarProfileDef: EffectDef<RadarProfileParams> = {
   id: "radar-profile",
+  vTier: "half",
+  
+  addedAt: "2026-10-23",
   name: "RadarProfile",
   description: "雷达画像 · 网格旋转着展开,主对象的多边形从圆心长出(每个顶点各自弹出带过冲),对比对象的虚线形叠上来;最后差距最大的那根轴闪三下,两顶点间拉出亮杆,轴名旁跳出差值",
-  tags: ["生长描画", "对撞并置"],
+  tags: ["生长描画", "对撞并置", "光效发光"],
   selfPosition: true,
   defaults: {
     ...NV_BASE_DEFAULTS,

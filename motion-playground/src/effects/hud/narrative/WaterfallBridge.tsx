@@ -18,7 +18,7 @@ import {
   type NvBaseParams,
 } from "./kit";
 import { fmtNum, parseRows } from "./dataKit";
-import { secList } from "./kit";
+import { secList } from "../kinetic";
 
 export interface WaterfallBridgeParams extends NvBaseParams {
   kickerEn: string;
@@ -217,6 +217,9 @@ function WaterfallBridge({ params, playToken }: EffectProps<WaterfallBridgeParam
 
 export const waterfallBridgeDef: EffectDef<WaterfallBridgeParams> = {
   id: "waterfall-bridge",
+  vTier: "half",
+  
+  addedAt: "2026-10-23",
   name: "WaterfallBridge",
   description: "瀑布图 · 起点柱升起,每个增项像积木从上方砸下落地回弹、每个减项从水位往下抽走,水位虚线一级级牵过去,最后终点柱发光升起并弹出总变化",
   tags: ["堆叠累积", "生长描画", "滚动计数"],

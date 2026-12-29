@@ -1,13 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ACCENT_OPTIONS, ACCENT_VAR, OFFSET_CONTROLS, OFFSET_DEFAULTS, offsetVars, THEME_OPTIONS } from "../accent";
 import { useCardElapsed, usePlateSpeed } from "../useTimelineTime";
-export function secList(v?: string): number[] {
-  return (v ?? "")
-    .split("|")
-    .filter((x) => x.trim() !== "")
-    .map((x) => Number(x.trim()))
-    .filter((x) => Number.isFinite(x));
-}
+import { usePlateBare } from "../../styles/emph";
+import { secList } from "../kinetic";
 import type { Control } from "../../types";
 
 /**
@@ -204,8 +199,9 @@ export function NvRoot({
 
 /** 深色底板。精修·无底板(bare)时去底,靠投影托字 */
 export function NvPlate({ children, className = "", style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  const bare = usePlateBare();
   return (
-    <div className={`nv-plate ${className}`} style={style}>
+    <div className={`nv-plate ${bare ? "is-bare" : ""} ${className}`} style={style}>
       {children}
     </div>
   );

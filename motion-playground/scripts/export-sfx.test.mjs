@@ -18,11 +18,10 @@ test('sound choices retain default/custom/none/missing behavior and timeline ord
 test('no sound needs no encoder or empty audio track',async()=>{
  assert.equal(await prepareSfxMix([],3,'/not-created','/not-created'),null);
  assert.deepEqual(videoAudioInputArgs('mov'),[]);
- assert.deepEqual(videoAudioInputArgs('webm','mix.m4a'),['-i','mix.m4a']);
+ assert.deepEqual(videoAudioInputArgs('webm','mix.m4a'),[]);
  assert.ok(!videoOutputArgs('mov','out.mov').includes('pcm_s16le'));
  assert.ok(videoOutputArgs('mov','out.mov','mix.m4a').includes('pcm_s16le'));
- assert.ok(videoOutputArgs('webm','out.webm','mix.m4a').includes('libopus'));
- assert.ok(!videoOutputArgs('webm','out.webm').includes('libopus'));
+ assert.deepEqual(videoOutputArgs('webm','out.webm','mix.m4a'),videoOutputArgs('webm','out.webm'));
 });
 test('sound sheet describes only a retained MOV and is idempotent',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sfx-sheet-'));
@@ -53,32 +52,14 @@ test('a real mix also ships the standalone audio track, and the sheet never name
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('explicit free subtitle sounds follow cue bounds and leave the default track silent', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'free-caption-sfx-'));
-  try {
-    fs.writeFileSync(path.join(dir, 'pop.mp3'), 'test');
-    const card = {kind: 'caption-track', start: 1, end: 4, params: {
-      lines: '0|2|第一句\n2|5|第二句\n5|6|画外', sfxOffset: 0.25, captionVolume: 0.3,
-    }};
-    assert.deepEqual(collectSfxPoints([card], dir), []);
-    card.params.captionSound = 'caption-pop';
-    const hits = collectSfxPoints([card], dir);
-    assert.deepEqual(hits.map(({t, duration, volume}) => [t, duration, volume]), [[1.25, 0.75, 0.3], [2.25, 1.75, 0.3]]);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-});
-
-test('selected-card sounds use clip time after evaluating absolute cues and relative steps', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'selected-sfx-'));
-  try {
-    fs.writeFileSync(path.join(dir, 'pop.mp3'), 'test');
-    const bounds = {start: 12.5, end: 15.5};
-    const sounds = card => collectSfxPoints([{...bounds, ...card}], dir, {timelineStart: bounds.start});
-    const cues = sounds({kind: 'caption-track', params: {lines: '0|2|画外\n12.75|13.5|第一句\n14|16|第二句',
-      captionSound: 'caption-pop'}});
-    assert.deepEqual(cues.map(p => [p.t, p.duration]), [[0.25, 0.75], [1.5, 1.5]]);
-    const steps = sounds({kind: 'checklist', params: {sfx: 'pop', sfxSync: 'steps', itemTimes: '0|1'}});
-    assert.deepEqual(steps.map(p => p.t), [0, 1]);
-    const early = sounds({kind: 'chapter-bar', params: {sfx: 'pop', sfxOffset: -0.5}});
-    assert.deepEqual(early.map(p => [p.t, p.trimStart]), [[0, 0.5]]);
-  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+test('breathing board preview and export share row hits, exit, mute and volume',async()=>{
+ const {cardSoundEvents}=await import('../src/audio/events.mjs');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'breath-audio-'));
+ try{for(const name of ['click','whoosh-soft'])fs.writeFileSync(path.join(dir,name+'.mp3'),'test');
+ const cards=[{kind:'info-board',start:5,end:14,params:{rows:'head|标题\ntag|一\ntag|二',times:'0.4|2.2|4',sfxVolume:.3}}];
+ const events=cardSoundEvents(cards,{breath:true});
+ assert.deepEqual(events.map(e=>[e.t,e.sfx]),[[5.4,'click'],[7.2,'click'],[9,'click'],[13.15,'whoosh-soft']]);
+ assert(events.every(e=>e.volume===.3));assert.deepEqual(collectSfxPoints(cards,dir,{breath:true}).map(e=>[e.t,e.sfx]),events.map(e=>[e.t,e.sfx]));
+ assert.equal(cardSoundEvents(cards).length,1);assert.equal(cardSoundEvents([{...cards[0],params:{...cards[0].params,sfx:'none'}}],{breath:true}).length,0);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });

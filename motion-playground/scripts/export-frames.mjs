@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {stageSize} from '../src/overlay/stage-size.mjs';
+import {isCaptionCardKind} from '../src/captions/timing.mjs';
 import { blankFrameCandidate, createBlankFrameCapture } from "./blank-frame-cache.mjs";
 import { frameProgressReporter } from "./export-progress.mjs";
 /**
@@ -8,7 +8,6 @@ import { frameProgressReporter } from "./export-progress.mjs";
  * 时钟完全由脚本控制,每帧精确推进 1000/fps 毫秒再截图(omitBackground → 透明)。
  * 用法: node scripts/export-frames.mjs <job.json>
  * job: { effectId, params, fps, duration, base, outputs?, fastPng?, compatibilityMode? }
- * timeline: { mode: "timeline", doc, timelineStart?, duration, ... } 选中卡保留工程绝对时间。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -40,8 +39,6 @@ if (!jobFile) {
   process.exit(1);
 }
 const job = JSON.parse(fs.readFileSync(jobFile, "utf8"));
-job.mode ??= job.doc ? "timeline" : "single";
-const { timelineStart = 0 } = job;
 let outputs;
 let fastPng;
 let compatibilityMode;
@@ -53,11 +50,6 @@ try {
   fastPng = resolveFastPng(job.fastPng);
   compatibilityMode = resolveCompatibilityMode(job.compatibilityMode);
   exportMode = resolveExportMode(job.exportMode, job.keepFrames);
-  if (!Number.isFinite(timelineStart) || timelineStart < 0 || (timelineStart !== 0 && job.mode !== "timeline"))
-    throw Error("timelineStart 必须是非负的有限秒数，只有时间轴导出可指定非零起点");
-  if (!["single", "timeline"].includes(job.mode) ||
-    (job.mode === "single" && !/^[a-z0-9][a-z0-9-]*$/.test(job.effectId ?? "")))
-  throw Error("无效的导出模式或卡片 ID");
 } catch (error) {
   console.error(`【导出失败原因】${error.message}`);
   process.exit(1);
@@ -79,15 +71,20 @@ const {
 // 画幅:timeline 以编排里的 doc.ratio 为准,single 看 job.ratio
 const requestedRatio = mode === "timeline" ? doc?.ratio : jobRatio;
 const RATIO = requestedRatio === "v" || requestedRatio === "4:3" ? requestedRatio : "h";
-const STAGE = stageSize(RATIO);
+const STAGE = RATIO === "v"
+  ? { w: 1080, h: 1920 }
+  : RATIO === "4:3"
+    ? { w: 1440, h: 1080 }
+    : { w: 1920, h: 1080 };
+
 // NTSC 29.97 的真身是 30000/1001(=29.970029970…),写成小数会有微小误差:
 // 帧号/时钟用精确值算,传给 ffmpeg 的帧率用分数字符串,避免它按 2997/100 编码
-const frameClock = exportFrameClock(fps, timelineStart);
+const frameClock = exportFrameClock(fps);
 const FPS = frameClock.rate;
 const FPS_ARG = frameClock.argument;
 const totalFrames = Math.max(1, Math.round(duration * FPS));
 
-// 开工前先看磁盘够不够:PNG 序列约 14MB/s、ProRes 4444 约 29MB/s,再留 2GB 余量。
+// 开工前先看磁盘够不够:序列模式 PNG 约 14MB/s + ProRes 4444 约 29MB/s;流式不落 PNG,只有 ProRes,实测约 27MB/s。都再留 2GB 余量。
 // 中途写满会得到一个"没有 moov 索引"的半截 MOV —— 剪映只会说"文件损坏",查不出原因。
 // fs.statfsSync 三平台通用(旧实现用 df,Windows 上没这命令,静默返回 Infinity
 // 等于保护失效)。查不到就放行,不为了一个预检卡住导出。
@@ -100,8 +97,7 @@ function freeBytes(dir) {
   }
 }
 // 14/29 是 30fps 的经验值,50/60 帧的 PNG 和 ProRes 都按帧数等比放大
-// (只出 WebM 时不预占 MOV 那 29MB/s,否则磁盘够也会被预检挡下)
-const needBytes = duration * (14 + (outputs.includes("mov") ? 29 : 0)) * (FPS / 30) * 1024 * 1024 + 2 * 1024 ** 3;
+const needBytes = duration * (exportMode === "stream" ? 27 : 14 + 29) * (FPS / 30) * 1024 * 1024 + 2 * 1024 ** 3;
 const gb = (n) => (n / 1024 ** 3).toFixed(1);
 // An occupied file on Windows must not replace the original export failure.
 function cleanupPartial(target, recursive = false) {
@@ -111,7 +107,7 @@ function cleanupPartial(target, recursive = false) {
 
 // 工作目录 exports/<名称>-<时间戳>/(PNG 序列等中间产物)
 // 成品目录:用户所选文件夹；未选择时仍是 exports/output/。
-const stamp = /^[a-f0-9-]{36}$/.test(job.runId ?? "") ? job.runId : new Date().toISOString().replace(/[-:T.Z]/g, "") + "-" + process.pid;
+const stamp = new Date().toISOString().replace(/[-:T.Z]/g, "") + "-" + process.pid;
 const name = mode === "timeline" ? "timeline" : effectId;
 const outDir = path.join(ROOT, "exports", `${name}-${stamp}`);
 let finalDir;
@@ -134,20 +130,6 @@ const { collectVideoUses, collectCameraIntervals } = await tsImport("./collect-v
 });
 
 const cacheRoot = path.join(ROOT, "public", "_fxframes");
-
-/**
- * `-fps_mode` 是 ffmpeg 5.1 才有的选项，Ubuntu 22.04 仓库里的 4.4 会直接报
- * "Unrecognized option 'fps_mode'" 退出 1，表现为运镜卡（只抽区间）的工程整条导出失败。
- * 探一次版本，老版本就不传这个参数：区间帧数对不上时下面的覆盖度校验会自动退回全量抽取。
- */
-let fpsModeSupported = null;
-function supportsFpsMode() {
-  if (fpsModeSupported !== null) return fpsModeSupported;
-  const r = spawnSync("ffmpeg", ["-version"], { encoding: "utf8", timeout: 10_000, windowsHide: true });
-  const m = /ffmpeg version (\d+)\.(\d+)/.exec(r.stdout || "");
-  fpsModeSupported = m ? Number(m[1]) > 5 || (Number(m[1]) === 5 && Number(m[2]) >= 1) : false;
-  return fpsModeSupported;
-}
 
 async function extractVideoFrames(need, allowRanges = true, allowSeek = true) {
   const manifest = {};
@@ -174,16 +156,8 @@ async function extractVideoFrames(need, allowRanges = true, allowSeek = true) {
   // 保留可复用缓存，只清理过期或不完整的抽帧结果。
   cleanupVideoFrameCache(cacheRoot);
   for (const [src, needSec] of need) {
-    const raw = "/" + decodeURIComponent(src.split("?")[0]).replace(/^\/+/, "");
-    // 子路径部署（挂进 Juwei 时是 /juwei/tools/overlay-studio/_media/x.mp4）素材地址带部署前缀，
-    // 抽帧只认 public 下的四个素材目录，所以先剥掉前缀再校验，否则会误报「不属于当前工程」。
-    const rooted = raw.match(/\/(?:demo|_media|_projects|logos)\/.*$/);
-    const rel = rooted ? rooted[0] : raw;
-    const publicDir = path.resolve(ROOT, "public");
-    const file = path.resolve(publicDir, "." + rel);
-    if (!/^\/(?:demo|_media|_projects|logos)\//.test(rel) || !file.startsWith(publicDir + path.sep)
-        || (fs.existsSync(file) && !fs.realpathSync(file).startsWith(fs.realpathSync(publicDir) + path.sep)))
-      throw Error("视频素材路径不属于当前工程");
+    const rel = decodeURIComponent(src.split("?")[0]);
+    const file = path.join(ROOT, "public", rel.replace(/^\//, ""));
     if (!fs.existsSync(file)) {
       console.log(`vid-frames: 找不到 ${rel},该视频窗将为空`);
       continue;
@@ -223,7 +197,7 @@ async function extractVideoFrames(need, allowRanges = true, allowSeek = true) {
       const r = await runFfmpeg(
         ["-y", ...(seekSec ? ["-copyts", "-start_at_zero", "-ss", String(seekSec)] : []),
           ...(ranges ? ["-t", String(extractSec - seekSec)] : []), "-i", file, "-t", String(extractSec), "-vf", ranges ? rangeFilter(FPS_ARG, ranges, seekSec > 0) : `fps=${FPS_ARG}`, "-q:v", "4",
-          ...(ranges && supportsFpsMode() ? ["-fps_mode", "passthrough"] : []),
+          ...(ranges ? ["-fps_mode", "passthrough"] : []),
           path.join(dir, "f_%05d.jpg")],
         { stage: "extract", durationSec: extractSec, total: Math.ceil(extractSec * FPS) },
       );
@@ -265,11 +239,12 @@ const freeNow = freeBytes(ROOT);
 if (freeNow < needTotal) {
   console.error(
     `\n【导出失败原因】磁盘空间不够:还剩 ${gb(freeNow)}GB,这条 ${Math.round(duration)}s 的片子` +
-      `大约需要 ${gb(needTotal)}GB(PNG 序列 + ProRes 成片` +
+      `大约需要 ${gb(needTotal)}GB(${exportMode === "stream" ? "" : "PNG 序列 + "}ProRes 成片` +
       (frameBytes ? ` + 卡内视频抽帧 ${gb(frameBytes)}GB` : "") +
       ` + 余量)。\n` +
       `先腾地方再导 —— exports/ 里除 output 外的目录都是 PNG 中间产物,成片出来后可以整个删;` +
-      `public/_fxframes/ 是视频抽帧缓存,也可以整个删。`,
+      `public/_fxframes/ 是视频抽帧缓存,也可以整个删。` +
+      (exportMode === "stream" ? "" : `\n序列模式要多存 PNG;改用流式导出需要的空间约少三分之一。`),
   );
   process.exit(1);
 }
@@ -300,7 +275,7 @@ try {
 const url =
   mode === "timeline"
     ? `${base}/?export=1&mode=timeline&fx=${scale}&spd=${speed}`
-    : `${base}/?export=1&spd=${speed}&ratio=${RATIO}&duration=${duration}&fx=${scale}&effect=${encodeURIComponent(effectId)}&p=${encodeURIComponent(
+    : `${base}/?export=1&spd=${speed}&ratio=${RATIO}&effect=${encodeURIComponent(effectId)}&p=${encodeURIComponent(
         JSON.stringify(params),
       )}`;
 
@@ -347,13 +322,11 @@ try {
   console.log(JSON.stringify({ event: "export-browser", ...renderer }));
   const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore", timeout: 10_000, windowsHide: true }).status === 0;
   if (streaming && !hasFfmpeg) throw new Error("流式导出需要 FFmpeg，请安装后重试，或关闭流式导出以保留 PNG 序列");
-  result = { ok: true, dir: streaming ? null : outDir, frames: totalFrames, fps, outputs, fastPng, renderer, exportMode, renderConcurrency, mov: null, webm: null, mp4: null };
+  result = { ok: true, dir: streaming ? null : outDir, frames: totalFrames, fps, outputs, fastPng, renderer, exportMode, renderConcurrency, mov: null, webm: null };
   const soundCards = mode === 'timeline'
-    ? (doc?.cards??[]).filter(c=>doc.captionsVisible!==false || c.kind!=='caption-track')
+    ? (doc?.cards??[]).filter(c=>doc.captionsVisible!==false || (c.kind!=='caption-track'&&!isCaptionCardKind(c.kind)))
     : [{kind:effectId,start:0,end:duration,params}];
-  if (hasFfmpeg && soundCards.length)
-    preparedSfx = await prepareSfxMix(soundCards, duration, outDir, path.join(ROOT, "public", "sfx"),
-      { breath: doc?.breath === true, timelineStart });
+  if(hasFfmpeg && soundCards.length)preparedSfx=await prepareSfxMix(soundCards,duration,outDir,path.join(ROOT,'public','sfx'),{breath:doc?.breath===true});
 
   async function openRenderPage() {
     // Separate contexts avoid a shared screenshot lock between workers.
@@ -411,8 +384,13 @@ try {
     // 就绪检测:TimelineExport 挂载后才有 __startExport;
     // 没有 = 编排解析失败(页面上会显示红字原因)或页面 JS 崩溃
     await page
-      .waitForFunction("typeof window.__startExport === 'function'", { timeout: 15000 })
-      .catch(async () => {
+      .waitForFunction("typeof window.__startExport === 'function' || window.__EXPORT_ERROR", { timeout: 15000 })
+      .then(async () => {
+        const bad = await page.evaluate(() => window.__EXPORT_ERROR);
+        if (bad) throw new Error(`导出页面未就绪:${bad}`);
+        const dropped = await page.evaluate(() => window.__EXPORT_DROPPED);
+        if (dropped?.length) console.warn(`⚠️ 这几张卡没画进成片:${dropped.map((d) => `${d.kind}×${d.n}`).join("、")}`);
+      }, async () => {
         const hint = await page
           .evaluate(() => (document.body.innerText || "").trim().slice(0, 200))
           .catch(() => "");
@@ -424,9 +402,9 @@ try {
     // 自定义字体加载完再开闸,避免前几帧渲染成回退字体
     await page.evaluate(() => document.fonts.ready).catch(() => {});
 
-    // 冻结时钟 → 开闸 → 从导出起点逐帧推进
+    // 冻结时钟 → 开闸 → 从 t=0 逐帧推进
     await client.send("Emulation.setVirtualTimePolicy", { policy: "pause" });
-    await page.evaluate(start => window.__startExport(start), timelineStart);
+    await page.evaluate(() => window.__startExport());
     return { page, client };
   }
   const workers = await Promise.all(Array.from({ length: renderConcurrency.effective }, () => openRenderPage()));
@@ -476,8 +454,8 @@ try {
   const renderers = workers.map(worker => {
     const captureFrame = createBlankFrameCapture({ page: worker.page, fastPng, candidate, stats: result.screenshotStats });
     return renderConcurrency.effective > 1
-      ? createDirectFrameRenderer({ ...worker, fps, timelineStart, fastPng, captureFrame })
-      : createExportFrameRenderer({ ...worker, fps, timelineStart, fastPng, captureFrame });
+      ? createDirectFrameRenderer({ ...worker, fps, fastPng, captureFrame })
+      : createExportFrameRenderer({ ...worker, fps, fastPng, captureFrame });
   });
   for await (const { png, timing, frameIndex } of orderedFrames(renderers, totalFrames,
     index => streaming ? undefined : path.join(outDir, `frame_${String(index + 1).padStart(6, "0")}.png`))) {
@@ -523,23 +501,20 @@ try {
   } else if (hasFfmpeg) {
     const seq = path.join(outDir, "frame_%06d.png");
     // 1) 剪映友好:ProRes 4444 透明 MOV(编码快,文件较大)→ 成品放 exports/output/
-    // 关掉 MOV 时这一步整段跳过:它是耗时与体积的大头,只要 WebM 就没必要编一遍。
-    if (outputs.includes("mov")) {
-      console.log("composing MOV (ProRes 4444 alpha)...");
-      const mov = path.join(finalDir, `${name}-${stamp}.mov`);
-      const r1 = await runFfmpeg(
-        ["-y", "-framerate", FPS_ARG, "-i", seq,
-          ...videoAudioInputArgs("mov", preparedSfx?.mixFile),
-          ...videoOutputArgs("mov", mov, preparedSfx?.mixFile)],
-        { stage: "mov", durationSec: duration, total: totalFrames },
-      );
-      if (r1.status === 0 && fs.existsSync(mov)) {
-        result.mov = mov;
-      } else {
-        // 编码/设备/写盘错误都保留真实 stderr,不再把所有失败归因于空间不足。
-        cleanupPartial(mov);
-        throw ffmpegFailure(r1, `MOV 合成失败(磁盘还剩 ${gb(freeBytes(ROOT))}GB)`);
-      }
+    console.log("composing MOV (ProRes 4444 alpha)...");
+    const mov = path.join(finalDir, `${name}-${stamp}.mov`);
+    const r1 = await runFfmpeg(
+      ["-y", "-framerate", FPS_ARG, "-i", seq,
+        ...videoAudioInputArgs("mov", preparedSfx?.mixFile),
+        ...videoOutputArgs("mov", mov, preparedSfx?.mixFile)],
+      { stage: "mov", durationSec: duration, total: totalFrames },
+    );
+    if (r1.status === 0 && fs.existsSync(mov)) {
+      result.mov = mov;
+    } else {
+      // 编码/设备/写盘错误都保留真实 stderr,不再把所有失败归因于空间不足。
+      cleanupPartial(mov);
+      throw ffmpegFailure(r1, `MOV 合成失败(磁盘还剩 ${gb(freeBytes(ROOT))}GB)`);
     }
     // WebM 是可选的第二种成品，仅在显式请求或旧 CLI 默认下编码。
     if (outputs.includes("webm")) {
@@ -547,135 +522,20 @@ try {
       const webm = path.join(finalDir, `${name}-${stamp}.webm`);
       const r2 = await runFfmpeg(
         ["-y", "-framerate", FPS_ARG, "-i", seq,
-          ...videoAudioInputArgs("webm", preparedSfx?.mixFile),
-          ...videoOutputArgs("webm", webm, preparedSfx?.mixFile)],
+          ...videoOutputArgs("webm", webm)],
         { stage: "webm", durationSec: duration, total: totalFrames },
       );
       if (r2.status === 0 && fs.existsSync(webm)) result.webm = webm;
       else {
         cleanupPartial(webm);
-        throw ffmpegFailure(
-          r2,
-          outputs.includes("mov")
-            ? `WebM 合成失败；MOV 和 PNG 序列已保留在 ${finalDir} 和 ${outDir}`
-            : `WebM 合成失败；PNG 序列已保留在 ${outDir}`,
-        );
+        throw ffmpegFailure(r2, `WebM 合成失败；MOV 和 PNG 序列已保留在 ${finalDir} 和 ${outDir}`);
       }
     }
   } else {
     console.log("ffmpeg not found — skip video composing, PNG sequence only");
-    if (job.withRefVideo === true) throw new Error("将参考视频一起导出需要本机安装 FFmpeg");
   }
 
-  // ---- 带参考视频的 MP4 成片（勾选「将参考视频一起导出」时额外产出） ----
-  // 默认导出的是透明动效层（WebM/MOV，保留 alpha）；勾上后把工程里导入的参考视频
-  // 垫在动效下面，输出一份不透明的 MP4（H.264 + 参考视频原声），即过滤掉 alpha。
-  if (hasFfmpeg && job.withRefVideo === true) {
-    const refSrc = doc?.previewVideo ? String(doc.previewVideo) : "";
-    if (!refSrc) throw new Error("勾选了将参考视频一起导出，但工程里没有导入参考视频");
-    const raw = "/" + decodeURIComponent(refSrc.split("?")[0]).replace(/^\/+/, "");
-    // 子路径部署时素材地址带部署前缀，先剥掉再按 public 下的四个素材目录校验（同抽帧逻辑）
-    const rooted = raw.match(/\/(?:demo|_media|_projects|logos)\/.*$/);
-    const rel = rooted ? rooted[0] : raw;
-    const publicDir = path.resolve(ROOT, "public");
-    const refFile = path.resolve(publicDir, "." + rel);
-    if (!/^\/(?:demo|_media|_projects|logos)\//.test(rel) || !refFile.startsWith(publicDir + path.sep)
-        || (fs.existsSync(refFile) && !fs.realpathSync(refFile).startsWith(fs.realpathSync(publicDir) + path.sep)))
-      throw new Error("参考视频路径不属于当前工程，无法一起导出");
-    if (!fs.existsSync(refFile)) throw new Error(`参考视频文件不存在，无法一起导出（${rel}）`);
-    const layer = result.webm || result.mov;
-    if (!layer) throw new Error("没有可用的透明动效层，无法合成带参考视频的 MP4");
-    const probeStreams = (file) => {
-      const p = spawnSync(
-        "ffprobe",
-        ["-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "json", file],
-        { encoding: "utf8", timeout: 30_000, windowsHide: true },
-      );
-      assertProbeCompleted(p, path.basename(file), 30_000);
-      return JSON.parse(p.stdout).streams || [];
-    };
-    const layerStreams = probeStreams(layer);
-    const refStreams = probeStreams(refFile);
-    const videoStream = layerStreams.find((s) => s.codec_type === "video");
-    const W = Math.max(2, Math.round(Number(videoStream?.width) || STAGE.w * scale || 1920));
-    const H = Math.max(2, Math.round(Number(videoStream?.height) || STAGE.h * scale || 1080));
-    const refHasAudio = refStreams.some((s) => s.codec_type === "audio");
-    const layerHasAudio = layerStreams.some((s) => s.codec_type === "audio");
-    // 预览里参考视频是 object-fit: cover 铺满舞台，再按 videoScale 居中放大
-    const zoom = Number.isFinite(doc?.videoScale) && doc.videoScale > 1 ? Number(doc.videoScale) : 1;
-    const ZW = Math.max(W, Math.round((W * zoom) / 2) * 2);
-    const ZH = Math.max(H, Math.round((H * zoom) / 2) * 2);
-    const dur = Math.max(0.05, duration).toFixed(3);
-    const filter = [
-      `[0:v]scale=${ZW}:${ZH}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS_ARG},setsar=1,format=yuv420p[bg]`,
-      // VP9 透明 WebM 必须显式用 libvpx-vp9 解码，默认 vp9 解码器会丢掉 alpha 通道
-      `[1:v]scale=${W}:${H},fps=${FPS_ARG},format=rgba[fg]`,
-      `[bg][fg]overlay=shortest=1:format=auto,format=yuv420p[v]`,
-    ];
-    const args = [
-      "-y",
-      // 参考视频循环播放：比导出时长短时（预览里也是循环的）后半段不会没画面
-      "-stream_loop", "-1", "-i", refFile,
-      ...(/\.webm$/i.test(layer) ? ["-c:v", "libvpx-vp9"] : []), "-i", layer,
-    ];
-    if (refHasAudio && layerHasAudio) {
-      filter.push(
-        `[0:a]aresample=48000,atrim=0:${dur},asetpts=PTS-STARTPTS[a0]`,
-        `[1:a]aresample=48000,atrim=0:${dur},asetpts=PTS-STARTPTS[a1]`,
-        `[a0][a1]amix=inputs=2:normalize=0:duration=longest,atrim=0:${dur}[aout]`,
-      );
-    }
-    args.push("-filter_complex", filter.join(";"), "-map", "[v]");
-    if (refHasAudio && layerHasAudio) args.push("-map", "[aout]");
-    else if (refHasAudio) args.push("-map", "0:a:0");
-    else if (layerHasAudio) args.push("-map", "1:a:0");
-    else args.push("-an");
-    const mp4 = path.join(finalDir, `${name}-${stamp}.mp4`);
-    args.push(
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-      "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
-      ...(refHasAudio || layerHasAudio ? ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"] : []),
-      "-t", dur, "-movflags", "+faststart", mp4,
-    );
-    console.log("composing MP4 with reference video (H.264)...");
-    const r = await runFfmpeg(args, { stage: "mp4", durationSec: duration, total: totalFrames });
-    if (r.status === 0 && fs.existsSync(mp4)) result.mp4 = mp4;
-    else {
-      cleanupPartial(mp4);
-      throw ffmpegFailure(r, `带参考视频的 MP4 合成失败（透明动效层已保留在 ${finalDir}）`);
-    }
-  }
-
-  // 独立音效轨（-音效轨.m4a + 音效清单.txt）默认不落：音效已经混进成片，
-  // 只有要在剪映里单独调音量时才勾「单独音效轨」。
-  if (job.sfxTrack === true) recordBakedSfx(result, preparedSfx, finalDir, name, stamp);
-
-  // ---- 资产库封面:从成品里抽一帧(带透明通道) ----
-  // 导出的是透明动效层,资产库卡片没有封面就只能显示一张空卡;而固定抽 0.5s
-  // 很可能正好落在动效空档(卡还没进场),封面等于空白。调用方用 posterAt 指定
-  // 「画面最满」的时刻,这里按它抽一帧 640 宽 webp(保留 alpha)。
-  if (hasFfmpeg && Number.isFinite(job.posterAt) && job.posterAt >= 0) {
-    const source = result.webm || result.mov;
-    if (source) {
-      const at = Math.min(Math.max(0, job.posterAt), Math.max(0, duration - 0.05));
-      const poster = path.join(finalDir, `${name}-${stamp}_poster.webp`);
-      // VP9 的透明通道存在 WebM 的块附加数据里，ffmpeg 默认的 vp9 解码器会把它丢掉：
-      // 抽出来的封面是一张不透明的纯黑图（透明区域 RGB 为 0），资产库里卡片看着就是空的。
-      // 必须用 libvpx-vp9 解码才带得出 alpha。MOV（ProRes 4444）自带 alpha，保持默认解码器。
-      const alphaDecoder = /\.webm$/i.test(source) ? ["-c:v", "libvpx-vp9"] : [];
-      const r = spawnSync(
-        "ffmpeg",
-        [
-          "-y", "-ss", at.toFixed(3), ...alphaDecoder, "-i", source,
-          "-frames:v", "1", "-vf", "scale=640:-2",
-          "-c:v", "libwebp", "-quality", "80", "-pix_fmt", "yuva420p", "-loop", "0", poster,
-        ],
-        { stdio: "ignore", timeout: 60_000, windowsHide: true },
-      );
-      if (r.status === 0 && fs.existsSync(poster)) result.poster = poster;
-      else console.error(`封面帧抽取失败(不影响成片):${source} @ ${at}s`);
-    }
-  }
+  recordBakedSfx(result, preparedSfx, finalDir, name, stamp);
 
   // ---- 合成说明:只在真的烤了人物时才生成 ----
   // 这几段的透明层里已经有一份人物画面,剪映里必须把原始口播轨盖住,
@@ -687,7 +547,6 @@ try {
       `合成说明 · ${name}-${stamp}`,
       "",
       "这条动效层里有 " + camSegs.length + " 段把口播人物烤了进去(运镜/取景类卡片)。",
-      ...(timelineStart > 0 ? [`MOV 开头对齐原工程第 ${timelineStart} 秒，以下时间按原工程标注。`] : []),
       "剪映里这几段要把【原始口播轨盖住】,否则会看到两层人:",
       "",
       ...camSegs.map((s) => `  ${fmt2(s.start)} — ${fmt2(s.end)}   ${s.kind}`),
@@ -700,9 +559,9 @@ try {
     result.camNote = notePath;
   }
 
-  // ---- 清理 PNG 中间目录:成片(MOV / WebM)到手后这几 GB 就没用了,默认删掉 ----
+  // ---- 清理 PNG 中间目录:成片(MOV)到手后这几 GB 就没用了,默认删掉 ----
   // 合成失败或没装 ffmpeg 时保留:PNG 是几分钟渲染的成果,留着可手动重合成。
-  if (result.ok && (result.mov || result.webm) && !keepFrames) {
+  if (result.ok && result.mov && !keepFrames) {
     fs.rmSync(outDir, { recursive: true, force: true });
     result.dir = null;
     console.log(streaming ? "cleaned streaming workspace" : "cleaned PNG frames dir");
@@ -724,7 +583,7 @@ try {
     Object.assign(result, pngStream.outputs);
   }
   // A failed optional encoder can still leave a fully encoded, audible MOV.
-  try { if (job.sfxTrack === true) recordBakedSfx(result, preparedSfx, finalDir, name, stamp); }
+  try { recordBakedSfx(result, preparedSfx, finalDir, name, stamp); }
   catch (metadataError) { console.error(`音效清单写入失败: ${metadataError.message}`); }
   if (streaming) {
     e = new Error(`流式导出失败，未保留完整 PNG 序列；请关闭「边渲染边编码」后重试。${String(caught?.message ?? caught).split("\n")[0]}`);

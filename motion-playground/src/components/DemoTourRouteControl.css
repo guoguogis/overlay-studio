@@ -1,0 +1,22 @@
+.tour-route-control { display: flex; flex-direction: column; gap: 8px; }
+.tour-route-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tour-route-count input { width: 76px; }
+.tour-route-preview { position: relative; overflow: hidden; border-radius: 8px; background: #10131b; border: 1px solid #ffffff24; isolation: isolate; }
+.tour-route-preview img, .tour-route-preview video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.tour-route-hit { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; cursor: crosshair; }
+.tour-route-hit:focus-visible { outline: 2px solid #efa942; outline-offset: -3px; }
+.tour-route-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tour-route-path polyline { fill: none; stroke: #ffd084; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 5 3; }
+.tour-route-marker { position: absolute; width: 25px; height: 25px; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid white; background: #c57912; color: white; box-shadow: 0 2px 8px #0009; font-size: 12px; font-weight: 700; cursor: pointer; }
+.tour-route-marker.is-selected { background: #387cd7; box-shadow: 0 0 0 3px #75b7ff80; }
+.tour-route-empty { position: absolute; inset: 0; display: grid; place-content: center; padding: 18px; text-align: center; color: #a8acb7; font-size: 12px; }
+.tour-route-actions { display: flex; gap: 6px; }
+.tour-route-list { display: flex; flex-direction: column; gap: 6px; }
+.tour-route-row { display: flex; align-items: center; gap: 5px; padding: 5px; border-radius: 6px; border: 1px solid #ffffff18; background: #ffffff04; }
+.tour-route-row.is-selected { border-color: #75b7ff; background: #75b7ff12; }
+.tour-route-row .video-btn { padding: 5px 6px; font-size: 11px; }
+.tour-route-select { flex: 1; min-width: 0; white-space: nowrap; }
+.tour-route-zoom { display: flex; align-items: center; gap: 3px; font-size: 11px; white-space: nowrap; }
+.tour-route-zoom input { width: 52px; padding: 5px 3px; }
+.tour-route-advanced summary { cursor: pointer; color: #a8acb7; font-size: 12px; }
+.tour-route-advanced textarea { margin-top: 8px; }

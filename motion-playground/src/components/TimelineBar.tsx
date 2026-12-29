@@ -1,5 +1,6 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { OverlayCard } from "../overlay/types";
+import { effectLabels } from '../effects/labels';
+import { useLayoutEffect, useRef, useState } from "react";
+import { backdropFirst, type OverlayCard } from "../overlay/types";
 import { kindColor } from "../effects/kindColor";
 import { EFFECTS } from "../effects/registry";
 
@@ -31,22 +32,23 @@ const MIN_DUR = 0.3;
 const ZOOM_MIN = 1;
 const ZOOM_MAX = 8;
 
-const labels = new Map(EFFECTS.map(effect => [effect.id, effect.description.split(" · ")[0] || effect.name]));
-
-/** 按画布的叠放顺序从上排到下。同一行允许放多张时间不重叠的卡。 */
+/**
+ * 重叠的卡片自动分行,行序跟画面叠放一致(同剪映):越靠上的行,画面里压得越靠上。
+ * 画布按 backdropFirst 后的顺序画、后画的在上,所以从最后画的那张往回排:
+ * 每张卡放到「和它时间重叠、且压在它上面的卡」的最低一行再往下一行。
+ */
 function assignLanes(cards: OverlayCard[]): Map<string, number> {
-  const lanes = new Map<string, number>();
-  for (let i = cards.length - 1; i >= 0; i--) {
-    const current = cards[i];
+  const map = new Map<string, number>();
+  const placed: OverlayCard[] = [];
+  for (const c of backdropFirst(cards).reverse()) {
     let lane = 0;
-    for (let j = i + 1; j < cards.length; j++) {
-      const above = cards[j];
-      if (current.end > above.start && current.start < above.end)
-        lane = Math.max(lane, lanes.get(above.id)! + 1);
+    for (const p of placed) {
+      if (p.start < c.end - 0.001 && p.end > c.start + 0.001) lane = Math.max(lane, map.get(p.id)! + 1);
     }
-    lanes.set(current.id, lane);
+    map.set(c.id, lane);
+    placed.push(c);
   }
-  return lanes;
+  return map;
 }
 
 /**
@@ -83,20 +85,12 @@ export function TimelineBar({
   const [dragReadout, setDragReadout] = useState<{ id: string; start: number; end: number } | null>(null);
   const modKey = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
-  const lanes = useMemo(() => assignLanes(cards), [cards]);
+  const lanes = assignLanes(cards);
   const laneCount = Math.max(1, ...Array.from(lanes.values()).map((l) => l + 1));
   const headPct = (Math.min(Math.max(t, 0), dur) / dur) * 100;
   const span = dur / zoom;
-  const [trackWidth, setTrackWidth] = useState(0);
-  useLayoutEffect(() => {
-    const ro = new ResizeObserver(([entry]) => setTrackWidth(entry.contentRect.width));
-    ro.observe(scrollRef.current!);
-    return () => ro.disconnect();
-  }, []);
-  const interval = span / Math.max(1, Math.min(8, Math.floor(trackWidth / 72)));
-  const tickStep = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find(step => step >= interval)
-    ?? Math.ceil(interval / 3600) * 3600;
-  const ticks = Array.from({ length: Math.ceil(dur / tickStep) }, (_, index) => index * tickStep);
+  const tickStep = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((step) => step >= span / 6) ?? 600;
+  const ticks = Array.from({ length: Math.floor(dur / tickStep) + 1 }, (_, index) => index * tickStep);
 
   /** 顶边抓手:上下拖调整行高(16–44px) */
   const startResize = (e: React.PointerEvent) => {
@@ -314,10 +308,9 @@ export function TimelineBar({
                   height: laneH - 5,
                   background: kindColor(c.kind),
                 }}
-                title={`${labels.get(c.kind) ?? c.kind} ${fmt(c.start)}–${fmt(c.end)}(拖=平移,拖边缘=改起止,Delete=删除)`}
+                title={`${effectLabels(EFFECTS.find((effect) => effect.id === c.kind), c.kind).zh} ${fmt(c.start)}–${fmt(c.end)}(拖=平移,拖边缘=改起止,Delete=删除)`}
                 onPointerDown={(e) => startDrag(e, c)}
-              >
-                <span className="tlb-card-label">{labels.get(c.kind) ?? c.kind}</span>
+              ><span className="tlb-card-label">{effectLabels(EFFECTS.find((effect) => effect.id === c.kind), c.kind).zh}</span>
                 {dragReadout?.id === c.id && <span className="tlb-drag-readout">{fmt(dragReadout.start)}–{fmt(dragReadout.end)}</span>}
               </div>
             ))}

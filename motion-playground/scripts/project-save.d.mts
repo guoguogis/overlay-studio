@@ -1,2 +1,2 @@
-import type { Plugin } from "vite";
-export function projectSavePlugin(): Plugin;
+import type {Plugin} from 'vite';
+export function projectSavePlugin():Plugin;

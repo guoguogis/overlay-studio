@@ -19,8 +19,7 @@
  * 界面文字不出现 INI / 初版:那是给 AI 和复盘用的内部概念,客户只需要知道
  * 「同步给 AI / 取回 / 完成本期」三件事。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { apiUrl } from "../apiBase";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { OverlayDoc } from "../overlay/types";
 import { toSrtText, type SrtLine } from "../overlay/srt";
 
@@ -43,13 +42,7 @@ function when(ms: number | undefined): string {
  *  「AI 改过了吗」这道闸在刷新后的第一次同步上等于不存在 ——
  *  而「改完刷新一下」恰恰是最常见的动作顺序。 */
 const PRINT_KEY = "overlay-studio:last-sync-print";
-function readStoredPrint(): string | null {
-  try {
-    return localStorage.getItem(PRINT_KEY);
-  } catch {
-    return null;
-  }
-}
+function readStoredPrint(): string | null { try { return localStorage.getItem(PRINT_KEY); } catch { return null; } }
 const MTIME_KEY = "overlay-studio:last-sync-mtime";
 function readStoredMtime(): number | null {
   try {
@@ -77,6 +70,8 @@ export interface OverlayFileState {
   pull: () => Promise<OverlayDoc | null>;
   /** 磁盘上那份在我们上次同步/取回之后被别人(多半是 AI)改过 →「取回」该闪了 */
   aiReady: boolean;
+  /** 仅离窗时生成一次提醒;结束或开始交接后归零,避免红点重挂载时再次闪动。 */
+  syncNudge: number;
   archive: (name: string) => Promise<{ dest: string; learnLog: boolean } | null>;
 }
 
@@ -90,14 +85,8 @@ export function useOverlayFile(
   const [syncedPrint, setSyncedPrint] = useState<string | null>(readStoredPrint);
   const syncedRef = useRef(syncedPrint);
   const rememberPrint = (value: string | null) => {
-    syncedRef.current = value;
-    setSyncedPrint(value);
-    try {
-      if (value === null) localStorage.removeItem(PRINT_KEY);
-      else localStorage.setItem(PRINT_KEY, value);
-    } catch {
-      /* session state remains available */
-    }
+    syncedRef.current = value; setSyncedPrint(value);
+    try { if(value === null) localStorage.removeItem(PRINT_KEY); else localStorage.setItem(PRINT_KEY,value); } catch { /* session state remains available */ }
   };
   const operation = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -126,7 +115,7 @@ export function useOverlayFile(
 
   const readStatus = async (): Promise<FileStatus | null> => {
     try {
-      const d = await fetch(apiUrl("/api/overlay-status")).then((r) => r.json());
+      const d = await fetch("/api/overlay-status").then((r) => r.json());
       return d?.ok ? (d as FileStatus) : null;
     } catch {
       return null;
@@ -155,7 +144,7 @@ export function useOverlayFile(
             "点「取消」什么都不动。",
         );
         if (!ok) return;
-        const a = await fetch(apiUrl("/api/overlay-archive"), {
+        const a = await fetch("/api/overlay-archive", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: "", expectedMtime: st.current?.mtime ?? null }),
@@ -168,7 +157,10 @@ export function useOverlayFile(
 
       // 拦「盖掉 AI 的成果」。只在我们写过之后才比对:lastMtime 为空时文件要么是
       // 本期第一份,要么是 AI 刚生成的初版 —— 那两种情况下写过去都不会毁掉什么。
-      if (st?.current?.exists && (lastMtime.current === null || st.current.mtime !== lastMtime.current)) {
+      if (
+        st?.current?.exists &&
+        (lastMtime.current === null || st.current.mtime !== lastMtime.current)
+      ) {
         const ok = confirm(
           `⚠️ 这份文件在你上次同步之后被改过了(${when(st.current.mtime)})。\n\n` +
             "多半是 AI 助手刚改完。现在同步会把它的改动整个盖掉。\n\n" +
@@ -178,14 +170,10 @@ export function useOverlayFile(
         if (!ok) return;
       }
 
-      const r = await fetch(apiUrl("/api/overlay"), {
+      const r = await fetch("/api/overlay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          doc,
-          srt: lines?.length ? toSrtText(lines) : null,
-          expectedMtime: st?.current?.mtime ?? null,
-        }),
+        body: JSON.stringify({ doc, srt: lines?.length ? toSrtText(lines) : null, expectedMtime: st?.current?.mtime ?? null }),
       });
       const d = await r.json().catch(() => null);
       if (!d?.ok) throw new Error(d?.error ?? `HTTP ${r.status}`);
@@ -219,9 +207,9 @@ export function useOverlayFile(
     if (operation.current) return null;
     operation.current = true;
     setBusy(true);
-    const before = fingerprint(overlayRef.current, srtRef.current);
+    const before = fingerprint(overlayRef.current,srtRef.current);
     try {
-      const r = await fetch(apiUrl("/api/overlay"));
+      const r = await fetch("/api/overlay");
       const d = await r.json().catch(() => null);
       if (!d?.ok) {
         alert(
@@ -232,12 +220,7 @@ export function useOverlayFile(
         return null;
       }
       const doc = d.doc as OverlayDoc;
-      if (
-        (before !== fingerprint(overlayRef.current, srtRef.current) ||
-          (overlayRef.current && syncedRef.current !== before)) &&
-        !confirm("取回将替换尚未同步的编辑。已另存工程并确定替换吗？")
-      )
-        return null;
+      if ((before !== fingerprint(overlayRef.current,srtRef.current) || (overlayRef.current && syncedRef.current !== before)) && !confirm("取回将替换尚未同步的编辑。已另存工程并确定替换吗？")) return null;
       // 指纹按「调用方最终采纳的那一版」算,不是文件里那一版:onPulled 会走一遍
       // parseOverlay(字段迁移、跳过认不出的卡),迁移过就跟文件不一致了,
       // 这时候显示「有改动待同步」是诚实的。
@@ -258,21 +241,16 @@ export function useOverlayFile(
 
   const archive = useCallback(async (name: string): Promise<{ dest: string; learnLog: boolean } | null> => {
     if (operation.current) return null;
-    if (!syncedRef.current || syncedRef.current !== fingerprint(overlayRef.current, srtRef.current)) {
-      alert("还有改动没同步给 AI。先点一次「同步给 AI」,再点「完成本期」;编辑台里的内容没动。");
-      return null;
+    if (!syncedRef.current || syncedRef.current !== fingerprint(overlayRef.current,srtRef.current)) {
+      alert("还有改动没同步给 AI。先点一次「同步给 AI」,再点「完成本期」;编辑台里的内容没动。"); return null;
     }
     operation.current = true;
     setBusy(true);
     try {
-      const r = await fetch(apiUrl("/api/overlay-archive"), {
+      const r = await fetch("/api/overlay-archive", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          expectedMtime: lastMtime.current,
-          projectId: overlayRef.current?.projectId,
-        }),
+        body: JSON.stringify({ name, expectedMtime: lastMtime.current, projectId: overlayRef.current?.projectId }),
       });
       const d = await r.json().catch(() => null);
       if (!d?.ok) throw new Error(d?.error ?? `HTTP ${r.status}`);
@@ -307,8 +285,28 @@ export function useOverlayFile(
     };
   }, []);
 
-  const cur = useMemo(() => fingerprint(overlay, srt), [overlay, srt]);
+  const cur = fingerprint(overlay, srt);
   const synced = syncedPrint === null ? null : syncedPrint === cur;
+
+  // 离开编辑台(多半是切去跟 AI 说话)时还没同步 → 小红点闪几下。平时不闪:
+  // 调参数时几乎一直是「没同步」,一直闪会让人麻木,还会抢「取回」的闪。
+  const [syncNudge, setSyncNudge] = useState(0);
+  useEffect(() => {
+    if (busy || synced !== false) {
+      setSyncNudge(0);
+      return;
+    }
+    if (!syncNudge) return;
+    const timer = window.setTimeout(() => setSyncNudge(0), 2000);
+    return () => window.clearTimeout(timer);
+  }, [busy, synced, syncNudge]);
+  const dirtyRef = useRef(false);
+  dirtyRef.current = synced === false;
+  useEffect(() => {
+    const onBlur = () => dirtyRef.current && !operation.current && setSyncNudge((n) => n + 1);
+    window.addEventListener("blur", onBlur);
+    return () => window.removeEventListener("blur", onBlur);
+  }, []);
 
   return {
     synced,
@@ -317,6 +315,7 @@ export function useOverlayFile(
     sync,
     pull,
     aiReady,
+    syncNudge,
     archive,
   };
 }

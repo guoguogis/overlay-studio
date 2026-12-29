@@ -17,7 +17,7 @@ import {
   type NvBaseParams,
 } from "./kit";
 import { fmtNum, parseRows, toneColor } from "./dataKit";
-import { secList } from "./kit";
+import { secList } from "../kinetic";
 
 export interface DonutSplitParams extends NvBaseParams {
   countUnit: string;
@@ -186,6 +186,9 @@ function DonutSplit({ params, playToken }: EffectProps<DonutSplitParams>) {
 
 export const donutSplitDef: EffectDef<DonutSplitParams> = {
   id: "donut-split",
+  vTier: "half",
+  
+  addedAt: "2026-10-23",
   name: "DonutSplit",
   description: "环形占比 · 各段顺时针依次长出成一个环,念到哪项那段外弹发光、其余压暗,圆心切换成这一项的占比,环外小圆点滑过去指着",
   tags: ["生长描画", "扫过点亮", "滚动计数"],

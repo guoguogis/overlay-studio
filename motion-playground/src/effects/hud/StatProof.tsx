@@ -1,4 +1,7 @@
 import type { EffectDef, EffectProps } from "../types";
+import { useStageRatio } from "../../stage";
+import { useCountUp, useEnter } from "../useAnimation";
+import { BARE_SHADOW, useEmph, usePlateBare, EMPH_CONTROL } from "../styles/emph";
 import { useCardElapsed, usePlateSpeed } from "./useTimelineTime";
 import {
   ACCENT_OPTIONS,
@@ -7,7 +10,12 @@ import {
   OFFSET_DEFAULTS,
   offsetVars,
   THEME_OPTIONS,
+  GLASS_CONTROLS,
   GLASS_DEFAULTS,
+  glassClass,
+  glassVars,
+  REFLOW_CONTROL,
+  lockFit,
 } from "./accent";
 
 export interface StatProofParams {
@@ -32,12 +40,61 @@ export interface StatProofParams {
   accent: string;
   offsetX?: number;
   offsetY?: number;
+  /** 拖动时跟着位置重新排版;默认关 = 锁住版式 */
+  reflowOnDrag?: boolean;
   glass?: "none" | "dark" | "light";
   glassAlpha?: number;
 }
 
+/**
+ * 数字实证卡:裸排版滚动计数(无底板),四件套解剖 —
+ * EN kicker + 中文小注 / 巨号数字 / EN 注脚 + 中文注脚。
+ * 用在里程碑、成绩、金额等"用数字说话"的时刻。
+ */
+function StatProof(props: EffectProps<StatProofParams>) {
+  // 醒目 · 垫底板:整张换成「耗时实证板」,动法逐拍照搬隔离 Opus 的一次性作品(见 StatProofPlate)。
+  // 只在开了垫底板时走这里,关着时下面的原版 DOM 一点不变
+  if (useEmph() === "plate") return <StatProofPlate {...props} />;
+  return <StatProofBare {...props} />;
+}
 
-/* ════════ 精修版:照隔离 Opus「数字实证 · 3 个月」逐拍移植 ════════
+function StatProofBare({ params, playToken }: EffectProps<StatProofParams>) {
+  const { position, kicker, kickerZh, value, suffix, prefix, footEn, footZh, countMs, accent } =
+    params;
+  const entered = useEnter(playToken);
+  // 目标数字兼容文本输入("29593"/"92.4")
+  const target = Number(value) || 0;
+  const n = useCountUp(target, countMs, playToken);
+  const decimals = Number.isInteger(target) ? 0 : 1;
+  const shown = n.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+  return (
+    <div
+      className={`hud ${glassClass(params.glass)} spf hud-anchor hud-anchor--${position} ${entered ? "is-in" : ""}`}
+      style={{ ["--hud-acc" as string]: ACCENT_VAR[accent], ...offsetVars(params), ...glassVars(params.glassAlpha) }}
+    >
+      <div data-fx-role="group" className="spf-box">
+        <div className="spf-kicker">
+          <i className="spf-bar" />
+          <span className="spf-kicker-en" data-small-text="kicker">{kicker}</span>
+        </div>
+        {kickerZh && <div data-fx-role="label" className="spf-kicker-zh" data-small-text="kickerZh">{kickerZh}</div>}
+        <div data-fx-role="reading" className="spf-num">
+          {prefix && <span className="spf-fix">{prefix}</span>}
+          {shown}
+          {suffix && <span className="spf-fix spf-suffix">{suffix}</span>}
+        </div>
+        {footEn && <div className="spf-foot-en" data-small-text="footEn">{footEn}</div>}
+        {footZh && <div data-fx-role="label" className="spf-foot-zh" data-small-text="footZh">{footZh}</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ════════ 醒目 · 垫底板:照隔离 Opus「数字实证 · 3 个月」逐拍移植 ════════
    深色底板从左往右擦开、左侧强调竖条从上往下长、右侧两只 HUD 角标滑进;
    标签圆点弹出、字逐个上浮;大数字滚轮式计数(慢起-匀速-减速落定,速度越快越糊),
    落定那一下「顿一下」+ 暖光一闪,单位从下方弹入;刻度跟着数字一格格点亮;注脚擦出。
@@ -165,16 +222,17 @@ function spxFootChars(s: string): SpxChar[] {
 }
 
 /** 卡片 CSS 宽上限(锚点缩放前):横版不越过人脸线(左锚右缘 ≤ x700、右锚左缘 ≥ x1220),
-        按锚点的缩放原点把 scale / offsetX 一起算进去。
+    竖版不出画、左右各留 48;按锚点的缩放原点把 scale / offsetX 一起算进去。
     横版人脸线只按默认位置(offsetX=0)算:手动拖开后卡宽锁住只平移,拖动后只防出画(离画面边 48) */
-function spxMaxW(position: string, s: number, ox: number) {
-  const SW = 1920;
+function spxMaxW(vertical: boolean, position: string, s: number, ox: number) {
+  const SW = vertical ? 1080 : 1920;
   const M = 48;
   const left = position === "left" || position === "top-left";
   if (!left && position !== "right" && position !== "top-right") {
     // 居中:整张不出画,左右各留 48
     return (SW - 2 * M - 2 * Math.abs(ox)) / s;
   }
+  if (vertical) return spxWidthWithin(SW, left, s, ox, M);
   // 人脸线只按默认大小(scale=1)算:用户拉大就真的变大,只防出画(真实 scale / offset)
   return Math.min(spxWidthWithin(SW, left, 1, 0, 1220), spxWidthWithin(SW, left, s, ox, M));
 }
@@ -190,11 +248,14 @@ function spxWidthWithin(SW: number, left: boolean, s: number, ox: number, limit:
   return (SW - E + ox - limit) / s;
 }
 
-function StatProof({ params, playToken }: EffectProps<StatProofParams>) {
+function StatProofPlate({ params, playToken }: EffectProps<StatProofParams>) {
+  const bare = usePlateBare(); // 新动效·无底板:去掉深色底板(连同擦开动作)和落定暖光,左竖条、角标、刻度照留
   const { position, kicker, kickerZh, prefix, footEn, footZh, accent } = params;
   const t = useCardElapsed(params as unknown as { __t?: number; __start?: number }, playToken);
-  const spd = usePlateSpeed(); // 卡点秒数不动,只缩放动作时长
-  const tl = t * spd;
+  const spd = usePlateSpeed(); // 动画速度:计数的起落时刻(countMs=卡点)不动;进场/落定后的动作按它加快
+  const tl = t * spd; // 进场动作的卡内时间(以卡片起点为锚)
+  const ratio = useStageRatio();
+  const vertical = ratio === "v";
   const ext = params as unknown as { __start?: number; __end?: number; scale?: number; __scale?: number };
   const END = typeof ext.__end === "number" ? ext.__end - (ext.__start ?? 0) : Infinity;
   const acc = ACCENT_VAR[accent] ?? ACCENT_VAR.orange;
@@ -238,7 +299,10 @@ function StatProof({ params, playToken }: EffectProps<StatProofParams>) {
   // ── 安全区排版(ref px) ──
   const s = Math.max(0.2, (Number(ext.scale) || 1) * (Number(ext.__scale) || 1));
   // 右上 / 右下角标外凸 10px,一起算进安全区
-  const Wmax = spxMaxW(position, s, params.offsetX ?? 0) * SPX_REF_SCALE - 12;
+  // 锁住版式(默认):版面按没拖动时的宽算,拖到哪样子都不变,拖到边上整体缩;打开 reflowOnDrag 才按拖动后剩多宽重新排
+  const limR = spxMaxW(vertical, position, s, params.offsetX ?? 0) * SPX_REF_SCALE - 12;
+  const lim0 = spxMaxW(vertical, position, s, 0) * SPX_REF_SCALE - 12;
+  const Wmax = params.reflowOnDrag ? limR : lim0;
   const labelText = [kicker, kickerZh].map((x) => (x ?? "").trim()).filter(Boolean).join(" · ");
   const labelCs: SpxChar[] = Array.from(labelText).map((ch) => ({ ch, hot: false }));
   const footCs = spxFootChars((footZh ?? "").trim());
@@ -255,6 +319,7 @@ function StatProof({ params, playToken }: EffectProps<StatProofParams>) {
     spxTextW((footEn ?? "").trim(), SPX_SMALL_MIN, 0.12, true),
   );
   const W = Math.ceil(Wmax < SPX_W0 ? Math.max(360, Wmax) : spxClamp(need + SPX_PAD_L + SPX_PAD_R, SPX_W0, Wmax));
+  const fitX = lockFit(params.reflowOnDrag, limR, lim0, W);
   const CW = W - SPX_PAD_L - SPX_PAD_R; // 内容宽(参考 440)
   // 数字:放不下先缩数字(单位跟着按比例,不小于 36),到下限再把单位压到 30
   let F = SPX_F0;
@@ -366,7 +431,7 @@ function StatProof({ params, playToken }: EffectProps<StatProofParams>) {
       // 右侧锚点从右边缘放大(右缘固定往左长);换卡居中时交给 CSS 的中心缩放
       style={{ ["--hud-acc" as string]: acc, ...offsetVars(params), ...(Number.isFinite(END) ? { opacity: 1 } : null), ...((position === "right" || position === "top-right") && (params as { centerOnStage?: boolean }).centerOnStage !== true ? { transformOrigin: "100% 50%" } : null) }}
     >
-      <div style={{ position: "relative", width: W / SPX_REF_SCALE, height: H / SPX_REF_SCALE }}>
+      <div style={{ position: "relative", width: W / SPX_REF_SCALE, height: H / SPX_REF_SCALE, zoom: fitX < 1 ? fitX : undefined }}>
         <div
           data-fx-role="group"
           style={{
@@ -379,7 +444,7 @@ function StatProof({ params, playToken }: EffectProps<StatProofParams>) {
             style={{
               position: "absolute", left: 0, top: 0, width: W, height: H,
               transform: `translate(${dx.toFixed(2)}px, ${drift.toFixed(2)}px)`,
-              opacity: +(1 - pOut).toFixed(3), filter: undefined,
+              opacity: +(1 - pOut).toFixed(3), filter: bare ? BARE_SHADOW : undefined,
               visibility: t < END ? "visible" : "hidden",
             }}
           >
@@ -388,13 +453,13 @@ function StatProof({ params, playToken }: EffectProps<StatProofParams>) {
               style={{
                 position: "absolute", left: -40, top: 40, width: 420, height: 300, borderRadius: "50%",
                 background: `radial-gradient(closest-side, ${acc}, transparent)`,
-                opacity: +(glowA * 0.35).toFixed(3), pointerEvents: "none",
+                opacity: bare ? 0 : +(glowA * 0.35).toFixed(3), pointerEvents: "none",
               }}
             />
             {/* 深色底板:从左向右擦开 */}
             <div
               style={{
-                position: "absolute", inset: 0, borderRadius: 6, display: undefined,
+                position: "absolute", inset: 0, borderRadius: 6, display: bare ? "none" : undefined,
                 background: "linear-gradient(135deg, rgba(20,20,24,.86) 0%, rgba(26,24,22,.80) 60%, rgba(40,32,18,.78) 100%)",
                 boxShadow: "0 24px 60px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.07)",
                 clipPath: `inset(0 ${(100 - wipe * 100).toFixed(2)}% 0 0 round 6px)`,
@@ -581,7 +646,7 @@ function StatProof({ params, playToken }: EffectProps<StatProofParams>) {
                 >
                   {footEnCs.length > 0 &&
                     footE.lines.map((line, li) => (
-                      <div key={`e${li}`} style={{ fontFamily: SPX_MONO, fontSize: footE.fs, lineHeight: 1.3, letterSpacing: "0.12em", color: "rgba(255,255,255,.55)", whiteSpace: "nowrap", marginBottom: li === footE.lines.length - 1 ? 6 : 0 }}>
+                      <div key={`e${li}`} style={{ fontFamily: SPX_MONO, fontSize: footE.fs, lineHeight: 1.3, letterSpacing: "0.12em", color: bare ? "rgba(255,255,255,.88)" : "rgba(255,255,255,.55)", whiteSpace: "nowrap", marginBottom: li === footE.lines.length - 1 ? 6 : 0 }}>
                         {line.map((c) => c.ch).join("")}
                       </div>
                     ))}
@@ -606,9 +671,10 @@ function StatProof({ params, playToken }: EffectProps<StatProofParams>) {
 
 export const statProofDef: EffectDef<StatProofParams> = {
   id: "stat-proof",
+  vTier: "half",
   name: "StatProof",
   description: "数字实证 · 巨号滚动计数 + 双语注脚",
-  tags: ["滚动计数"],
+  tags: ["滚动计数", "光效发光"],
   selfPosition: true,
   defaults: {
     theme: "dark",
@@ -626,6 +692,7 @@ export const statProofDef: EffectDef<StatProofParams> = {
     ...OFFSET_DEFAULTS,
   },
   controls: [
+    EMPH_CONTROL,
     { key: "theme", label: "底色(此卡独立生效)", type: "select", options: THEME_OPTIONS },
     {
       key: "position",
@@ -648,7 +715,9 @@ export const statProofDef: EffectDef<StatProofParams> = {
     { key: "footZh", label: "注脚(中文)", type: "text" },
     { key: "countMs", label: "计数时长(卡点用)", type: "range", min: 400, max: 5000, step: 100, unit: "ms" },
     { key: "accent", label: "强调色", type: "select", options: ACCENT_OPTIONS },
+    ...GLASS_CONTROLS,
     ...OFFSET_CONTROLS,
+    REFLOW_CONTROL,
   ],
   Component: StatProof,
 };
