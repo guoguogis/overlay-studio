@@ -1,2 +1,5 @@
-/** 顶栏和效果库共用的 Pro 官网购买入口。 */
-export const PROMO_URL = "https://www.overlaystudio.cn/purchase/#checkout";
+/**
+ * 顶栏和效果库共用的 Pro 官网购买入口。
+ * 合并版已内置全部动效卡,不再展示「基础版」升级推广,留空即整块不渲染。
+ */
+export const PROMO_URL = "";

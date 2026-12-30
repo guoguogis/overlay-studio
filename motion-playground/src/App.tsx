@@ -1633,6 +1633,15 @@ export default function App() {
     window.addEventListener("pointercancel", stop);
   };
 
+  // 顶栏与嵌入侧栏共用的模式切换:进效果库时从头播放预览
+  const switchTab = (next: StudioTab) => {
+    if (next === "library" && tab !== next) {
+      restartPreview();
+      void videoRef.current?.play().catch(() => {});
+    }
+    setTab(next);
+  };
+
   return (
     <div
       className={`app${embed ? " is-embed" : ""}`}
@@ -1684,11 +1693,7 @@ export default function App() {
       <TopBar
         tab={tab}
         onTab={(next) => {
-          if (next === "library" && tab !== next) {
-            restartPreview();
-            void videoRef.current?.play().catch(() => {});
-          }
-          setTab(next);
+          switchTab(next);
         }}
         curT={curT}
         saveStatus={saveStatus.includes('失败')?saveStatus:(diskSaveStatus||saveStatus)}
@@ -1877,6 +1882,7 @@ export default function App() {
           if (c) seek(c.start + 0.01);
         }}
         onClearOverlay={handleClearOverlay}
+        onTab={embed ? switchTab : undefined}
       />
 
       <div

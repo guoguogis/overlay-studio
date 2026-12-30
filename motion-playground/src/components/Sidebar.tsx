@@ -37,6 +37,8 @@ interface SidebarProps {
   onSelectSrtLine: (index: number) => void;
   onSelectCard: (id: string) => void;
   onClearOverlay: () => void;
+  /** 传了就把「编辑台 / 效果库」切换放在面板顶部(嵌入外部站点时顶栏让给了返回与工程名) */
+  onTab?: (tab: StudioTab) => void;
 }
 
 function fmtT(t: number) {
@@ -66,6 +68,7 @@ export function Sidebar({
   onSelectSrtLine,
   onSelectCard,
   onClearOverlay,
+  onTab,
 }: SidebarProps) {
   const srtRef = useRef<HTMLInputElement>(null);
   const [editingSrt, setEditingSrt] = useState<number | null>(null);
@@ -249,6 +252,26 @@ export function Sidebar({
 
   return (
     <aside className="panel panel-left">
+      {onTab && (
+        <div className="side-mode" role="tablist" aria-label="工作模式">
+          <button
+            role="tab"
+            aria-selected={tab === "edit"}
+            className={`side-tab ${tab === "edit" ? "is-on" : ""}`}
+            onClick={() => onTab("edit")}
+          >
+            编辑台
+          </button>
+          <button
+            role="tab"
+            aria-selected={tab === "library"}
+            className={`side-tab ${tab === "library" ? "is-on" : ""}`}
+            onClick={() => onTab("library")}
+          >
+            效果库
+          </button>
+        </div>
+      )}
       {tab === "edit" ? (
         /* 编辑台:卡片列表 / 字幕稿 双视图 */
         <>
