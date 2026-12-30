@@ -1,20 +1,20 @@
 {
-  "src/effects/hud/hud.css#cdb9b68622e4": {
-    "file": "src/effects/hud/hud.css",
+  "src\\effects\\hud\\hud.css#cdb9b68622e4": {
+    "file": "src\\effects\\hud\\hud.css",
     "owner": ".cbar-fill",
     "text": "transition: width 300ms linear;",
-    "why": "章节进度条:填充宽度代表的是「过去了多少时间」,时间本身就是匀速的。这里加缓动会让进度条谎报进度。"
+    "why": ""
   },
-  "src/effects/hud/hud.css#7cde80bf9693": {
-    "file": "src/effects/hud/hud.css",
+  "src\\effects\\hud\\hud.css#7cde80bf9693": {
+    "file": "src\\effects\\hud\\hud.css",
     "owner": ".cbar-prog",
     "text": "transition: width 300ms linear;",
-    "why": "章节进度条:填充宽度代表的是「过去了多少时间」,时间本身就是匀速的。这里加缓动会让进度条谎报进度。"
+    "why": ""
   },
-  "src/effects/hud/hud.css#7b4a31bbdf6d": {
-    "file": "src/effects/hud/hud.css",
+  "src\\effects\\hud\\hud.css#7b4a31bbdf6d": {
+    "file": "src\\effects\\hud\\hud.css",
     "owner": ".ivt-cross path",
     "text": "transition: clip-path 420ms linear;",
-    "why": "用户要求打叉每笔连续匀速描画，clip-path 匀速揭示完整笔画；两笔依次进行。"
+    "why": ""
   }
 }

@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiBase";
 import { TIER } from "../tierFlags";
 import { VERSION_LABEL, VERSION_TITLE } from "../version";
 import { PROMO_URL } from "../promo";
@@ -175,6 +176,11 @@ interface TopBarProps {
   onToggleGuides: () => void;
   showPerson: boolean;
   onTogglePerson: () => void;
+  /* 嵌入模式(挂在 Juwei 工具页里):返回列表 + 工程名就地改名 */
+  embed?: boolean;
+  projectName?: string;
+  onBack?: () => void;
+  onRenameName?: (name: string) => void;
 }
 
 function usePrefsPopover() {
@@ -381,6 +387,10 @@ export function TopBar({
   onToggleGuides,
   showPerson,
   onTogglePerson,
+  embed,
+  projectName,
+  onBack,
+  onRenameName,
 }: TopBarProps) {
   const { prefsOpen, prefsRef, popRef, btnRef, openPrefs, pos } = usePrefsPopover();
   const { exportOpen, setExportOpen, exportPos, exportRef, exportPopRef, exportBtnRef, openExport } = useActionPopover();
@@ -402,8 +412,58 @@ export function TopBar({
   const jsonRef = useRef<HTMLInputElement>(null);
   const srtRef = useRef<HTMLInputElement>(null);
   const safeAnimSpeed = Number.isFinite(animSpeed) ? animSpeed : 1;
+  // 嵌入模式的工程名:双击就地改,回车/失焦提交,Esc 放弃。
+  // 用 ref 而不是看 state 判断「正在改名」—— 回车提交后输入框会卸载,
+  // 紧跟着的 blur 还会再跑一次,不挡住就会发两遍改名请求。
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const nameEditing = useRef(false);
+  const startRename = () => {
+    nameEditing.current = true;
+    setNameDraft(projectName || "");
+  };
+  const commitRename = () => {
+    if (!nameEditing.current) return;
+    nameEditing.current = false;
+    const next = String(nameDraft ?? "").trim().slice(0, 60);
+    setNameDraft(null);
+    if (next && next !== (projectName || "")) onRenameName?.(next);
+  };
   return (
     <div className="topbar">
+      {/* 嵌入模式:外层页面只有这一块编辑器,「返回列表 + 工程名」放在顶栏最左侧,
+          与最右侧的「导出」同一行 —— 外层站点不必再自己排一条标题栏 */}
+      {embed && (
+        <div className="tb-embed">
+          <button className="tb-back" onClick={onBack} title="返回动效列表">
+            ← 返回列表
+          </button>
+          {nameDraft !== null ? (
+            <input
+              className="tb-embed-input"
+              autoFocus
+              value={nameDraft}
+              maxLength={60}
+              aria-label="工程名"
+              onChange={(e) => setNameDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitRename();
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  nameEditing.current = false;
+                  setNameDraft(null);
+                }
+              }}
+              onBlur={commitRename}
+            />
+          ) : (
+            <span className="tb-embed-name" title="双击改名" onDoubleClick={startRename}>
+              {projectName || "未命名动效"}
+            </span>
+          )}
+        </div>
+      )}
       <div className="tb-brand">
         <div className="tb-brand-row">
           OVERLAY<em>/</em>STUDIO
@@ -412,16 +472,20 @@ export function TopBar({
         <span className={`tb-save ${saveStatus.includes("失败") ? "is-error" : ""}`} role="status">{saveStatus}</span>
       </div>
 
-      {/* 模式切换:一眼看清自己在哪 */}
-      <button className={`tb-tab ${tab === "edit" ? "is-on" : ""}`} onClick={() => onTab("edit")}>
-        编辑台
-      </button>
-      <button
-        className={`tb-tab ${tab === "library" ? "is-on" : ""}`}
-        onClick={() => onTab("library")}
-      >
-        效果库
-      </button>
+      {/* 模式切换:一眼看清自己在哪。嵌入时这两颗挪进左侧面板顶部 */}
+      {!embed && (
+        <>
+          <button className={`tb-tab ${tab === "edit" ? "is-on" : ""}`} onClick={() => onTab("edit")}>
+            编辑台
+          </button>
+          <button
+            className={`tb-tab ${tab === "library" ? "is-on" : ""}`}
+            onClick={() => onTab("library")}
+          >
+            效果库
+          </button>
+        </>
+      )}
       {/* 版本指南入口。放在两个模式切换的紧右边 —— 眼睛本来就扫这一片,
           又不混进右边那排干活的按钮(那儿每次导出都会看到,容易烦)。
           地址为空(专业版 / dev)时整个不渲染。 */}
@@ -618,7 +682,7 @@ export function TopBar({
                           e.target.value = "";
                           if (!file) return;
                           try {
-                            const res = await fetch(`/api/upload-demo?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
+                            const res = await fetch(apiUrl(`/api/upload-demo?name=${encodeURIComponent(file.name)}`), { method: "POST", body: file });
                             const data = await res.json();
                             if (data.ok) onVtierBg(data.src);
                             else alert(`❌ 上传失败:${data.error}`);

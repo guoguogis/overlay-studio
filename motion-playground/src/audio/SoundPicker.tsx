@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiBase";
 import { useEffect, useRef, useState } from 'react';
 import { CAPTION_SOUNDS, isCaptionCardKind } from '../captions/timing.mjs';
 import { SFX_SOUNDS } from './library.mjs';
@@ -19,7 +20,7 @@ export function SoundPicker({kind,params,onChange,onChangeMany,onApplyVolume}:{k
     if(!/\.(mp3|wav|m4a|aac|ogg)$/i.test(file.name)){setStatus('请选择 MP3、WAV、M4A、AAC 或 OGG 音频');return;}
     setUploading(true);
     try{
-      const response=await fetch(`/api/upload-demo?name=${encodeURIComponent(file.name)}`,{method:'POST',body:file});
+      const response=await fetch(apiUrl(`/api/upload-demo?name=${encodeURIComponent(file.name)}`),{method:'POST',body:file});
       const data=await response.json();
       if(!data.ok)throw new Error(data.error||'上传失败');
       if(onChangeMany)onChangeMany({[fileKey]:data.src,[key]:'custom-file'});

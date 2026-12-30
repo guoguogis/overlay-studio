@@ -1,6 +1,8 @@
 import {useAutosaveOwner} from "./overlay/useAutosaveOwner";
-import {chooseSaveFolder, exportProjectJson, saveProjectFile, PROJECT_DIRECTORY_KEY} from './overlay/projectFiles';
+import {chooseSaveFolder, exportProjectJson, loadProject, renameProject, saveProjectFile, PROJECT_DIRECTORY_KEY} from './overlay/projectFiles';
 import {useDiskAutosave} from './overlay/useDiskAutosave';
+import {apiUrl} from "./apiBase";
+import {assetUrl, launchOptions} from "./embed/context";
 import {SRT_CAPTION_CARD_ID, withSrtCaptionTrack, buildExportJob, projectDocument, visibleCards} from './overlay/project';
 import {useEditHistory} from './overlay/useEditHistory';
 import {AUTOSAVE_KEY, BACKUP_KEY, useProjectAutosave} from './overlay/useProjectAutosave';
@@ -20,6 +22,8 @@ import { TIER } from "./tierFlags";
 import { exportProgressView, type ExportProgressState } from "./exportProgress";
 import { exportFailureMessage } from "./exportFailure";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useCallback,
   type SetStateAction,
@@ -81,6 +85,9 @@ import { withCamChain } from "./effects/hud/camGeom";
     右栏那颗「加到 x:xx,时长 n 秒」按钮和真正的插入逻辑共用这一个数,
     避免文案说 5 秒、插进去却是别的。 */
 const addSecFor = recommendedCardDuration;
+
+// 导出面板按需加载:里面带着导出选项、进度浮窗与库模式的服务端导出
+const VideoExport = lazy(() => import("./components/VideoExport").then((m) => ({ default: m.VideoExport })));
 
 const LEFT_PANEL_WIDTH_KEY = "overlayStudioLeftPanelWidth";
 const RIGHT_PANEL_WIDTH_KEY = "overlayStudioRightPanelWidth";
@@ -153,6 +160,12 @@ const alignCardVideos = (t: number) => {
 export default function App() {
   // 明牌双模式:编辑台(视频+时间轴,像剪映)/ 效果库(挑卡调样式)
   const [tab, setTab] = useState<StudioTab>("edit");
+  // 被外部站点(Juwei 工具页)打开:库模式由宿主传 mode='embed' + project;独立站读 ?embed=1&project=<工程编号>。
+  // 两种入口都在 embed/context.ts 里归一,这里只取结果。
+  const { embed, embedFile } = useMemo(() => {
+    const launch = launchOptions();
+    return { embed: launch.mode === "embed", embedFile: launch.mode === "embed" ? launch.project : null };
+  }, []);
   const [leftPanelWidth, setLeftPanelWidth] = useState(() =>
     restoredPanelWidth(LEFT_PANEL_WIDTH_KEY, 320),
   );
@@ -201,6 +214,7 @@ export default function App() {
   // 导出透明动效层
   const [exportSec, setExportSec] = useState(6);
   const [exporting, setExporting] = useState(false);
+  const [exportDialog, setExportDialog] = useState(false);
   const [includeWebm, setIncludeWebm] = useState(false);
   const [compatibilityMode, setCompatibilityMode] = useState(() => {
     try { return localStorage.getItem("overlayStudioExportCompatibilityMode") === "1"; }
@@ -227,7 +241,7 @@ export default function App() {
   });
   const [defaultExportDir, setDefaultExportDir] = useState("");
   useEffect(() => {
-    fetch("/api/export-folder")
+    fetch(apiUrl("/api/export-folder"))
       .then(async (response) => (response.headers.get("content-type") ?? "").includes("json") ? response.json() : null)
       .then((data) => { if (data?.ok && typeof data.dir === "string") setDefaultExportDir(data.dir); })
       .catch(() => { /* Static preview has no local export service. */ });
@@ -243,7 +257,7 @@ export default function App() {
   const seenExportRef=useRef(0);
   const lastExportRef=useRef<Record<string,unknown>|null>(null);
   const [exportResult,setExportResult]=useState<{ok?:boolean;mov?:string;error?:string;cancelled?:boolean}|null>(null);
-  const cancelExport=async()=>{try{const r=await fetch('/api/export-cancel',{method:'POST'});const d=await r.json();if(!d.ok)alert(d.error);}catch(e){alert(String(e));}};
+  const cancelExport=async()=>{try{const r=await fetch(apiUrl('/api/export-cancel'),{method:'POST'});const d=await r.json();if(!d.ok)alert(d.error);}catch(e){alert(String(e));}};
   const [exportProg, setExportProg] = useState<ExportProgressState | null>(null);
 
   // ---- 编辑台:时间轴 ----
@@ -309,6 +323,10 @@ export default function App() {
   // ---- 自动保存:编排随手存进浏览器,下次打开自动恢复 ----
   const [storageReady, setStorageReady] = useState(false);
   const [restoreWarning, setRestoreWarning] = useState("");
+  /** ?project=<工程编号>:从工程库(或 Juwei 库模式)打开的稿,自动保存要原地写回这份工程 */
+  const [libraryId, setLibraryId] = useState("");
+  /** 库工程的乐观锁版本号:保存时带上,服务端发现对不上会回 409 而不是静默覆盖 */
+  const [libraryVersion, setLibraryVersion] = useState(0);
   const [pendingImport, setPendingImport] = useState<{doc:OverlayDoc; dropped?:{kind:string;n:number}[]} | null>(null);
   const [leftOpen,setLeftOpen]=useState(false), [rightOpen,setRightOpen]=useState(false);
   // 「学一下」是这套工具里唯一一个用户发现不了的能力 —— 不主动说,它就等于不存在。
@@ -427,7 +445,7 @@ export default function App() {
     const ping = async () => {
       if (document.visibilityState !== "visible") return;
       try {
-        const r = await fetch("/api/export-status", { cache: "no-store" });
+        const r = await fetch(apiUrl("/api/export-status"), { cache: "no-store" });
         if (!r.ok) throw new Error(String(r.status));
         const status=await r.json();
         if(status.running){setExporting(true);setExportProg(status);}
@@ -448,37 +466,58 @@ export default function App() {
     };
   }, []);
 
+  /** 把一份存档/工程灌进编辑台:自动存档恢复与 ?project= / 库模式载入共用。 */
+  const restoreStored = (raw: string) => {
+    const saved = JSON.parse(raw);
+    // 也走一遍 parseOverlay:导入 JSON 会做的字段迁移(letter-glitch 的 speed→flipMs 之类)
+    // 和「认不出的卡跳过」,刷新恢复以前全跳过了 —— 升级后旧草稿翻动快 N 倍,就是这个原因。
+    const { doc: migrated, dropped } = parseOverlay(saved);
+    if (dropped?.length)
+      console.warn("恢复上次编排时跳过了认不出的卡:", dropped.map((d) => `${d.kind}×${d.n}`).join(", "));
+    if (!migrated) throw Error("自动存档格式有误。可先下载恢复副本，再导入有效工程。");
+    setOverlay({...migrated, projectId: migrated.projectId || crypto.randomUUID()});
+    originRef.current = migrated.reviewOrigin ?? saved.origin ?? null;
+    if (migrated.srt) setSrt(migrated.srt);
+    else if (Array.isArray(saved.srt) && saved.srt.length) setSrt(saved.srt);
+    setSelCardId(migrated.cards[0]?.id ?? null);
+    // 视频:落盘过的走 /_media/ 真实路径,刷新后直接恢复,不用重新导入。
+    // 先探一下还在不在(用户可能清过 public/_media),不在就当没存过,别留个坏的 <video>。
+    if (typeof saved.videoUrl === "string" && saved.videoUrl.startsWith("/")) {
+      fetch(saved.videoUrl, { method: "HEAD" })
+        .then((r) => r.ok && setVideoUrl(saved.videoUrl))
+        .catch(() => {});
+    }
+  };
+
   useEffect(() => {
+    // 被外部站点(Juwei 工具页)或独立站 ?project=<工程编号> 打开时,直接载入指定工程;
+    // 带参数就只认参数,不再读本机最近存档,避免"点 A 卡片打开的是上次的稿"。
+    const projectFile = launchOptions().project || new URLSearchParams(location.search).get("project");
+    if (projectFile) {
+      loadProject(projectFile)
+        .then((data) => {
+          restoreStored(JSON.stringify(data.doc));
+          setLibraryId(data.id);
+          setLibraryVersion(data.version);
+        })
+        .catch(() => {
+          setRestoreWarning("指定的工程打不开，已停在本机最近一次自动存档。");
+          try {
+            const raw = localStorage.getItem(AUTOSAVE_KEY);
+            if (raw) restoreStored(raw);
+          } catch { /* 存档也读不了就空着 */ }
+        })
+        .finally(() => setStorageReady(true));
+      return;
+    }
     try {
       const raw = localStorage.getItem(AUTOSAVE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (Array.isArray(saved.overlay?.cards)) {
-        // 也走一遍 parseOverlay:导入 JSON 会做的字段迁移(letter-glitch 的 speed→flipMs 之类)
-        // 和「认不出的卡跳过」,刷新恢复以前全跳过了 —— 升级后旧草稿翻动快 N 倍,就是这个原因。
-        const { doc: migrated, dropped } = parseOverlay(saved);
-        if (dropped?.length)
-          console.warn("恢复上次编排时跳过了认不出的卡:", dropped.map((d) => `${d.kind}×${d.n}`).join(", "));
-        if(!migrated) {setRestoreWarning('自动存档格式有误。可先下载恢复副本，再导入有效工程。');return;}
-        setOverlay({...migrated,projectId:migrated.projectId || crypto.randomUUID()});
-        originRef.current = migrated.reviewOrigin ?? saved.origin ?? null;
-        if (migrated.srt) setSrt(migrated.srt);
-        else if (Array.isArray(saved.srt) && saved.srt.length) setSrt(saved.srt);
-        setSelCardId(migrated.cards[0]?.id ?? null);
-      }
-      if(!Array.isArray(saved.overlay?.cards)){setRestoreWarning('自动存档格式有误，请先下载恢复副本');return;}
-      // 视频:落盘过的走 /_media/ 真实路径,刷新后直接恢复,不用重新导入。
-      // 先探一下还在不在(用户可能清过 public/_media),不在就当没存过,别留个坏的 <video>。
-      if (typeof saved.videoUrl === "string" && saved.videoUrl.startsWith("/")) {
-        fetch(saved.videoUrl, { method: "HEAD" })
-          .then((r) => r.ok && setVideoUrl(saved.videoUrl))
-          .catch(() => {});
-      }
+      if (raw) restoreStored(raw);
     } catch {
       setRestoreWarning("自动存档读取失败，请先下载恢复副本");
     }
+    setStorageReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    finally {setStorageReady(true);}
   }, []);
 
   // 落盘过的预览视频自动当全局「口播视频」:运镜卡导出时要烤的,和预览里那条
@@ -501,7 +540,7 @@ export default function App() {
   const {status:saveStatus}=useProjectAutosave(snapshot,storageReady && !restoreWarning && autosaveOwner);
   const diskDocument=useMemo(()=>overlay?projectDocument(overlay,srt,videoUrl,originRef.current):null,[overlay,srt,videoUrl]);
   const liveDocument=useRef(diskDocument);liveDocument.current=diskDocument;
-  const diskSaveStatus=useDiskAutosave(diskDocument,projectDir,storageReady && !restoreWarning && autosaveOwner);
+  const diskSaveStatus=useDiskAutosave(diskDocument,projectDir,storageReady && !restoreWarning && autosaveOwner,libraryId,libraryVersion);
   type Snap={overlay:OverlayDoc|null;srt:SrtLine[]|null;videoUrl:string|null;origin:OverlayDoc|null};
   const {pushHistory,undo,redo,undoRef}=useEditHistory<Snap>({overlay,srt,videoUrl,origin:originRef.current},snap=>{setOverlay(snap.overlay);setSrt(snap.srt);setVideoUrl(snap.videoUrl);originRef.current=snap.origin;setSelSrtIndex(null);setSelCardId(snap.overlay?.cards[0]?.id??null);setBulkNotice('');});
 
@@ -721,8 +760,8 @@ export default function App() {
     if ((overlay || srt?.length || videoUrl) && !confirm("载入示例会替换当前编排(可撤销),继续吗?")) return;
     try {
       const [jsonText, srtText] = await Promise.all([
-        fetch("/demo/demo-overlay.json").then((r) => r.text()),
-        fetch("/demo/demo.srt").then((r) => r.text()),
+        fetch(assetUrl("demo/demo-overlay.json")).then((r) => r.text()),
+        fetch(assetUrl("demo/demo.srt")).then((r) => r.text()),
       ]);
       const { doc, error, dropped } = parseOverlay(jsonText);
       if (error || !doc) {
@@ -798,7 +837,7 @@ export default function App() {
       if(savedDir){setJsonLastDir(savedDir);try{localStorage.setItem(JSON_EXPORT_DIRECTORY_KEY,savedDir);}catch{/* 本次会话仍可继续保存 */}}
       setJsonSaveOpen(false);
       setBulkNotice('工程 JSON 已保存：'+file);
-      fetch('/api/review-log',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({savedAt:new Date().toISOString(),origin:originRef.current,final:doc})}).catch(()=>{});
+      fetch(apiUrl('/api/review-log'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({savedAt:new Date().toISOString(),origin:originRef.current,final:doc})}).catch(()=>{});
       return true;
     }catch(e){alert('保存工程 JSON 失败：'+String(e));return false;}
     finally{jsonIntent.current=false;setSavingJson(false);}
@@ -1211,8 +1250,37 @@ export default function App() {
   };
 
   const lastOnlyCardRef = useRef<string | undefined>(undefined);
+  // 库模式:顶栏工程名双击就地改名,只改名字、编号不变(编号是宿主拼 URL 用的)
+  const renameEmbedProject = async (name: string) => {
+    const id = embedFile;
+    if (!id) return;
+    const prev = overlay?.projectName || "";
+    const apply = (next: string) => setOverlay((o) => (o ? { ...o, projectName: next } : o));
+    apply(name); // 先在本地生效,失败再退回去
+    try {
+      const saved = await renameProject(id, name);
+      apply(saved);
+      const notify = launchOptions().onRenamed;
+      if (notify) notify({ id, name: saved });
+      else if (window.parent !== window) window.parent.postMessage({ type: "overlay:renamed", id, name: saved }, "*");
+    } catch (e) {
+      apply(prev);
+      alert(`❌ 工程改名失败:${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+  const backToOverlayList = () => {
+    const onBack = launchOptions().onBack;
+    if (onBack) onBack();
+    else if (window.parent !== window) window.parent.postMessage({ type: "overlay:back" }, "*");
+    else history.back();
+  };
   const retryExport = () => handleExport(lastOnlyCardRef.current);
   const handleExport = async (onlyCardId?: string) => {
+    if (embed) {
+      // 库模式(嵌在 Juwei 页面里):导出走导出面板里的服务端任务,成品自动入资产库
+      setExportDialog(true);
+      return;
+    }
     if (exporting || exportIntent.current) return;
     if (tab === "edit" && (!overlay || (overlay.cards.length === 0 && !srt?.length))) {
       alert("时间轴上还没有卡片:先 📥 导入 JSON,或去 ✨ 效果库 ➕ 加入卡片。");
@@ -1244,7 +1312,7 @@ export default function App() {
     // 每秒轮询导出进度,驱动右下角进度浮窗
     const poll = window.setInterval(async () => {
       try {
-        const r = await fetch("/api/export-status");
+        const r = await fetch(apiUrl("/api/export-status"));
         const p = await r.json();
         if (p.running) setExportProg(p);
       } catch {
@@ -1253,7 +1321,7 @@ export default function App() {
     }, 1000);
     // 学习闭环:定稿导出时也落一份「初选 vs 终选」日志
     if (tab === "edit" && overlay) {
-      fetch("/api/review-log", {
+      fetch(apiUrl("/api/review-log"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1270,7 +1338,7 @@ export default function App() {
       // 在「全局设置 → 导出帧率」选成一致的(存在编排里,随工程走)。
       const body=buildExportJob({doc:tab==='library'?{...(overlay??{version:1 as const,cards:[]}),style:activeStyle||undefined}:overlay,scale:fxScale,srt,library:tab==='library',effectId:selectedId,params:paramsById[selectedId],seconds:exportSec,speed:animSpeed,videoScale,onlyCardId});
       lastExportRef.current={...body,outputDir:destination,outputs:includeWebm?['mov','webm']:['mov'],fastPng,compatibilityMode,parallelFrames,exportMode:streaming?'stream':'sequence'};
-      const res = await fetch("/api/export", {
+      const res = await fetch(apiUrl("/api/export"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(lastExportRef.current),
@@ -1411,7 +1479,7 @@ export default function App() {
     // 先落盘换一个真实路径:刷新后能自动恢复,无头 Chrome 导出时也读得到。
     // 线上试玩版没有这个后端,退回 blob 地址 —— 那种情况下刷新仍需重新导入。
     try {
-      const r = await fetch("/api/media", {
+      const r = await fetch(apiUrl("/api/media"), {
         method: "POST",
         headers: { "x-filename": encodeURIComponent(file.name) },
         body: file,
@@ -1567,7 +1635,7 @@ export default function App() {
 
   return (
     <div
-      className="app"
+      className={`app${embed ? " is-embed" : ""}`}
       /* 拖文件进窗口即导入:视频 → 垫底预览,JSON → 时间轴 */
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
@@ -1759,6 +1827,10 @@ export default function App() {
         onToggleGuides={() => setShowGuides((v) => !v)}
         showPerson={showPerson}
         onTogglePerson={() => setShowPerson((v) => !v)}
+        embed={embed}
+        projectName={overlay?.projectName}
+        onBack={backToOverlayList}
+        onRenameName={renameEmbedProject}
       />
       <div className="mobile-panels"><button aria-expanded={leftOpen} onClick={()=>{setLeftOpen(!leftOpen);setRightOpen(false);}}>卡片与字幕</button><button aria-expanded={rightOpen} onClick={()=>{setRightOpen(!rightOpen);setLeftOpen(false);}}>参数设置</button></div>
       <div
@@ -1968,9 +2040,64 @@ export default function App() {
       />}
       </div>
 
+      {/* 导出面板:独立站走本机导出,库模式(embed + 工程编号)走 Juwei 服务端任务并自动入资产库 */}
+      <Suspense fallback={null}>
+        <VideoExport
+          open={exportDialog}
+          close={() => setExportDialog(false)}
+          selection={inEdit ? selCard : null}
+          onSaveProject={() => {
+            if (!overlay) return;
+            if (embed) {
+              // 库模式写不了用户本机目录:直接下载同名 JSON
+              const doc = projectDocument(overlay, srt, videoUrl, originRef.current);
+              const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `${overlay.projectName || "未命名工程"}.json`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } else {
+              handleExportJson();
+            }
+          }}
+          onExportJson={() => {
+            if (embed) {
+              if (!overlay) return;
+              const doc = projectDocument(overlay, srt, videoUrl, originRef.current);
+              const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `${overlay.projectName || "未命名工程"}.json`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } else {
+              handleExportJson();
+            }
+          }}
+          library={tab === "library"}
+          document={overlay}
+          projectDir={projectDir}
+          title={effect.name}
+          effectId={selectedId}
+          params={paramsById[selectedId]}
+          scale={fxScale}
+          speed={animSpeed}
+          videoScale={videoScale}
+          onBusy={setExporting}
+          onTimelineExport={() => {}}
+          onConfigure={() => setExportDialog(true)}
+          embed={embed}
+          projectId={libraryId}
+          onFps={(rate) => setOverlay((o) => (o && (o.exportFps ?? 29.97) !== rate ? { ...o, exportFps: rate } : o))}
+        />
+      </Suspense>
+
       {/* 导出进度浮窗(右下角):渲染帧数 + 预计剩余 + 合成阶段 */}
       {exporting && <ExportProgress prog={exportProg} onCancel={cancelExport} />}
-      {!exporting && exportResult && <div className="export-result" role="status"><b>{exportResult.cancelled?"导出已取消":exportResult.ok?"导出完成":"导出失败"}</b><span>{exportResult.mov||exportResult.error}</span>{exportResult.mov && <button onClick={()=>fetch("/api/export-open",{method:"POST"}).then(r=>r.json()).then(d=>{if(!d.ok)alert(d.error);})}>打开输出文件夹</button>}{!exportResult.ok && <button onClick={retryExport}>按当前设置重试</button>}<button onClick={()=>setExportResult(null)}>关闭</button></div>}
+      {!exporting && exportResult && <div className="export-result" role="status"><b>{exportResult.cancelled?"导出已取消":exportResult.ok?"导出完成":"导出失败"}</b><span>{exportResult.mov||exportResult.error}</span>{exportResult.mov && <button onClick={()=>fetch(apiUrl("/api/export-open"),{method:"POST"}).then(r=>r.json()).then(d=>{if(!d.ok)alert(d.error);})}>打开输出文件夹</button>}{!exportResult.ok && <button onClick={retryExport}>按当前设置重试</button>}<button onClick={()=>setExportResult(null)}>关闭</button></div>}
       {bulkNotice && <div className="bulk-notice" role="status">{bulkNotice}<button onClick={() => { if (!bulkNotice.startsWith('工程 JSON 已保存：')) undo(); setBulkNotice(""); }}>{bulkNotice.startsWith('工程 JSON 已保存：') ? '关闭' : '撤销'}</button></div>}
 
       {/* 检查器浮窗(左下角):导入 JSON 自动体检的结果,只提醒不阻断 */}

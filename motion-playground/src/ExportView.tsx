@@ -360,6 +360,12 @@ function SingleExport({
   );
 }
 
+/**
+ * 抽帧缓存目录（清单里的 dir 形如 /_fxframes/<key>）在子路径部署时要带部署前缀，
+ * 否则导出页会把图片请求打到站点根，图片永远 complete=false，导出卡在「本帧视频图片未就绪」。
+ */
+const FX_BASE = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+
 export function ExportView() {
   const q = new URLSearchParams(location.search);
   useEffect(() => {
@@ -387,7 +393,7 @@ export function ExportView() {
         if (im.dataset.fxLoop && end>clip && target>=end) target=clip+(target-clip)%(end-clip);
         else if(end>clip)target=Math.min(target,end-.001);
         const idx = Math.min(m.count - 1, Math.floor(target * m.fps));
-        const want = `${m.dir}/f_${String(storedVideoFrame(idx, m.ranges) + 1).padStart(5, "0")}.jpg`;
+        const want = `${FX_BASE}${m.dir}/f_${String(storedVideoFrame(idx, m.ranges) + 1).padStart(5, "0")}.jpg`;
         if (im.getAttribute("src") !== want) im.setAttribute("src", want);
       });
     };

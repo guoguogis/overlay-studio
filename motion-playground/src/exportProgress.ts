@@ -18,6 +18,7 @@ const stageNames: Record<string, string> = {
   encode: "完成视频编码",
   mov: "合成透明 MOV",
   webm: "合成 WebM",
+  mp4: "合成带参考视频的 MP4",
   sfx: "处理音效",
 };
 
@@ -41,7 +42,7 @@ export function exportProgressView(prog: ExportProgressState | null, now = Date.
         const eta = elapsed / prog.frame * Math.max(0, prog.total - prog.frame);
         text += ` · 本阶段预计还需 ${timeLabel(eta)}`;
       }
-    } else if (["extract", "encode", "mov", "webm", "sfx"].includes(prog.stage)) {
+    } else if (["extract", "encode", "mov", "webm", "mp4", "sfx"].includes(prog.stage)) {
       const processed = prog.outTimeSec;
       if (processed !== undefined && Number.isFinite(processed) && processed >= 0) {
         text = `${stageNames[prog.stage]} · 已处理 ${timeLabel(processed)}`;

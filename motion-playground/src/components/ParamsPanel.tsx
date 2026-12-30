@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiBase";
 import { SoundPicker } from "../audio/SoundPicker";
 import { DemoTourRouteControl } from "./DemoTourRouteControl";
 import { canApplyCardSetting } from "../overlay/applyCardSetting";
@@ -383,7 +384,7 @@ function MediaRow({
     }
     setUploading(true);
     try {
-      const res = await fetch(`/api/upload-demo?name=${encodeURIComponent(file.name)}`, {
+      const res = await fetch(apiUrl(`/api/upload-demo?name=${encodeURIComponent(file.name)}`), {
         method: "POST",
         body: file,
       });
@@ -487,7 +488,7 @@ function MediaBulkRow({
     for (let i = 0; i < use.length; i++) {
       setBusy(`${i + 1}/${use.length}`);
       try {
-        const res = await fetch(`/api/upload-demo?name=${encodeURIComponent(use[i].name)}`, {
+        const res = await fetch(apiUrl(`/api/upload-demo?name=${encodeURIComponent(use[i].name)}`), {
           method: "POST",
           body: use[i],
         });
@@ -558,7 +559,7 @@ function TilesUploadRow({
     for (let i = 0; i < list.length; i++) {
       setBusy(`${i + 1}/${list.length}`);
       try {
-        const res = await fetch(`/api/upload-demo?name=${encodeURIComponent(list[i].name)}`, {
+        const res = await fetch(apiUrl(`/api/upload-demo?name=${encodeURIComponent(list[i].name)}`), {
           method: "POST",
           body: list[i],
         });
@@ -745,7 +746,7 @@ function DelimitedRowsEntry({ label, value, config, onChange }: { label: string;
     if(!file)return;
     setUploading(index);
     try{
-      const response=await fetch(`/api/upload-demo?name=${encodeURIComponent(file.name)}`,{method:"POST",body:file});
+      const response=await fetch(apiUrl(`/api/upload-demo?name=${encodeURIComponent(file.name)}`),{method:"POST",body:file});
       const data=await response.json();
       if(!data.ok)throw new Error(data.error??"上传失败");
       change(index,column,data.src);rememberMedia(data.src);

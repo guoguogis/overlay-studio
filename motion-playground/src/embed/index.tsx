@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 // 设计令牌（--bg-app / --ink / --accent …）与配色表都在 index.css：
 // 独立站由 main.tsx 引入，库模式没有 main.tsx，必须在这里补上，否则整个编辑器没有底色。
 import "../index.css";
+import "../captions/captions.css";
 import App from "../App";
 import { CrashGate } from "../CrashGate";
 import { EulaGate } from "../EulaGate";

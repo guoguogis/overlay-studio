@@ -10,14 +10,26 @@ export function resolveExportFolder(root, requested) {
   if (!raw || !path.isAbsolute(raw)) throw new Error("请填写导出文件夹的完整路径");
   const folder = path.resolve(raw);
   let stat;
-  try { stat = fs.statSync(folder); }
-  catch { throw new Error(`导出文件夹不存在：${folder}`); }
+  try {
+    stat = fs.statSync(folder);
+  } catch {
+    // 新机器 / 服务器上第一次导出:目录还没建就顺手建掉,不让用户先手动 mkdir
+    fs.mkdirSync(folder, { recursive: true });
+    stat = fs.statSync(folder);
+  }
   if (!stat.isDirectory()) throw new Error(`导出位置不是文件夹：${folder}`);
-  try { fs.accessSync(folder, fs.constants.W_OK); }
-  catch { throw new Error(`无法写入导出文件夹：${folder}`); }
+  try {
+    fs.accessSync(folder, fs.constants.W_OK);
+  } catch {
+    throw new Error(`无法写入导出文件夹：${folder}`);
+  }
   return folder;
 }
 
-export function isFolderPickerCancellation(platform, code, stderr = '') {
-  return code === 0 || (platform === 'darwin' && code === 1 && /\(-128\)/.test(stderr)) || (platform !== 'win32' && code === 1 && !stderr.trim());
+export function isFolderPickerCancellation(platform, code, stderr = "") {
+  return (
+    code === 0 ||
+    (platform === "darwin" && code === 1 && /\(-128\)/.test(stderr)) ||
+    (platform !== "win32" && code === 1 && !stderr.trim())
+  );
 }

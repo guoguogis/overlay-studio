@@ -3427,3 +3427,91 @@ button.fx-section-title:hover { filter: brightness(1.15); }
 .fx-filter-summary button:hover { color: var(--ink); background: var(--fill-subtle); }
 .fx-badge { margin-left: 6px; padding: 0 5px; border: 1px solid var(--hairline); border-radius: 4px; font-size: 10px; line-height: 16px; color: var(--ink-muted); font-weight: normal; white-space: nowrap; }
 .fx-badge.is-new { border-color: var(--accent); color: var(--accent); }
+
+/* ==== 嵌入模式(库模式/iframe):由开源版 main 合回 ==== */
+/* ---- 嵌入模式:被外部站点(Juwei 工具页)以 iframe 打开 ----
+   外层页面只有这一个 iframe,所以:左侧独立成一块面板(模式切换也收进面板顶部),
+   顶栏最左侧换成「返回列表 + 工程名」,与最右侧的「导出」同一行。 */
+.app.is-embed .app-body {
+  grid-template-columns: 240px minmax(0, 1fr) var(--right-panel-width, 340px);
+}
+/* 左侧宽度固定,不需要拖拽把手 */
+.app.is-embed .panel-resize-left { display: none; }
+.app.is-embed .topbar {
+  height: 52px;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+/* 时间读数在时间轴那一行已经有了,顶栏这点宽度让给操作区 */
+.app.is-embed .tb-meter { display: none; }
+.app.is-embed .tb-flex { display: block; }
+.app.is-embed .topbar .tb-group { width: auto; flex-wrap: nowrap; padding-right: 10px; }
+
+.tb-embed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 100%;
+  padding: 0 12px 0 14px;
+  margin-right: 10px;
+  border-right: 1px solid var(--hairline);
+}
+.tb-back {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tb-back:hover { color: var(--ink); }
+.tb-embed-name {
+  max-width: 160px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+.tb-embed-input {
+  width: 160px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--fill-subtle);
+  color: var(--ink);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+/* 左侧面板顶部的「编辑台 / 效果库」 */
+.side-mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+@media (max-width: 1100px) {
+  /* 窄屏也留着左侧面板:它是这个工具的主入口,收进抽屉等于藏起来 */
+  .app.is-embed .app-body { grid-template-columns: 240px minmax(0, 1fr); }
+  /* 窄屏默认把舞台铺满整行(左右栏都变抽屉),嵌入时左栏还在,舞台退回第二列 */
+  .app.is-embed .app-body > .stage-col { grid-column: 2; grid-row: 1; }
+  .app.is-embed .app-body > .panel-left {
+    display: flex;
+    position: relative;
+    inset: auto;
+    width: auto;
+    z-index: auto;
+    border: 0;
+    border-right: 1px solid var(--hairline);
+    box-shadow: none;
+  }
+}
+
+

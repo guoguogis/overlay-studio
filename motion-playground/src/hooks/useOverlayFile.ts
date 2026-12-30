@@ -1,3 +1,4 @@
+import { apiUrl } from "../apiBase";
 /**
  * 编排文件:编辑台 ←→ AI 助手的交接口。
  *
@@ -115,7 +116,7 @@ export function useOverlayFile(
 
   const readStatus = async (): Promise<FileStatus | null> => {
     try {
-      const d = await fetch("/api/overlay-status").then((r) => r.json());
+      const d = await fetch(apiUrl("/api/overlay-status")).then((r) => r.json());
       return d?.ok ? (d as FileStatus) : null;
     } catch {
       return null;
@@ -144,7 +145,7 @@ export function useOverlayFile(
             "点「取消」什么都不动。",
         );
         if (!ok) return;
-        const a = await fetch("/api/overlay-archive", {
+        const a = await fetch(apiUrl("/api/overlay-archive"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: "", expectedMtime: st.current?.mtime ?? null }),
@@ -170,7 +171,7 @@ export function useOverlayFile(
         if (!ok) return;
       }
 
-      const r = await fetch("/api/overlay", {
+      const r = await fetch(apiUrl("/api/overlay"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ doc, srt: lines?.length ? toSrtText(lines) : null, expectedMtime: st?.current?.mtime ?? null }),
@@ -209,7 +210,7 @@ export function useOverlayFile(
     setBusy(true);
     const before = fingerprint(overlayRef.current,srtRef.current);
     try {
-      const r = await fetch("/api/overlay");
+      const r = await fetch(apiUrl("/api/overlay"));
       const d = await r.json().catch(() => null);
       if (!d?.ok) {
         alert(
@@ -247,7 +248,7 @@ export function useOverlayFile(
     operation.current = true;
     setBusy(true);
     try {
-      const r = await fetch("/api/overlay-archive", {
+      const r = await fetch(apiUrl("/api/overlay-archive"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, expectedMtime: lastMtime.current, projectId: overlayRef.current?.projectId }),
